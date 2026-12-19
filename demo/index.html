@@ -1,95 +1,81 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Silicon Game Studio | Playable Prototype</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Silicon Game Studio · 试做首作</title>
 <style>
-:root{color-scheme:dark;--ink:#f0f5f2;--muted:#a9b8b0;--bg:#101512;--panel:#171f1a;--line:#35453a;--mint:#b6ff82;--accent:#65d1f8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#243828,transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1130px;margin:auto;padding:30px clamp(16px,4vw,48px) 55px}header{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px;font-size:13px;letter-spacing:.12em}.brand{color:var(--mint);font-weight:bold}.tag,.muted{color:var(--muted)}h1{font-size:clamp(36px,7vw,76px);line-height:1.08;margin:34px 0 10px;letter-spacing:-.05em}h1 span{color:var(--mint)}.intro{margin:0 0 24px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(245px,.8fr) minmax(300px,1.2fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}h2{font-size:21px;margin:0 0 15px}label{display:block;margin:12px 0 5px}.note{font-size:13px;color:var(--muted);margin:12px 0 0}textarea,select{display:block;width:100%;border:1px solid var(--line);background:#101612;color:inherit;padding:10px 12px;border-radius:9px;font:inherit}textarea{resize:vertical;min-height:92px}button,.button{border:1px solid var(--line);border-radius:9px;background:#222e26;color:var(--ink);font:600 15px/1.3 system-ui,sans-serif;padding:11px 14px;cursor:pointer;text-decoration:none}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.5;cursor:default}.primary{background:var(--mint);color:#112006;border-color:var(--mint)}.toolbar,.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar{margin-top:13px}.hud{justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--mint);font-size:14px;margin-bottom:10px}.arena{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#101612;border-radius:12px;padding:8px}.cell{padding:0;aspect-ratio:1;min-width:0;border-radius:7px;background:#222d25;font-size:clamp(14px,3vw,24px);touch-action:manipulation}.hit{background:#315741;border-color:var(--mint)}.trap{background:#60332d;border-color:#f59883}.cell:disabled{opacity:1}#status{min-height:2.8em;color:var(--muted)}.result{color:var(--ink);overflow-wrap:anywhere}code{color:var(--mint)}@media(max-width:700px){.layout{grid-template-columns:1fr}.panel{padding:15px}header{letter-spacing:.02em}}
-</style>
-</head>
-<body><main>
-<header><span class="brand">◈ SILICON GAME STUDIO</span><span class="tag">HACKATHON · PROTOTYPE 01</span></header>
-<h1>把一句点子<br><span>变成可玩的关卡。</span></h1>
-<p class="intro">输入点子、生成关卡、马上试玩。改个设定就能再做一版。</p>
+:root{color-scheme:dark;--bg:#101410;--card:#19211b;--line:#354639;--mint:#c5fa75;--blue:#9de9fb;--soft:#b0bfb1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#283d28,transparent 60%),var(--bg);color:#f3f6ef;font:16px/1.55 system-ui,sans-serif}main{max-width:1150px;padding:24px clamp(14px,4vw,46px) 45px;margin:auto}header{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--mint);font-size:13px;letter-spacing:.1em}h1{font-size:clamp(32px,6vw,63px);line-height:1.1;letter-spacing:-.045em;margin:25px 0 6px}h2{font-size:20px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 7px}p{margin:7px 0 13px}.muted,.small{color:var(--soft)}.small{font-size:13px}.accent{color:var(--mint)}.layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.25fr);gap:15px;margin-top:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick{text-align:left;display:block;width:100%;font-weight:normal}.pick b{display:block;color:var(--mint)}.pick[aria-pressed=true]{border-color:var(--mint);background:#28412a}button,input{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#263429;color:inherit;font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}.primary{background:var(--mint);color:#172309;font-weight:750;border-color:var(--mint)}button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}label{display:block;margin:12px 0 4px}input{background:#101610;width:100%}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:11px}.hud{display:flex;justify-content:space-between;gap:8px;color:var(--blue);font-size:14px;font-variant-numeric:tabular-nums}.screen{position:relative;margin:8px 0}.screen canvas{width:100%;display:block;background:#0b1320;border:1px solid var(--line);border-radius:10px}.touch button{touch-action:none;user-select:none;min-width:48px}.list{list-style:none;padding:0;margin:6px 0;font-size:13px}.list li{padding:5px 0;border-bottom:1px solid var(--line)}.list b{color:var(--blue);margin-right:8px}#result{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}#result p{color:var(--mint)}@media(max-width:760px){.layout{grid-template-columns:1fr}header{letter-spacing:.03em}}
+</style><main><header><b>◈ SILICON GAME STUDIO</b><span>KL HACKATHON · 01</span></header>
+<h1>你在玩一款<span class="accent">做游戏的游戏。</span></h1><p class="muted">招一位策划，做同一款飞船游戏，然后亲手试出差别。</p>
 <div class="layout">
-<section class="panel" aria-labelledby="studio-title">
-<h2 id="studio-title">01 / 创作台</h2>
-<form id="studio">
-<label for="idea">游戏点子</label>
-<textarea id="idea" required maxlength="100">在月球基地回收能量核心，避开故障装置。</textarea>
-<label for="theme">场景</label><select id="theme"><option value="auto">从点子识别</option><option value="space">太空基地</option><option value="forest">森林遗迹</option><option value="ocean">深海探险</option></select>
-<label for="difficulty">难度</label><select id="difficulty"><option value="normal">标准 · 20 秒</option><option value="easy">轻松 · 25 秒</option><option value="hard">挑战 · 15 秒</option></select>
-<div class="toolbar"><button class="primary">生成关卡</button><button type="button" id="sample">换个示例</button></div>
-</form>
-<p class="note">模板原型：根据关键词选择场景，再套用玩法规则。没有调用 AI 模型、联网或上传数据。</p>
+<section class="panel"><h2>01 / 办公室</h2><p>预算 <strong id="budget" class="accent">100</strong> · 三位固定员工已就位</p>
+<div class="cards">
+<button class="pick" id="safe" aria-pressed="false"><b>澄 · 稳健派</b>60 点 · 三格护盾<br><small>走位躲陨石；撞击会扣护盾。</small></button>
+<button class="pick" id="bold" aria-pressed="false"><b>焰 · 冒险派</b>60 点 · 一格船体<br><small>擦过陨石集能，按空格清屏。</small></button></div>
+<label for="idea">立项创意</label><input id="idea" value="驾驶飞船在陨石带生存 60 秒" maxlength="100">
+<div class="bar"><button class="primary" id="build" disabled>立项研发</button><button id="retry" hidden>重试</button></div>
+<p class="small">本地模板原型：实际执行规则配置和校验，不调用模型；目前只支持飞船生存模板。</p>
+<h3>研发动态 <span id="buildTime" class="small"></span></h3><ol class="list" id="events" aria-live="polite"><li>先选一位策划。</li></ol>
 </section>
-<section class="panel" aria-labelledby="game-title">
-<h2 id="game-title">02 / 试玩区</h2>
-<p id="brief" class="result"></p>
-<div class="hud"><span>得分 <strong id="score">0</strong></span><span>目标 <strong id="goal">8</strong></span><span>剩余 <strong id="time">20</strong> 秒</span></div>
-<div class="arena" id="arena" aria-label="试玩棋盘"></div>
-<p id="status" role="status"></p>
-<div class="toolbar"><button class="primary" id="start">开始试玩</button><button id="download">导出关卡 JSON</button></div>
-</section>
-</div>
-</main>
+<section class="panel"><h2>02 / 试玩与发行</h2>
+<div class="hud"><span id="mode">待交付</span><span id="health">护盾 —</span><span id="elapsed">0 / 60s</span></div>
+<div class="screen"><canvas id="game" width="620" height="340" aria-label="飞船生存关卡"></canvas></div>
+<p id="hint" class="small" role="status">交付后可在这里直接试玩。</p>
+<div class="bar"><button class="primary" id="play" disabled>开始试玩</button><button id="quick" disabled>15 秒快演</button></div>
+<div class="bar touch" aria-label="触屏控制"><button data-key="ArrowLeft" aria-label="左移">←</button><button data-key="ArrowRight" aria-label="右移">→</button><button data-key=" " aria-label="释放脉冲">脉冲</button></div>
+<div id="result" hidden><strong>模拟发行</strong><p id="summary"></p><button id="again">返回办公室，换人再做</button></div>
+<p id="history" class="small"></p>
+</section></div></main>
 <script>
 'use strict';
-const themes={space:{name:'太空基地',target:'⚡',hazard:'🛸',item:'能量核心',danger:'故障装置'},forest:{name:'森林遗迹',target:'🍄',hazard:'🕷️',item:'蘑菇',danger:'蜘蛛'},ocean:{name:'深海探险',target:'🐚',hazard:'🦀',item:'贝壳',danger:'螃蟹'}};
-const levels={easy:{seconds:25,goal:5,pace:1350},normal:{seconds:20,goal:8,pace:1000},hard:{seconds:15,goal:10,pace:680}};
-function makeLevel(idea,chosen,difficulty){
-  const key=chosen==='auto' ? (/海|ocean|sea|reef/i.test(idea)?'ocean':/森|树|森林|forest|mushroom/i.test(idea)?'forest':'space') : chosen;
-  return {idea:idea.trim(),theme:key,difficulty,...levels[difficulty],...themes[key]};
+const $=s=>document.getElementById(s);
+const candidates={safe:{name:'澄',mode:'护盾版',armor:3,pulse:false,description:'三格护盾，靠走位躲避'},bold:{name:'焰',mode:'反击版',armor:1,pulse:true,description:'一格船体，擦过陨石集能，三格能量触发脉冲'}};
+function plan(req){if(!req.idea.trim())throw Error('请先输入立项创意');if(!candidates[req.planner]||req.budget<60)throw Error('预算不足或尚未选策划');const c=candidates[req.planner];return {idea:req.idea.trim(),planner:req.planner,team:[req.planner,'engineering','art','qa'],seconds:60,seed:1701,armor:c.armor,pulse:c.pulse,palette:req.planner==='safe'?'#96e9ff':'#ffc16c',mode:c.mode};}
+function validate(spec){if(spec.seconds!==60||spec.armor<1||!Number.isInteger(spec.seed)||(spec.pulse&&spec.armor!==1))throw Error('关卡规则校验失败');return spec;}
+function settle(won,seconds){return Math.floor(seconds)*3+(won?150:0);}
+const cv=$('game'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,keys=new Set();
+let picked=null,spec=null,phase='office',frame=0,game=null;
+let released=[];let budget=100;
+function log(role,text){const li=document.createElement('li'),b=document.createElement('b');b.textContent=role;li.append(b,document.createTextNode(text));$('events').append(li);}
+function choose(id){if(phase!=='office'||budget<60)return;picked=id;['safe','bold'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===id)));$('budget').textContent=budget+'（预留 60）';$('build').disabled=false;}
+function enableOffice(enabled){$('safe').disabled=!enabled;$('bold').disabled=!enabled;$('idea').disabled=!enabled;$('build').disabled=!enabled||!picked;}
+async function build(){
+ if(phase!=='office')return;
+ phase='build';enableOffice(false);$('events').replaceChildren();$('retry').hidden=true;$('buildTime').textContent='';const started=performance.now();
+ try {
+  const input={idea:$('idea').value,planner:picked,budget};const c=candidates[picked];
+  const planned=plan(input);log('策划 '+c.name,c.description);await pause(160);
+  const built={...planned};log('程序','加载同一套飞船和陨石波次，配置 '+built.mode);await pause(160);
+  log('美术','应用飞船配色；保留相同场景用于对比');await pause(160);
+  spec=validate(built);log('测试','通过：60 秒目标、固定种子、策划规则');log('交付','老板，能玩了！');$('buildTime').textContent=((performance.now()-started)/1000).toFixed(1)+' 秒';
+  budget-=60;$('budget').textContent=budget;phase='ready';$('mode').textContent=spec.mode;$('health').textContent=spec.pulse?'能量 0/3':'护盾 '+spec.armor;
+  $('hint').textContent='← → 或 A/D 移动。'+(spec.pulse?'贴近陨石攒能，空格释放脉冲。':'保持距离，护盾可以抵消撞击。');
+  $('play').disabled=false;$('quick').disabled=false;draw(null);
+ }catch(err){phase='office';log('未交付',err.message);enableOffice(true);$('retry').hidden=false;}
 }
-const $=id=>document.getElementById(id);
-let level, score=0, end=0, target=-1, hazard=-1, spawnTimer, clockTimer, playing=false, sample=0;
-const examples=['在森林遗迹收集蘑菇，躲开蜘蛛。','潜入深海，收集贝壳并避开螃蟹。','在月球基地回收能量核心，避开故障装置。'];
-const cells=Array.from({length:30},(_,i)=>{const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('aria-label','格子 '+(i+1));b.addEventListener('click',()=>tap(i));$('arena').append(b);return b;});
-function paint(){
-  cells.forEach((b,i)=>{const hit=i===target,trap=i===hazard;b.textContent=hit?level.target:trap?level.hazard:'';
-    b.className='cell'+(hit?' hit':trap?' trap':'');b.disabled=!playing;
-    b.setAttribute('aria-label',(hit?level.item:trap?level.danger:'空格')+' '+(i+1));});
-  $('score').textContent=score;
+function pause(ms){return new Promise(r=>setTimeout(r,ms));}
+function rng(seed){return()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};}
+function newRun(config,duration){return {config,duration,random:rng(config.seed),x:W/2,y:H-47,hp:config.armor,energy:0,rocks:[],time:0,spawnAt:.2,last:null,flash:0,invulnerable:0};}
+function spawn(g){const r=14+g.random()*12;const slot=g.random();g.rocks.push({x:25+slot*(W-50),y:-r,r,speed:136+g.random()*95,scored:false,hit:false});}
+function step(g,dt,controls){g.time+=dt;g.flash=Math.max(0,g.flash-dt);g.invulnerable=Math.max(0,g.invulnerable-dt);while(g.time>=g.spawnAt){spawn(g);g.spawnAt+=.55;}const dx=(controls.has('ArrowRight')||controls.has('d')?1:0)-(controls.has('ArrowLeft')||controls.has('a')?1:0);g.x=Math.max(18,Math.min(W-18,g.x+dx*285*dt));
+ if(g.config.pulse&&controls.has(' ')&&g.energy>=3){g.rocks=[];g.energy=0;g.flash=.24;}
+ for(const r of g.rocks){r.y+=r.speed*dt;const dx=Math.abs(r.x-g.x),dy=Math.abs(r.y-g.y);const impact=Math.hypot(dx,dy)<r.r+11;
+  if(impact&&!r.hit){r.hit=true;if(!g.invulnerable){g.hp--;g.invulnerable=1;}}
+  if(!impact&&g.config.pulse&&!r.hit&&!r.scored&&dy<12&&dx<r.r+36&&dx>r.r+11){r.scored=true;g.energy=Math.min(3,g.energy+1);}
+ }
+ g.rocks=g.rocks.filter(r=>r.y<H+40&&!r.hit);return g.hp<=0?'lost':g.time>=g.duration?'won':'playing';
 }
-function spawn(){
-  const prev=target;
-  do{target=Math.floor(Math.random()*cells.length);}while(target===prev);
-  do{hazard=Math.floor(Math.random()*cells.length);}while(hazard===target);
-  paint();
+function draw(g){ctx.fillStyle='#0b1320';ctx.fillRect(0,0,W,H);for(let i=0;i<58;i++){ctx.fillStyle=i%6===0?'#798fad':'#324964';ctx.fillRect((i*199)%W,(i*137)%H,i%6===0?2:1,1);}
+ if(!g){ctx.fillStyle='#b4c5d7';ctx.textAlign='center';ctx.font='18px system-ui';ctx.fillText(spec?'飞船就位 · 等待起飞':'研发完成后，作品会出现在这里',W/2,H/2);return;}
+ for(const r of g.rocks){ctx.fillStyle=r.scored?'#b78a5f':'#716179';ctx.strokeStyle='#b5a3bb';ctx.beginPath();for(let i=0;i<7;i++){const a=i*2*Math.PI/7,rad=r.r*(i%2?1:.82),x=r.x+Math.cos(a)*rad,y=r.y+Math.sin(a)*rad;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();}
+ ctx.fillStyle=g.config.palette;ctx.beginPath();ctx.moveTo(g.x,g.y-17);ctx.lineTo(g.x+13,g.y+12);ctx.lineTo(g.x,g.y+7);ctx.lineTo(g.x-13,g.y+12);ctx.closePath();ctx.fill();
+ if(!g.config.pulse&&g.hp>1){ctx.strokeStyle='#65d0e3';ctx.beginPath();ctx.arc(g.x,g.y,22,0,Math.PI*2);ctx.stroke();}
+ if(g.flash){ctx.fillStyle='rgba(255,203,115,.25)';ctx.fillRect(0,0,W,H);}
 }
-function stop(){
-  clearInterval(spawnTimer);clearInterval(clockTimer);playing=false;target=hazard=-1;$('start').disabled=false;
-}
-function finish(won){
-  stop();paint();$('start').textContent='再玩一次';
-  if(!won)$('time').textContent='0';
-  $('status').textContent=won?'通关！收集到了 '+score+' 个'+level.item+'。':'时间到！收集了 '+score+' / '+level.goal+' 个'+level.item+'。';
-}
-function run(){
-  stop();score=0;end=Date.now()+level.seconds*1000;playing=true;$('start').disabled=true;
-  $('status').textContent='点击 '+level.target+'，避开 '+level.hazard+'（点错扣 1 分）。';
-  $('time').textContent=level.seconds;spawn();
-  spawnTimer=setInterval(spawn,level.pace);
-  clockTimer=setInterval(()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('time').textContent=left;if(!left)finish(false);},100);
-}
-function tap(i){
-  if(!playing)return;
-  if(Date.now()>=end){finish(false);return;}
-  if(i===target){score++;if(score>=level.goal){finish(true);return;}spawn();}
-  else if(i===hazard){score=Math.max(0,score-1);spawn();}
-}
-function generate(){
-  const idea=$('idea').value.trim();if(!idea){$('status').textContent='先写一句游戏点子。';$('idea').focus();return;}
-  stop();score=0;level=makeLevel(idea,$('theme').value,$('difficulty').value);
-  $('brief').textContent=level.name+'｜'+level.idea;
-  $('time').textContent=level.seconds;$('goal').textContent=level.goal;$('start').textContent='开始试玩';
-  $('status').textContent='关卡已生成：'+ level.seconds+' 秒内收集 '+level.goal+' 个'+level.item+'。';paint();
-}
-$('studio').addEventListener('submit',e=>{e.preventDefault();generate();});
-$('sample').addEventListener('click',()=>{$('idea').value=examples[sample++%examples.length];$('theme').value='auto';generate();});
-$('start').addEventListener('click',run);
-$('download').addEventListener('click',()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(level,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='silicon-game-level.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);});
-generate();
-</script>
-</body></html>
+function hud(g){$('elapsed').textContent=Math.min(g.duration,Math.floor(g.time))+' / '+g.duration+'s';$('health').textContent=g.config.pulse?'船体 '+Math.max(0,g.hp)+' · 能量 '+g.energy+'/3':'护盾 '+Math.max(0,g.hp);}
+function play(duration){if(!spec||!['ready','done'].includes(phase))return;cancelAnimationFrame(frame);keys.clear();game=newRun(spec,duration);phase='playing';$('result').hidden=true;$('play').disabled=true;$('quick').disabled=true;hud(game);draw(game);frame=requestAnimationFrame(tick);}
+function tick(now){if(phase!=='playing')return;const dt=game.last===null?0:Math.min(.05,(now-game.last)/1000);game.last=now;const outcome=step(game,dt,keys);draw(game);hud(game);if(outcome==='playing')frame=requestAnimationFrame(tick);else finish(outcome==='won');}
+function finish(won){phase='done';keys.clear();const seconds=Math.min(game.duration,game.time),revenue=settle(won,seconds),record=game.duration+'秒 '+(won?'通关':'坠毁');$('summary').textContent=spec.mode+' · '+record+' · 模拟收益 '+revenue+' 点';$('result').hidden=false;$('play').disabled=false;$('quick').disabled=false;released.push(candidates[picked].name+' / '+spec.mode+' / '+record+' / '+revenue+' 点');$('history').textContent='工作室记录：'+released.slice(-5).join(' ｜ ');}
+function reset(){cancelAnimationFrame(frame);keys.clear();spec=null;game=null;picked=null;phase='office';budget=100;$('budget').textContent=budget;$('result').hidden=true;$('play').disabled=true;$('quick').disabled=true;$('mode').textContent='待交付';$('health').textContent='护盾 —';$('elapsed').textContent='0 / 60s';$('hint').textContent='选另一位策划，用同一创意比较两版。';$('events').replaceChildren();$('buildTime').textContent='';['safe','bold'].forEach(k=>$(k).setAttribute('aria-pressed','false'));enableOffice(true);draw(null);}
+['safe','bold'].forEach(k=>$(k).addEventListener('click',()=>choose(k)));$('build').addEventListener('click',build);$('retry').addEventListener('click',build);$('play').addEventListener('click',()=>play(60));$('quick').addEventListener('click',()=>play(15));$('again').addEventListener('click',reset);
+const moveKeys=['ArrowLeft','ArrowRight','a','d',' '];
+window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(phase==='playing'&&moveKeys.includes(k)){e.preventDefault();keys.add(k);}});
+window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(phase==='playing'){b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.key));});draw(null);
+</script></html>
