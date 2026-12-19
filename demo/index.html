@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Silicon Game Studio · 试做首作</title>
 <style>
 :root{color-scheme:dark;--bg:#101410;--card:#19211b;--line:#354639;--mint:#c5fa75;--blue:#9de9fb;--soft:#b0bfb1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#283d28,transparent 60%),var(--bg);color:#f3f6ef;font:16px/1.55 system-ui,sans-serif}main{max-width:1150px;padding:24px clamp(14px,4vw,46px) 45px;margin:auto}header{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--mint);font-size:13px;letter-spacing:.1em}h1{font-size:clamp(32px,6vw,63px);line-height:1.1;letter-spacing:-.045em;margin:25px 0 6px}h2{font-size:20px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 7px}p{margin:7px 0 13px}.muted,.small{color:var(--soft)}.small{font-size:13px}.accent{color:var(--mint)}.layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.25fr);gap:15px;margin-top:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick{text-align:left;display:block;width:100%;font-weight:normal}.pick b{display:block;color:var(--mint)}.pick[aria-pressed=true]{border-color:var(--mint);background:#28412a}button,input{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#263429;color:inherit;font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}.primary{background:var(--mint);color:#172309;font-weight:750;border-color:var(--mint)}button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}label{display:block;margin:12px 0 4px}input{background:#101610;width:100%}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:11px}.hud{display:flex;justify-content:space-between;gap:8px;color:var(--blue);font-size:14px;font-variant-numeric:tabular-nums}.screen{position:relative;margin:8px 0}.screen canvas{width:100%;display:block;background:#0b1320;border:1px solid var(--line);border-radius:10px}.touch button{touch-action:none;user-select:none;min-width:48px}.list{list-style:none;padding:0;margin:6px 0;font-size:13px}.list li{padding:5px 0;border-bottom:1px solid var(--line)}.list b{color:var(--blue);margin-right:8px}#result{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}#result p{color:var(--mint)}@media(max-width:760px){.layout{grid-template-columns:1fr}header{letter-spacing:.03em}}
-</style><main><header><b>◈ SILICON GAME STUDIO</b><span>KL HACKATHON · 01</span></header>
+.guide{padding:8px 12px;border:1px solid #43644a;background:#102016;border-radius:8px}.progress{height:6px;width:100%;accent-color:var(--mint)}.versus{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.versus div{padding:8px;border:1px solid var(--line);border-radius:8px}.versus strong{display:block;color:var(--blue)}.touch button{min-height:44px}.pulse-ready{background:#ffc16c;color:#271a05}</style><main><header><b>◈ SILICON GAME STUDIO</b><span>KL HACKATHON · 01</span></header>
 <h1>你在玩一款<span class="accent">做游戏的游戏。</span></h1><p class="muted">招一位策划，做同一款飞船游戏，然后亲手试出差别。</p>
 <div class="layout">
 <section class="panel"><h2>01 / 办公室</h2><p>预算 <strong id="budget" class="accent">100</strong> · 三位固定员工已就位</p>
@@ -11,16 +11,16 @@
 <label for="idea">立项创意</label><input id="idea" value="驾驶飞船在陨石带生存 60 秒" maxlength="100">
 <div class="bar"><button class="primary" id="build" disabled>立项研发</button><button id="retry" hidden>重试</button></div>
 <p class="small">本地模板原型：实际执行规则配置和校验，不调用模型；目前只支持飞船生存模板。</p>
-<h3>研发动态 <span id="buildTime" class="small"></span></h3><ol class="list" id="events" aria-live="polite"><li>先选一位策划。</li></ol>
+<h3>研发动态 <span id="buildTime" class="small"></span></h3><progress id="progress" class="progress" max="4" value="0" aria-label="研发进度"></progress><ol class="list" id="events" aria-live="polite"><li>先选一位策划。</li></ol>
 </section>
 <section class="panel"><h2>02 / 试玩与发行</h2>
 <div class="hud"><span id="mode">待交付</span><span id="health">护盾 —</span><span id="elapsed">0 / 60s</span></div>
 <div class="screen"><canvas id="game" width="620" height="340" aria-label="飞船生存关卡"></canvas></div>
 <p id="hint" class="small" role="status">交付后可在这里直接试玩。</p>
-<div class="bar"><button class="primary" id="play" disabled>开始试玩</button><button id="quick" disabled>15 秒快演</button></div>
-<div class="bar touch" aria-label="触屏控制"><button data-key="ArrowLeft" aria-label="左移">←</button><button data-key="ArrowRight" aria-label="右移">→</button><button data-key=" " aria-label="释放脉冲">脉冲</button></div>
-<div id="result" hidden><strong>模拟发行</strong><p id="summary"></p><button id="again">返回办公室，换人再做</button></div>
-<p id="history" class="small"></p>
+<p id="guide" class="guide small" hidden></p><div class="bar"><button class="primary" id="play" disabled>开始试玩</button><button id="quick" disabled>15 秒快演</button><button id="abort" hidden>结束本局</button></div>
+<div class="bar touch" aria-label="触屏控制"><button data-key="ArrowLeft" aria-label="左移">←</button><button data-key="ArrowRight" aria-label="右移">→</button><button id="pulse" data-key=" " aria-label="释放脉冲" disabled>脉冲</button></div>
+<div id="result" hidden><strong>模拟发行</strong><p id="summary"></p><div class="bar"><button class="primary" id="compare">保留创意，换策划</button><button id="again">返回办公室</button></div></div>
+<div class="versus small" aria-label="试玩对比"><div><strong>护盾版 · 澄</strong><span id="last-safe">尚未试玩</span></div><div><strong>反击版 · 焰</strong><span id="last-bold">尚未试玩</span></div></div>
 </section></div></main>
 <script>
 'use strict';
@@ -31,22 +31,22 @@ function validate(spec){if(spec.seconds!==60||spec.armor<1||!Number.isInteger(sp
 function settle(won,seconds){return Math.floor(seconds)*3+(won?150:0);}
 const cv=$('game'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,keys=new Set();
 let picked=null,spec=null,phase='office',frame=0,game=null;
-let released=[];let budget=100;
+let released={};let budget=100,lastIdea=null;
 function log(role,text){const li=document.createElement('li'),b=document.createElement('b');b.textContent=role;li.append(b,document.createTextNode(text));$('events').append(li);}
 function choose(id){if(phase!=='office'||budget<60)return;picked=id;['safe','bold'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===id)));$('budget').textContent=budget+'（预留 60）';$('build').disabled=false;}
 function enableOffice(enabled){$('safe').disabled=!enabled;$('bold').disabled=!enabled;$('idea').disabled=!enabled;$('build').disabled=!enabled||!picked;}
 async function build(){
  if(phase!=='office')return;
- phase='build';enableOffice(false);$('events').replaceChildren();$('retry').hidden=true;$('buildTime').textContent='';const started=performance.now();
+ phase='build';enableOffice(false);$('progress').value=0;$('events').replaceChildren();$('retry').hidden=true;$('buildTime').textContent='';const started=performance.now();
  try {
   const input={idea:$('idea').value,planner:picked,budget};const c=candidates[picked];
-  const planned=plan(input);log('策划 '+c.name,c.description);await pause(160);
-  const built={...planned};log('程序','加载同一套飞船和陨石波次，配置 '+built.mode);await pause(160);
-  log('美术','应用飞船配色；保留相同场景用于对比');await pause(160);
-  spec=validate(built);log('测试','通过：60 秒目标、固定种子、策划规则');log('交付','老板，能玩了！');$('buildTime').textContent=((performance.now()-started)/1000).toFixed(1)+' 秒';
+  const planned=plan(input);if(lastIdea!==null&&planned.idea!==lastIdea){released={};comparison();}lastIdea=planned.idea;$('progress').value=1;log('策划 '+c.name,c.description);await pause(160);
+  const built={...planned};$('progress').value=2;log('程序','加载同一套飞船和陨石波次，配置 '+built.mode);await pause(160);
+  $('progress').value=3;log('美术','应用飞船配色；保留相同场景用于对比');await pause(160);
+  spec=validate(built);$('progress').value=4;log('测试','通过：60 秒目标、固定种子、策划规则');log('交付','老板，能玩了！');$('buildTime').textContent=((performance.now()-started)/1000).toFixed(1)+' 秒';
   budget-=60;$('budget').textContent=budget;phase='ready';$('mode').textContent=spec.mode;$('health').textContent=spec.pulse?'能量 0/3':'护盾 '+spec.armor;
   $('hint').textContent='← → 或 A/D 移动。'+(spec.pulse?'贴近陨石攒能，空格释放脉冲。':'保持距离，护盾可以抵消撞击。');
-  $('play').disabled=false;$('quick').disabled=false;draw(null);
+  $('play').disabled=false;$('quick').disabled=false;$('guide').hidden=false;$('guide').textContent=spec.pulse?'快演：起飞向左约 0.4 秒，在参考线附近停住。能量到 3/3 就按空格或点脉冲。':'快演：起飞向左约 0.4 秒，在参考线附近停住。用同一波陨石对比两位策划。';draw(null);
  }catch(err){phase='office';log('未交付',err.message);enableOffice(true);$('retry').hidden=false;}
 }
 function pause(ms){return new Promise(r=>setTimeout(r,ms));}
@@ -54,28 +54,31 @@ function rng(seed){return()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;retu
 function newRun(config,duration){return {config,duration,random:rng(config.seed),x:W/2,y:H-47,hp:config.armor,energy:0,rocks:[],time:0,spawnAt:.2,last:null,flash:0,invulnerable:0};}
 function spawn(g){const r=14+g.random()*12;const slot=g.random();g.rocks.push({x:25+slot*(W-50),y:-r,r,speed:136+g.random()*95,scored:false,hit:false});}
 function step(g,dt,controls){g.time+=dt;g.flash=Math.max(0,g.flash-dt);g.invulnerable=Math.max(0,g.invulnerable-dt);while(g.time>=g.spawnAt){spawn(g);g.spawnAt+=.55;}const dx=(controls.has('ArrowRight')||controls.has('d')?1:0)-(controls.has('ArrowLeft')||controls.has('a')?1:0);g.x=Math.max(18,Math.min(W-18,g.x+dx*285*dt));
- if(g.config.pulse&&controls.has(' ')&&g.energy>=3){g.rocks=[];g.energy=0;g.flash=.24;}
+ if(g.config.pulse&&controls.has(' ')&&g.energy>=3){g.rocks=[];g.energy=0;g.flash=.24;g.pulses=(g.pulses||0)+1;}
  for(const r of g.rocks){r.y+=r.speed*dt;const dx=Math.abs(r.x-g.x),dy=Math.abs(r.y-g.y);const impact=Math.hypot(dx,dy)<r.r+11;
   if(impact&&!r.hit){r.hit=true;if(!g.invulnerable){g.hp--;g.invulnerable=1;}}
-  if(!impact&&g.config.pulse&&!r.hit&&!r.scored&&dy<12&&dx<r.r+36&&dx>r.r+11){r.scored=true;g.energy=Math.min(3,g.energy+1);}
+  if(!impact&&g.config.pulse&&!r.hit&&!r.scored&&dy<12&&dx<r.r+36&&dx>r.r+11){r.scored=true;g.near=(g.near||0)+1;g.energy=Math.min(3,g.energy+1);}
  }
  g.rocks=g.rocks.filter(r=>r.y<H+40&&!r.hit);return g.hp<=0?'lost':g.time>=g.duration?'won':'playing';
 }
 function draw(g){ctx.fillStyle='#0b1320';ctx.fillRect(0,0,W,H);for(let i=0;i<58;i++){ctx.fillStyle=i%6===0?'#798fad':'#324964';ctx.fillRect((i*199)%W,(i*137)%H,i%6===0?2:1,1);}
  if(!g){ctx.fillStyle='#b4c5d7';ctx.textAlign='center';ctx.font='18px system-ui';ctx.fillText(spec?'飞船就位 · 等待起飞':'研发完成后，作品会出现在这里',W/2,H/2);return;}
+ if(g.duration===15&&g.time<2){ctx.fillStyle='#497484';ctx.fillRect(W/3,H-72,2,54);ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillText('快演参考线',W/3,H-76);}
  for(const r of g.rocks){ctx.fillStyle=r.scored?'#b78a5f':'#716179';ctx.strokeStyle='#b5a3bb';ctx.beginPath();for(let i=0;i<7;i++){const a=i*2*Math.PI/7,rad=r.r*(i%2?1:.82),x=r.x+Math.cos(a)*rad,y=r.y+Math.sin(a)*rad;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();}
  ctx.fillStyle=g.config.palette;ctx.beginPath();ctx.moveTo(g.x,g.y-17);ctx.lineTo(g.x+13,g.y+12);ctx.lineTo(g.x,g.y+7);ctx.lineTo(g.x-13,g.y+12);ctx.closePath();ctx.fill();
  if(!g.config.pulse&&g.hp>1){ctx.strokeStyle='#65d0e3';ctx.beginPath();ctx.arc(g.x,g.y,22,0,Math.PI*2);ctx.stroke();}
  if(g.flash){ctx.fillStyle='rgba(255,203,115,.25)';ctx.fillRect(0,0,W,H);}
 }
-function hud(g){$('elapsed').textContent=Math.min(g.duration,Math.floor(g.time))+' / '+g.duration+'s';$('health').textContent=g.config.pulse?'船体 '+Math.max(0,g.hp)+' · 能量 '+g.energy+'/3':'护盾 '+Math.max(0,g.hp);}
-function play(duration){if(!spec||!['ready','done'].includes(phase))return;cancelAnimationFrame(frame);keys.clear();game=newRun(spec,duration);phase='playing';$('result').hidden=true;$('play').disabled=true;$('quick').disabled=true;hud(game);draw(game);frame=requestAnimationFrame(tick);}
+function hud(g){const ready=phase==='playing'&&g.config.pulse&&g.energy===3;$('pulse').disabled=!ready;$('pulse').classList.toggle('pulse-ready',ready);$('pulse').textContent=ready?'脉冲就绪':'脉冲';if(phase==='playing'&&g.config.pulse)$('hint').textContent=ready?'能量满了！按空格或点「脉冲就绪」。':g.pulses?'已释放 '+g.pulses+' 次脉冲，继续躲避。':'贴近陨石攒能，满 3 格触发脉冲。';$('elapsed').textContent=Math.min(g.duration,Math.floor(g.time))+' / '+g.duration+'s';$('health').textContent=g.config.pulse?'船体 '+Math.max(0,g.hp)+' · 能量 '+g.energy+'/3':'护盾 '+Math.max(0,g.hp);}
+function play(duration){if(!spec||!['ready','done'].includes(phase))return;cancelAnimationFrame(frame);keys.clear();game=newRun(spec,duration);phase='playing';$('abort').hidden=false;$('result').hidden=true;$('play').disabled=true;$('quick').disabled=true;hud(game);draw(game);frame=requestAnimationFrame(tick);}
 function tick(now){if(phase!=='playing')return;const dt=game.last===null?0:Math.min(.05,(now-game.last)/1000);game.last=now;const outcome=step(game,dt,keys);draw(game);hud(game);if(outcome==='playing')frame=requestAnimationFrame(tick);else finish(outcome==='won');}
-function finish(won){phase='done';keys.clear();const seconds=Math.min(game.duration,game.time),revenue=settle(won,seconds),record=game.duration+'秒 '+(won?'通关':'坠毁');$('summary').textContent=spec.mode+' · '+record+' · 模拟收益 '+revenue+' 点';$('result').hidden=false;$('play').disabled=false;$('quick').disabled=false;released.push(candidates[picked].name+' / '+spec.mode+' / '+record+' / '+revenue+' 点');$('history').textContent='工作室记录：'+released.slice(-5).join(' ｜ ');}
-function reset(){cancelAnimationFrame(frame);keys.clear();spec=null;game=null;picked=null;phase='office';budget=100;$('budget').textContent=budget;$('result').hidden=true;$('play').disabled=true;$('quick').disabled=true;$('mode').textContent='待交付';$('health').textContent='护盾 —';$('elapsed').textContent='0 / 60s';$('hint').textContent='选另一位策划，用同一创意比较两版。';$('events').replaceChildren();$('buildTime').textContent='';['safe','bold'].forEach(k=>$(k).setAttribute('aria-pressed','false'));enableOffice(true);draw(null);}
-['safe','bold'].forEach(k=>$(k).addEventListener('click',()=>choose(k)));$('build').addEventListener('click',build);$('retry').addEventListener('click',build);$('play').addEventListener('click',()=>play(60));$('quick').addEventListener('click',()=>play(15));$('again').addEventListener('click',reset);
+function comparison(){for(const k of ['safe','bold'])$('last-'+k).textContent=released[k]||'尚未试玩';}
+function finish(won){phase='done';keys.clear();hud(game);$('abort').hidden=true;const seconds=Math.min(game.duration,game.time),revenue=settle(won,seconds),record=(won?'通关':'坠毁')+' · '+seconds.toFixed(1)+'/'+game.duration+' 秒',detail=spec.pulse?'擦边 '+(game.near||0)+' 次 · 脉冲 '+(game.pulses||0)+' 次':'护盾 '+Math.max(0,game.hp)+'/3';$('summary').textContent=spec.mode+' · '+record+' · 模拟收益 '+revenue+' 点';$('result').hidden=false;$('play').disabled=false;$('quick').disabled=false;released[picked]=record+' · '+detail;comparison();}
+function abortRun(){if(phase!=='playing')return;cancelAnimationFrame(frame);keys.clear();phase='ready';$('abort').hidden=true;$('play').disabled=false;$('quick').disabled=false;hud(game);$('hint').textContent='本局已取消，不计入试玩记录。';draw(null);}
+function reset(){cancelAnimationFrame(frame);keys.clear();spec=null;game=null;picked=null;phase='office';budget=100;$('budget').textContent=budget;$('result').hidden=true;$('guide').hidden=true;$('abort').hidden=true;$('pulse').disabled=true;$('progress').value=0;$('play').disabled=true;$('quick').disabled=true;$('mode').textContent='待交付';$('health').textContent='护盾 —';$('elapsed').textContent='0 / 60s';$('hint').textContent='选另一位策划，用同一创意比较两版。';$('events').replaceChildren();$('buildTime').textContent='';['safe','bold'].forEach(k=>$(k).setAttribute('aria-pressed','false'));enableOffice(true);draw(null);}
+['safe','bold'].forEach(k=>$(k).addEventListener('click',()=>choose(k)));$('build').addEventListener('click',build);$('retry').addEventListener('click',build);$('play').addEventListener('click',()=>play(60));$('quick').addEventListener('click',()=>play(15));$('again').addEventListener('click',reset);$('abort').addEventListener('click',abortRun);$('compare').addEventListener('click',()=>{const next=picked==='safe'?'bold':'safe';reset();choose(next);$('build').focus();});
 const moveKeys=['ArrowLeft','ArrowRight','a','d',' '];
 window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(phase==='playing'&&moveKeys.includes(k)){e.preventDefault();keys.add(k);}});
-window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());
-document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(phase==='playing'){b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.key));});draw(null);
+window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(game)game.last=null;keys.clear();});
+document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(phase==='playing'){if(b.dataset.key===' '){keys.add(' ');step(game,0,keys);keys.delete(' ');hud(game);draw(game);}else{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);}}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.key));});draw(null);
 </script></html>
