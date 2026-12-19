@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silicon Game Studio | Playable Prototype</title>
+<style>
+:root{color-scheme:dark;--ink:#f0f5f2;--muted:#a9b8b0;--bg:#101512;--panel:#171f1a;--line:#35453a;--mint:#b6ff82;--accent:#65d1f8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#243828,transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1130px;margin:auto;padding:30px clamp(16px,4vw,48px) 55px}header{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px;font-size:13px;letter-spacing:.12em}.brand{color:var(--mint);font-weight:bold}.tag,.muted{color:var(--muted)}h1{font-size:clamp(36px,7vw,76px);line-height:1.08;margin:34px 0 10px;letter-spacing:-.05em}h1 span{color:var(--mint)}.intro{margin:0 0 24px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(245px,.8fr) minmax(300px,1.2fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}h2{font-size:21px;margin:0 0 15px}label{display:block;margin:12px 0 5px}.note{font-size:13px;color:var(--muted);margin:12px 0 0}textarea,select{display:block;width:100%;border:1px solid var(--line);background:#101612;color:inherit;padding:10px 12px;border-radius:9px;font:inherit}textarea{resize:vertical;min-height:92px}button,.button{border:1px solid var(--line);border-radius:9px;background:#222e26;color:var(--ink);font:600 15px/1.3 system-ui,sans-serif;padding:11px 14px;cursor:pointer;text-decoration:none}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button:disabled{opacity:.5;cursor:default}.primary{background:var(--mint);color:#112006;border-color:var(--mint)}.toolbar,.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar{margin-top:13px}.hud{justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--mint);font-size:14px;margin-bottom:10px}.arena{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#101612;border-radius:12px;padding:8px}.cell{padding:0;aspect-ratio:1;min-width:0;border-radius:7px;background:#222d25;font-size:clamp(14px,3vw,24px);touch-action:manipulation}.hit{background:#315741;border-color:var(--mint)}.trap{background:#60332d;border-color:#f59883}.cell:disabled{opacity:1}#status{min-height:2.8em;color:var(--muted)}.result{color:var(--ink);overflow-wrap:anywhere}code{color:var(--mint)}@media(max-width:700px){.layout{grid-template-columns:1fr}.panel{padding:15px}header{letter-spacing:.02em}}
+</style>
+</head>
+<body><main>
+<header><span class="brand">◈ SILICON GAME STUDIO</span><span class="tag">HACKATHON · PROTOTYPE 01</span></header>
+<h1>把一句点子<br><span>变成可玩的关卡。</span></h1>
+<p class="intro">输入点子、生成关卡、马上试玩。改个设定就能再做一版。</p>
+<div class="layout">
+<section class="panel" aria-labelledby="studio-title">
+<h2 id="studio-title">01 / 创作台</h2>
+<form id="studio">
+<label for="idea">游戏点子</label>
+<textarea id="idea" required maxlength="100">在月球基地回收能量核心，避开故障装置。</textarea>
+<label for="theme">场景</label><select id="theme"><option value="auto">从点子识别</option><option value="space">太空基地</option><option value="forest">森林遗迹</option><option value="ocean">深海探险</option></select>
+<label for="difficulty">难度</label><select id="difficulty"><option value="normal">标准 · 20 秒</option><option value="easy">轻松 · 25 秒</option><option value="hard">挑战 · 15 秒</option></select>
+<div class="toolbar"><button class="primary">生成关卡</button><button type="button" id="sample">换个示例</button></div>
+</form>
+<p class="note">模板原型：根据关键词选择场景，再套用玩法规则。没有调用 AI 模型、联网或上传数据。</p>
+</section>
+<section class="panel" aria-labelledby="game-title">
+<h2 id="game-title">02 / 试玩区</h2>
+<p id="brief" class="result"></p>
+<div class="hud"><span>得分 <strong id="score">0</strong></span><span>目标 <strong id="goal">8</strong></span><span>剩余 <strong id="time">20</strong> 秒</span></div>
+<div class="arena" id="arena" aria-label="试玩棋盘"></div>
+<p id="status" role="status"></p>
+<div class="toolbar"><button class="primary" id="start">开始试玩</button><button id="download">导出关卡 JSON</button></div>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const themes={space:{name:'太空基地',target:'⚡',hazard:'🛸',item:'能量核心',danger:'故障装置'},forest:{name:'森林遗迹',target:'🍄',hazard:'🕷️',item:'蘑菇',danger:'蜘蛛'},ocean:{name:'深海探险',target:'🐚',hazard:'🦀',item:'贝壳',danger:'螃蟹'}};
+const levels={easy:{seconds:25,goal:5,pace:1350},normal:{seconds:20,goal:8,pace:1000},hard:{seconds:15,goal:10,pace:680}};
+function makeLevel(idea,chosen,difficulty){
+  const key=chosen==='auto' ? (/海|ocean|sea|reef/i.test(idea)?'ocean':/森|树|森林|forest|mushroom/i.test(idea)?'forest':'space') : chosen;
+  return {idea:idea.trim(),theme:key,difficulty,...levels[difficulty],...themes[key]};
+}
+const $=id=>document.getElementById(id);
+let level, score=0, end=0, target=-1, hazard=-1, spawnTimer, clockTimer, playing=false, sample=0;
+const examples=['在森林遗迹收集蘑菇，躲开蜘蛛。','潜入深海，收集贝壳并避开螃蟹。','在月球基地回收能量核心，避开故障装置。'];
+const cells=Array.from({length:30},(_,i)=>{const b=document.createElement('button');b.className='cell';b.type='button';b.setAttribute('aria-label','格子 '+(i+1));b.addEventListener('click',()=>tap(i));$('arena').append(b);return b;});
+function paint(){
+  cells.forEach((b,i)=>{const hit=i===target,trap=i===hazard;b.textContent=hit?level.target:trap?level.hazard:'';
+    b.className='cell'+(hit?' hit':trap?' trap':'');b.disabled=!playing;
+    b.setAttribute('aria-label',(hit?level.item:trap?level.danger:'空格')+' '+(i+1));});
+  $('score').textContent=score;
+}
+function spawn(){
+  const prev=target;
+  do{target=Math.floor(Math.random()*cells.length);}while(target===prev);
+  do{hazard=Math.floor(Math.random()*cells.length);}while(hazard===target);
+  paint();
+}
+function stop(){
+  clearInterval(spawnTimer);clearInterval(clockTimer);playing=false;target=hazard=-1;$('start').disabled=false;
+}
+function finish(won){
+  stop();paint();$('start').textContent='再玩一次';
+  if(!won)$('time').textContent='0';
+  $('status').textContent=won?'通关！收集到了 '+score+' 个'+level.item+'。':'时间到！收集了 '+score+' / '+level.goal+' 个'+level.item+'。';
+}
+function run(){
+  stop();score=0;end=Date.now()+level.seconds*1000;playing=true;$('start').disabled=true;
+  $('status').textContent='点击 '+level.target+'，避开 '+level.hazard+'（点错扣 1 分）。';
+  $('time').textContent=level.seconds;spawn();
+  spawnTimer=setInterval(spawn,level.pace);
+  clockTimer=setInterval(()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));$('time').textContent=left;if(!left)finish(false);},100);
+}
+function tap(i){
+  if(!playing)return;
+  if(Date.now()>=end){finish(false);return;}
+  if(i===target){score++;if(score>=level.goal){finish(true);return;}spawn();}
+  else if(i===hazard){score=Math.max(0,score-1);spawn();}
+}
+function generate(){
+  const idea=$('idea').value.trim();if(!idea){$('status').textContent='先写一句游戏点子。';$('idea').focus();return;}
+  stop();score=0;level=makeLevel(idea,$('theme').value,$('difficulty').value);
+  $('brief').textContent=level.name+'｜'+level.idea;
+  $('time').textContent=level.seconds;$('goal').textContent=level.goal;$('start').textContent='开始试玩';
+  $('status').textContent='关卡已生成：'+ level.seconds+' 秒内收集 '+level.goal+' 个'+level.item+'。';paint();
+}
+$('studio').addEventListener('submit',e=>{e.preventDefault();generate();});
+$('sample').addEventListener('click',()=>{$('idea').value=examples[sample++%examples.length];$('theme').value='auto';generate();});
+$('start').addEventListener('click',run);
+$('download').addEventListener('click',()=>{const href=URL.createObjectURL(new Blob([JSON.stringify(level,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='silicon-game-level.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);});
+generate();
+</script>
+</body></html>
