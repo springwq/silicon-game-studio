@@ -167,9 +167,9 @@ article .row button{height:56px;font-size:16px}
 #roster i{height:3px;width:100%;color:var(--blue);margin-top:-4px}
 #roster i:after{display:none}
 #roster button:disabled{filter:grayscale(.9)}
-.face,#helmet[data-index="0"]:before,#helmet[data-index="1"]:before,#helmet[data-index="2"]:before{content:"";grid-row:1/-1;width:58px;height:58px;display:block;background:url('SQUAD') 0 50%/300% 100% no-repeat}
-#roster [data-index="1"],#helmet[data-index="1"]:before{background-position:50% 50%}
-#roster [data-index="2"],#helmet[data-index="2"]:before{background-position:100% 50%}
+.face,#helmet[data-index="0"]:before,#helmet[data-index="1"]:before,#helmet[data-index="2"]:before{content:"";grid-row:1/-1;width:58px;height:58px;display:block;background:var(--squad) 0 50%/300% 100% no-repeat}
+.face[data-index="1"],#helmet[data-index="1"]:before{background-position:50% 50%}
+.face[data-index="2"],#helmet[data-index="2"]:before{background-position:100% 50%}
 #helmet:before{position:absolute;left:4px;top:5px}
 #helmet:is([data-index="0"],[data-index="1"],[data-index="2"]){padding-left:72px;padding-right:9px;font-size:13px}
 #helmet b{font-size:24px}
@@ -213,3 +213,5 @@ article .row button{height:56px;font-size:16px}
 #impact[data-cue=kill] .kill{display:block;stroke:#ff413c;stroke-width:4}
 #impact circle{stroke-width:2}
 #threats{fill:#ff352f;stroke:#ffc4ad;stroke-width:1}
+.hero-pin.face{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:2px solid #67ecff;box-shadow:0 0 0 1.5px #081a32,0 3px 5px #061327aa;background-color:#092446}
+.hero-pin.picked{box-shadow:0 0 0 1px #081a32,0 0 0 2px white,0 3px 5px #061327aa}
