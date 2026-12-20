@@ -2,7 +2,7 @@ import * as T from 'three'
 import {building} from './rules.js'
 
 // Keep a single shell per side. Erode it from the crown when the power cuts out.
-function canopy(color){
+export function canopy(color){
   const material=new T.ShaderMaterial({
     transparent:true, depthWrite:false,
     uniforms:{tint:{value:new T.Color(color)},charge:{value:1},time:{value:0},hit:{value:0}},

@@ -139,13 +139,23 @@ export function purchase(s,k,team=0){
   s.coins[team]-=data.cost;s.queue.push({team,kind:k,time:data.build,total:data.build})
   return 'ok'
 }
+export const repairRadius=16
 export function ability(s,u){
   if(u.q>0)return
-  u.q=16;u.buff=6
+  u.q=16
   if(u.kind==='engineer'){
-    for(const v of s.units)if(v.team===u.team&&dist(v,u)<16)v.hp=Math.min(v.max,v.hp+(v.speed?160:280))
+    const restored=[]
+    for(const v of s.units){
+      if(v.team!==u.team||dist(v,u)>=repairRadius)continue
+      const before=v.hp
+      v.hp=Math.min(v.max,v.hp+(v.speed?160:280))
+      if(v.hp>before)restored.push(v)
+    }
+    emit(s,'skill',u,null,restored)
+  }else{
+    u.buff=6
+    emit(s,'skill',u)
   }
-  emit(s,'skill',u)
 }
 export function hurt(s,u,n,from,crit=false){
   if(!live(u)||from?.team===u.team||s.over!==null)return

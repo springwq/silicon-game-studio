@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {raster} from './raster.js'
 import {world} from './world.js'
+import {skillEffects} from './skills.js'
 import {defenses} from './defense.js'
 import {model} from './models.js'
 import {weapon,fitSight} from './gun.js'
@@ -55,6 +56,7 @@ export function visuals({canvas,context}){
  rim.position.set(3,1,1)
  hands.add(rim)
  const update=world(scene,rocks)
+ const skills=skillEffects(scene,!!context,reduced,project,exposed)
  const powerGrid=defenses(scene,!!context,reduced,[blue,red])
  const template=new Map(),guns=new Map(),pieces=new Map(),fx=[],poles=[],flags=[]
  const aim=new T.Raycaster(),ground=new T.Plane(v(0,1,0),0)
@@ -107,6 +109,7 @@ export function visuals({canvas,context}){
    for(const c of [intro,eye,gunCam,glide]){c.aspect=aspect;c.updateProjectionMatrix()}
  }
  size()
+ const eyeHeight=u=>(u.kind==='drone'?4:u.kind==='tank'?2.38:u.h*.86)+u.rise
  function camera(s,state,time,dt){
    const u=s.player
 
@@ -118,7 +121,7 @@ export function visuals({canvas,context}){
    }else if(u){
      cam=eye
      const bob=reduced?0:Math.sin(u.walk*2.5)*.046
-     cam.position.set(u.x,(u.kind==='drone'?4:u.kind==='tank'?2.38:u.h*.86)+bob+u.rise,u.z)
+     cam.position.set(u.x,eyeHeight(u)+bob,u.z)
      cam.rotation.order='YXZ'
      cam.rotation.set(state.pitch+kick*.04,-u.yaw,0)
      cam.fov=T.MathUtils.damp(cam.fov,state.zoom?40:70,18,dt)
@@ -171,6 +174,28 @@ export function visuals({canvas,context}){
    aim.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam)
    return aim.ray.intersectPlane(ground,v())
  }
+ // Use the same cover volumes as player shots. The navigation circles in
+ // rules.clear ignore height, including drones above low cover.
+ const bounds=new T.Box3()
+ function hitbox(b){
+   bounds.min.set(b.x-b.r,b.kind==='drone'?3.2:0,b.z-b.r)
+   bounds.max.set(b.x+b.r,b.h+(b.rise||0),b.z+b.r)
+   return bounds
+ }
+ const sight=new T.Ray(),contact=v(),targetPoint=v()
+ function exposed(s,a){
+   const u=s.player
+   // Leave the walking camera bob out of the visibility test.
+   sight.origin.set(u.x,eyeHeight(u),u.z)
+   targetPoint.set(a.x,a.h*.88+a.rise,a.z)
+   sight.lookAt(targetPoint)
+   const rangeSq=sight.origin.distanceToSquared(targetPoint)
+   for(const b of s.blocks){
+     if(b===a||b.hp<=0)continue
+     if(sight.intersectBox(hitbox(b),contact)&&contact.distanceToSquared(sight.origin)<rangeSq)return false
+   }
+   return true
+ }
  function trace(s){
    const ray=aim.ray
    aim.setFromCamera({x:0,y:0},eye)
@@ -178,12 +203,10 @@ export function visuals({canvas,context}){
    let best=Math.min(140,end.distanceTo(eye.position))
    for(const b of [...rocks,...s.units]){
      if(b===s.player||b.hp<=0)continue
-     const d=b.kind==='drone'?3.2:0
-     const height=b.h+ (b.rise||0)
-     const hit=ray.intersectBox(new T.Box3(v(b.x-b.r,d,b.z-b.r),v(b.x+b.r,height,b.z+b.r)),v())
+     const hit=ray.intersectBox(hitbox(b),v())
      if(hit&&hit.distanceTo(eye.position)<best){
        best=hit.distanceTo(eye.position);end=hit;target=b.team===1?b:null
-       crit=!!(target?.speed&&hit.y>height*.78&&target.r<.8)
+       crit=!!(target?.speed&&hit.y>bounds.max.y*.78&&target.r<.8)
      }
    }
    return {at:end,target,crit}
@@ -215,6 +238,7 @@ export function visuals({canvas,context}){
    }
  }
  function event(s,e){
+   skills.event(s,e)
    if(e.type==='shot'){
      const a=e.u
      const nozzle=(a===s.player?gun:pieces.get(a))?.getObjectByName('muzzle')
@@ -278,6 +302,7 @@ export function visuals({canvas,context}){
    if(state.menu)return 0
    if(previousMatch!==s){
      previousMatch=s
+     skills.clear()
      for(const a of fx)scene.remove(a.mesh)
      fx.length=0
      kick=fade=0
@@ -314,6 +339,7 @@ export function visuals({canvas,context}){
      if(isHidden(u))root.visible=root.visible&&Math.sin(t*12)>-.6
    }
    powerGrid(s,dt)
+   skills.draw(s)
    poles.forEach(({flag,inner,shard},i)=>{
      const owner=s.posts[i].owner
      flag.material=inner.material=shard.material=paint(owner<0?gold:owner?red:blue)
@@ -363,5 +389,5 @@ export function visuals({canvas,context}){
    }
    return fade
  }
- return {size,project,floor,trace,draw,event,camera}
+ return {size,project,floor,trace,exposed,draw,event,camera,skills}
 }
