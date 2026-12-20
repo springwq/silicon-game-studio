@@ -1,0 +1,36 @@
+{
+  "name": "silicon-game-studio",
+  "productName": "Silicon Game Studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An offline pixel-art game studio simulation",
+  "author": "Silicon Game Studio",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package:mac": "electron-builder --mac dmg --publish never",
+    "package:win": "electron-builder --win nsis --x64 --publish never",
+    "smoke": "node desktop/smoke.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright": "1.66.1"
+  },
+  "build": {
+    "appId": "com.springwq.silicongamestudio",
+    "files": [
+      "desktop/main.cjs",
+      "demo/index.html"
+    ],
+    "artifactName": "Silicon-Game-Studio-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.simulation-games",
+      "identity": "-"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false
+    }
+  }
+}
