@@ -1,9 +1,10 @@
 import {match,building,tick,issue,purchase,live,ability,shoot,strike,reload,dist,clamp,dir,spec,slide,rocks,slots,isHidden} from './rules.js'
-import {visuals,blue,red,gold} from './scene.js'
+import {selectSurface,visuals,blue,red,gold} from './scene.js'
 import {sound,mute,suspend} from './sound.js'
 
 const $=id=>document.getElementById(id)
-const canvas=$('view'),ink=$('ink'),g=ink.getContext('2d'),map=$('map'),mini=map.getContext('2d')
+const surface=selectSurface($('view'))
+const {canvas}=surface,ink=$('ink'),g=ink.getContext('2d'),map=$('map'),mini=map.getContext('2d')
 const state={menu:true,paused:false,hard:false,zoom:false,pitch:0,look:{x:0,z:0,scale:66}}
 let en=false,muted=false
 try{en=localStorage.frontlineLang==='en';muted=localStorage.frontlineSound==='off'}catch{}
@@ -457,7 +458,7 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 try{
- view=visuals(canvas)
+ view=visuals(surface)
  window.addEventListener('resize',resize);resize();language()
  requestAnimationFrame(frame)
 }catch(e){
