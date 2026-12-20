@@ -758,6 +758,247 @@
         height: 28px;
       }
     }
+    #cup {
+      width: auto;
+      padding: 0 10px;
+      color: var(--gold);
+      white-space: nowrap;
+      font-size: 14px;
+      gap: 6px;
+    }
+    @media (max-width: 1000px) {
+      #cup span {
+        display: none;
+      }
+      #cup {
+        padding: 0 4px;
+      }
+    }
+    @media (max-width: 440px) {
+      header {
+        gap: 5px;
+        padding: 0 6px;
+      }
+      header h1 canvas {
+        display: none;
+      }
+      header .resource {
+        gap: 5px;
+      }
+    }
+    #modal:has(.choices) {
+      width: min(610px, 95vw);
+    }
+
+    .agents,
+    .engines,
+    #points {
+      display: flex;
+      gap: 7px;
+      margin: 8px 0;
+    }
+    .assign .line:first-child {
+      margin-bottom: 8px;
+    }
+    .assign button {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 3px;
+      font-size: 14px;
+      border: 2px solid #55537b;
+      border-radius: 6px;
+      background: #302f51;
+    }
+    .assign button[aria-pressed="true"] {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: #493947;
+    }
+    .agents canvas {
+      width: 36px;
+    }
+    #boost {
+      color: var(--mint);
+    }
+    .advice,
+    #fit {
+      display: block;
+      margin: 6px 0 12px;
+      color: var(--mint);
+    }
+    .choice small {
+      font-size: 13px;
+    }
+    #points {
+      margin: 0;
+      justify-content: space-between;
+      text-align: center;
+    }
+    #points div {
+      font-size: 13px;
+      color: var(--mint);
+      flex: 1;
+      background: var(--ink);
+      border-radius: 4px;
+      padding: 3px 0;
+    }
+    #points div:nth-child(2) {
+      color: #83dff9;
+    }
+    #points div:nth-child(3) {
+      color: var(--gold);
+    }
+    #points div:last-child {
+      color: #ff899a;
+    }
+    #points strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    #points[hidden] {
+      display: none;
+    }
+    #options #hunt {
+      grid-column: 1/-1;
+    }
+    @media (max-width: 550px) {
+      .agents button {
+        flex-direction: column;
+        font-size: 11px;
+      }
+      .assign .line {
+        font-size: 13px;
+      }
+      .assign small,
+      .engines button {
+        font-size: 12px;
+      }
+      #points {
+        gap: 3px;
+      }
+    }
+    #trend {
+      display: block;
+    }
+    #trend {
+      display: block;
+    }
+    #trend {
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .choice {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+      text-align: left;
+      background: #343458;
+      padding: 12px;
+      border: 2px solid var(--line);
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    .choice b em {
+      display: inline-block;
+      background: var(--mint);
+      color: #1b2b36;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-style: normal;
+      font-size: 12px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    #more details {
+      margin: 8px 0;
+      font-size: 14px;
+      color: var(--mint);
+    }
+    #more summary {
+      cursor: pointer;
+    }
+    #toast {
+      max-width: 94vw;
+      white-space: normal;
+    }
+    @media (max-width: 540px) {
+      #toast {
+        font-size: 12px;
+        width: max-content;
+      }
+      .choices .choice {
+        padding: 8px;
+      }
+      .choice b em {
+        font-size: 11px;
+      }
+      .choice b {
+        font-size: 16px;
+      }
+    }
+    .choice:hover:enabled {
+      border-color: var(--gold);
+    }
+    .choice canvas {
+      width: 100%;
+      border-radius: 5px;
+    }
+    .choice b {
+      font-size: 19px;
+    }
+    .choice span {
+      color: var(--dim);
+      margin-bottom: 8px;
+    }
+    .choice strong {
+      color: var(--mint);
+      margin-top: auto;
+    }
+    .choice:last-child strong {
+      color: var(--gold);
+    }
+    #game {
+      touch-action: none;
+    }
+    #briefing {
+      display: block;
+      margin: 10px 0;
+      border-left: 3px solid var(--gold);
+      padding-left: 8px;
+      color: var(--light);
+    }
+    #more .edition {
+      border-color: #e2a954;
+      background: linear-gradient(115deg, #482b52, #302f51);
+    }
+    #more .edition small {
+      color: var(--light);
+      line-height: 1.7;
+    }
+    .edition strong {
+      display: block;
+      color: var(--mint);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    @media (max-width: 540px) {
+      nav .button {
+        padding: 3px;
+        font-size: 11px;
+      }
+    }
   </style>
   <header>
     <h1 class="icon" data-art="cat">硅基游戏社</h1>
@@ -765,6 +1006,9 @@
       <span class="icon" data-art="coin" title="工作室资金" id="money"><b>6,800</b></span
       ><span class="icon" data-art="heart" title="粉丝" id="fans"><b>0</b></span>
     </div>
+    <button id="cup" class="icon" data-art="cup" aria-label="新星杯排行榜">
+      <span id="cupScore"></span>
+    </button>
     <div class="time icon" data-art="sun"><span id="date">第 1 年　4 月 12 日</span></div>
     <button class="icon" data-art="sound" id="sound" aria-label="音效" aria-pressed="true"></button
     ><button class="icon" data-art="gear" aria-label="设置" id="settings"></button>
@@ -785,8 +1029,11 @@
         <span class="tag" id="state">待试玩</span>
       </div>
       <div class="info">
-        <div class="line"><span id="statA"></span><b id="valA"></b></div>
-        <div class="line" style="margin-top: 6px"><span id="statB"></span><b id="valB"></b></div>
+        <div id="points" hidden></div>
+        <section id="overview">
+          <div class="line"><span id="statA"></span><b id="valA"></b></div>
+          <div class="line" style="margin-top: 6px"><span id="statB"></span><b id="valB"></b></div>
+        </section>
       </div>
       <div>
         <div class="line info">
@@ -800,9 +1047,10 @@
   </main>
   <nav aria-label="工作室菜单">
     <button class="button icon selected" id="home" data-art="home">工作室</button>
-    <button class="button icon" id="staff" data-art="people">员工</button>
-    <button class="button icon" id="hire" data-art="hire">招聘</button>
+    <button class="button icon" id="staff" data-art="people">Agent</button>
+    <button class="button icon" id="hire" data-art="hire">部署</button>
     <button class="button icon" id="new" data-art="idea">立项</button>
+    <button class="button icon" id="wire" data-art="news">快讯</button>
     <button class="button icon" id="library" data-art="cart">作品库</button>
   </nav>
   <dialog id="modal">
@@ -815,11 +1063,12 @@
       <div id="options">
         <button data-field="kind" id="survive">生存挑战</button
         ><button data-field="kind" id="collect">宝石收集</button>
-        <button data-field="theme" id="space">太空</button
+        <button data-field="kind" id="hunt">赏金猎手</button
+        ><button data-field="theme" id="space">太空</button
         ><button data-field="theme" id="sea">深海</button>
       </div>
-      <small id="brief"></small>
-      <label for="idea">游戏名称</label><input id="idea" maxlength="24" />
+      <small id="briefing"></small><small id="trend"></small><small id="fit"></small
+      ><small id="brief"></small> <label for="idea">游戏名称</label><input id="idea" maxlength="24" />
       <div class="line">
         <span>研发预算</span><strong id="budget" style="color: var(--gold)"></strong>
       </div>
@@ -841,7 +1090,8 @@
     <p id="guide"></p>
     <div id="start" class="controls">
       <button class="button primary" id="play">开始试玩 · 60 秒</button
-      ><button id="quick" class="button">15 秒快演</button>
+      ><button id="quick" class="button">15 秒快演</button
+      ><button id="delegate" class="button">团队验收</button>
     </div>
     <div id="touch" class="controls" hidden>
       <button class="button" data-key="ArrowLeft" aria-label="左移">←</button
@@ -880,7 +1130,7 @@
       return {
         ...req,
         seconds: 60,
-        seed: 1701,
+        seed: req.choices ? req.roll + (req.theme === "sea" ? 541 : 0) : 1701,
         armor: c.armor,
         pulse: c.pulse,
         palette: c.pulse ? "#ffc16c" : "#96e9ff",
@@ -904,11 +1154,21 @@
         config,
         duration,
         random: rng(config.seed),
+        gemRandom: rng(config.seed + 137),
+        kills: 0,
+        shots: [],
+        nextShot: 0.08,
+        sparks: [],
+        lockAt: 1.85,
+        warning: null,
+        beam: null,
+        repair: config.choices?.includes("repair"),
         x: W / 2,
         y: H - 47,
         hp: config.armor,
         gems: [],
         gleaned: 0,
+        quota: config.kind === "hunt" ? (duration === 15 ? 8 : 32) : 0,
         nextGem: 0.6,
         gemIndex: 0,
         target: config.kind === "collect" ? (duration === 15 ? 3 : 12) : 0,
@@ -926,6 +1186,7 @@
       const slot = g.random();
       g.rocks.push({
         x: 25 + slot * (W - 50),
+        origin: 25 + slot * (W - 50),
         y: -r,
         r,
         speed: 136 + g.random() * 95,
@@ -944,29 +1205,181 @@
       beep(370);
       hud(game);
     }
+    function blade(x, y, side) {
+      dot(x, y, 10, "#6e2450");
+      dot(x, y, 9, "#ff9a47");
+      dot(x, y, 7, "#ffe885");
+      dot(x + 3 * side, y - 2, 6, "#381842");
+      sparkle(x - 4 * side, y + 3, cream);
+    }
+    function bladePositions(g) {
+      const x = Math.cos(g.time * 5) * 50,
+        y = Math.sin(g.time * 5) * 40;
+      return [
+        [g.x + x, g.y + y],
+        [g.x - x, g.y - y],
+      ];
+    }
+    function damage(g) {
+      if (g.invulnerable) return;
+      g.hp--;
+      g.invulnerable = g.config.team?.includes("qa") ? 1.8 : 1;
+      if (!g.hp && g.repair) {
+        g.hp = 1;
+        g.repair = false;
+        g.flash = 0.2;
+      }
+    }
+    function explode(g, r) {
+      r.hit = true;
+      g.kills++;
+      g.sparks.push({ x: r.x, y: r.y, life: 0.32 });
+      if (g.config.skill === "fable") {
+        for (const r2 of g.rocks)
+          if (!r2.hit && r2.y >= 0 && Math.hypot(r2.x - r.x, r2.y - r.y) < 105) explode(g, r2);
+      }
+      if (g.config.pulse && g.kills % 3 === 0) g.energy = Math.min(3, g.energy + 1);
+    }
+    function weapons(g, dt) {
+      // Keep the spawn sequence independent from player inputs and particle effects.
+      const picks = g.config.choices;
+      if (picks.includes("gun") && g.time >= g.nextShot) {
+        g.shots.push({ x: g.x, y: g.y - 17 });
+        g.nextShot += 0.15;
+      }
+      g.shots = g.shots.filter((s) => {
+        if (g.config.skill === "gpt") {
+          const target = g.rocks.find(
+            (r) => !r.hit && r.y >= 0 && r.y < s.y && Math.abs(r.x - s.x) < 72,
+          );
+          if (target) s.x += Math.max(-dt * 220, Math.min(dt * 220, target.x - s.x));
+        }
+        s.y -= dt * 480;
+        const hit = g.rocks.find(
+          (r) => !r.hit && r.y >= 0 && Math.hypot(s.x - r.x, s.y - r.y) < r.r + 8,
+        );
+        if (hit) explode(g, hit);
+        return !hit && s.y > 0;
+      });
+      if (picks.includes("orbit")) {
+        for (const [x, y] of bladePositions(g)) {
+          for (const r of g.rocks)
+            if (!r.hit && Math.hypot(r.x - x, r.y - y) < r.r + (g.config.skill === "gpt" ? 23 : 15))
+              explode(g, r);
+        }
+      }
+      g.sparks = g.sparks.filter((s) => (s.life -= dt) > 0);
+      if (!g.warning && g.time >= g.lockAt) {
+        g.warning = { x: g.x, fire: g.time + 1.3, width: picks.includes("rush") ? 68 : 46 };
+        beep(270);
+      }
+      if (g.warning && g.time >= g.warning.fire) {
+        if (Math.abs(g.x - g.warning.x) < g.warning.width) damage(g);
+        g.beam = g.warning;
+        g.warning = null;
+        g.lockAt = g.time + (picks.includes("rush") ? 1.65 : 2.35);
+      }
+    }
+    function drawBattle(g) {
+      const lane = g.warning || g.beam;
+      if (lane && g.time - lane.fire < 0.24) {
+        const { x, width, fire } = lane;
+        if (g.warning) {
+          box(x - width, 0, width * 2, H, "#ff49602a");
+          for (let i = 0; i < H; i += 14) {
+            box(x - width, i, 2, 8, "#ff6166");
+            box(x + width, i, 2, 8, "#ff6166");
+          }
+          const tag = Math.max(54, Math.min(W - 54, x));
+          box(tag - 50, 32, 100, 26, "#ad2747");
+          p.fillStyle = cream;
+          p.textAlign = "center";
+          p.font = "bold 15px system-ui";
+          p.fillText("快躲开！" + (Math.ceil((fire - g.time) * 10) / 10).toFixed(1), tag, 50);
+          box(x - width, 0, (width * 2 * (fire - g.time)) / 1.3, 6, "#ffb773");
+        } else {
+          const size = width * (1 - (g.time - fire) / 0.24);
+          box(x - size, 0, 2 * size, H, "#ff5259a0");
+          box(x - size * 0.55, 0, size * 1.1, H, "#fff3aaba");
+        }
+      }
+      for (const s of g.shots) {
+        box(s.x - 3, s.y, 6, 15, "#ffa23a");
+        box(s.x - 1, s.y, 2, 11, cream);
+      }
+      if (g.config.choices.includes("orbit")) {
+        const points = bladePositions(g);
+        blade(...points[0], 1);
+        blade(...points[1], -1);
+      }
+      for (const s of g.sparks) {
+        if (g.config.skill === "fable") {
+          p.strokeStyle = "#ff8bdd";
+          p.lineWidth = 2;
+          p.beginPath();
+          p.arc(s.x, s.y, (0.32 - s.life) * 330, 0, 2 * Math.PI);
+          p.stroke();
+        }
+        for (let i = 0; i < 9; i++) {
+          const dist = (0.34 - s.life) * 104;
+          box(
+            s.x + Math.cos(i * 2.4) * dist,
+            s.y + Math.sin(i * 2.4) * dist,
+            4,
+            4,
+            i % 2 ? cream : "#ffa445",
+          );
+        }
+      }
+      box(10, 9, 132, 24, "#100e26de");
+      p.font = "bold 14px system-ui";
+      p.textAlign = "left";
+      p.fillStyle = "#ffda74";
+      p.fillText("击破  " + g.kills + "   +" + destroyBonus(g) + " 份", 18, 26);
+    }
+    function destroyBonus(g) {
+      return Math.min(100, g.kills * (g.config.choices?.includes("orbit") ? 8 : 5));
+    }
     function step(g, dt, controls) {
       g.time += dt;
       g.flash = Math.max(0, g.flash - dt);
       g.invulnerable = Math.max(0, g.invulnerable - dt);
       while (g.time >= g.spawnAt) {
         spawn(g);
-        g.spawnAt += 0.55;
+        g.spawnAt += g.config.choices?.includes("rush") ? 0.365 : 0.55;
       }
       const dx =
         (controls.has("ArrowRight") || controls.has("d") ? 1 : 0) -
         (controls.has("ArrowLeft") || controls.has("a") ? 1 : 0);
-      g.x = Math.max(18, Math.min(W - 18, g.x + dx * 285 * dt));
-      if (g.duration === 15 && g.time < 2 && !dx && Math.abs(g.x - demoLine) <= 18) {
+      if (dx) g.destination = null;
+      const stride = 285 * dt;
+      const move =
+        g.destination == null ? dx * stride : Math.max(-stride, Math.min(stride, g.destination - g.x));
+      g.x = Math.max(18, Math.min(W - 18, g.x + move));
+      if (
+        !g.config.choices &&
+        g.duration === 15 &&
+        g.time < 2 &&
+        !dx &&
+        Math.abs(g.x - demoLine) <= 18
+      ) {
         g.x = demoLine;
       }
       if (g.target) {
         if (g.time >= g.nextGem) {
           const track = [196, 390, 201, 92, 188, 467, 198, 300];
-          g.gems.push({ x: track[g.gemIndex++ % track.length], y: -10 });
+          g.gems.push({
+            x: g.config.choices ? 48 + g.gemRandom() * (W - 96) : track[g.gemIndex++ % track.length],
+            y: -10,
+          });
           g.nextGem += 1.8;
         }
         g.gems = g.gems.filter((gem) => {
           gem.y += 158 * dt;
+          if (g.config.choices?.includes("magnet") && Math.hypot(gem.x - g.x, gem.y - g.y) < 135) {
+            gem.x += (g.x - gem.x) * dt * 10;
+            gem.y += (g.y - gem.y) * dt * 5;
+          }
           if (Math.hypot(gem.x - g.x, gem.y - g.y) < 25) {
             g.gleaned++;
             beep(980);
@@ -977,15 +1390,18 @@
       }
       for (const r of g.rocks) {
         r.y += r.speed * dt;
+        if (g.config.choices && g.config.theme === "sea") {
+          r.x = Math.max(20, Math.min(W - 20, r.origin + Math.sin(r.y / 65 + r.origin) * 44));
+        }
+      }
+      if (g.config.choices) weapons(g, dt);
+      for (const r of g.rocks) {
         const dx = Math.abs(r.x - g.x),
           dy = Math.abs(r.y - g.y);
-        const impact = Math.hypot(dx, dy) < r.r + 11;
+        const impact = Math.hypot(dx, dy) < r.r + (g.config.choices ? 6 : 11);
         if (impact && !r.hit) {
           r.hit = true;
-          if (!g.invulnerable) {
-            g.hp--;
-            g.invulnerable = g.config.team?.includes("qa") ? 1.8 : 1;
-          }
+          damage(g);
         }
         if (
           !impact &&
@@ -1004,7 +1420,7 @@
       g.rocks = g.rocks.filter((r) => r.y < H + 40 && !r.hit);
       if (g.hp <= 0) return "lost";
       if (g.time < g.duration) return "playing";
-      return g.gleaned >= g.target ? "won" : "lost";
+      return g.gleaned >= g.target && g.kills >= g.quota ? "won" : "lost";
     }
     // A 480 × 270 pixel room. Cache the scenery and animate only the working layer.
     const room = $("office"),
@@ -1055,6 +1471,8 @@
       );
     }
     const icons = {
+      news: "..aaaaaaaaaaaaa/..abbbbbbbbbbba/..abcccccccccba/aaabbbbbbbbbbba/adabdddbcccccba/adabdedbbbbbbba/adabdddbcccccba/adabbbbbbbbbbba/adabcccccccccba/adabbbbbbbbbbba/adabcccccccccba/adabbbbbbbbbbba/abbbbbbbbbbbbba/.aaaaaaaaaaaaa",
+      cup: "...aaaaaaaaaa/...abddbbbbca/aaaabdbbbbbcaaaa/abaabbdbbbbcaaba/abaabbddbbbcaaba/abcaabbbbbcaacba/.abcaabbbcaacba/..accabbbcacca/...aaabbccaaa/......abba/......abba/.....abbbba/....aaaaaaaa/...abbbbbbbba/..acccccccccca/..aaaaaaaaaaaa",
       cat: "..aa..........aa/..aba........aba/..abbaaaaaaaabba/..abbbbbbbbbbbba/.abbbbbbbbbbbbbba/.abccccccccccccba/.abccddccccddccba/.abccddccccddccba/.abccddccccddccba/.abccccccccccccba/..abbbbbbbbbbbba/...aabbbbbbbbbaa/.....aaaaaaaaa",
       coin: ".....aaaaaa/...aabbbbbbaa/..abdddddddcba/.abddbbbbbbbcba/.abdbbeeeebbcba/abdbbeedddebbcba/abdbbeedddebbcba/abdbbeedddebbcba/abdbbeedddebbcba/abdbbeedddebbcba/.abdbbeeeebbcba/.abdbbbbbbbbcba/..abccccccccba/...aabbbbbbaa/.....aaaaaa",
       heart:
@@ -1075,6 +1493,7 @@
       cart: ".aaaaaaaaaaaaaa/.abbbbbbbbbbbba/.abaddddddddaba/.abaccccccccaba/.abaccccccccaba/.abaaccddccaaba/.abaccccccccaba/.abaaaaaaaaaaba/.abbbbbbbbbbbba/.abbbbbaabbbbba/.abbbbabbabbbba/.abbbaabbaabbba/.abbbbbbbbbbbba/..abaaaaaaaaaba/..acccccccccca/..aaaaaaaaaaaa",
     };
     const palettes = {
+      news: [ink, "#f9e5b2", "#6b6193", "#ff8463", "#ffda74"],
       cat: ["#201833", "#ffc553", "#312945", "#fff3a0"],
       heart: [ink, "#ff6981", "#c63863", "#fff1ce", "#ffabb1"],
       sound: [ink, "#dddafa"],
@@ -1706,7 +2125,7 @@
           "--color:" + (w?.shine || "#ffda74") + ";left:" + x / 4.8 + "%;top:" + (y - 7) / 2.7 + "%";
         btn.innerHTML = w
           ? "<span><b>" + w.job + "</b>" + w.name + " · " + level(w.key) + "级</span>"
-          : "<span><b>＋</b>招聘</span>";
+          : "<span><b>＋</b>部署</span>";
         btn.onclick = () => (w ? inspect(w.key) : recruit());
         $("crew").append(btn);
       }
@@ -1721,19 +2140,26 @@
       bubble.id = "bubble";
       const job = data.project;
       bubble.textContent = !team.length
-        ? "第一天，开工啦！"
+        ? "等待 Agent 上线！"
         : !job
           ? data.archive.length
             ? "下一款做什么？"
             : "来做第一款游戏吧！"
           : isReady()
-            ? "老板，能玩了！"
+            ? job.points?.Bug && !job.checked
+              ? "老板，还有 " + job.points.Bug + " 个 Bug！"
+              : "老板，能玩了！"
             : stages(job)[job.day];
+      if (job?.runs?.length && !isReady()) {
+        const run = job.runs.at(-1);
+        bubble.textContent = roster[run.lead].name + " 交付了" + proposals[job.choices.at(-1)][0] + "！";
+      }
       if (!team.length) bubble.classList.add("welcome");
       $("crew").append(bubble);
     }
 
     function hud(g) {
+      if (g.quota) $("goal").textContent = "击破 " + g.kills + " / " + g.quota + " · 达标后存活到最后";
       if (g.target)
         $("goal").textContent = "宝石 " + g.gleaned + " / " + g.target + "　·　集齐后坚持到倒计时结束";
       const ready = phase === "playing" && g.config.pulse && g.energy === 3;
@@ -1745,7 +2171,9 @@
           ? "能量满了！按空格或点「脉冲就绪」。"
           : g.pulses
             ? "已释放 " + g.pulses + " 次脉冲，继续躲避。"
-            : "贴近障碍攒能，满 3 格触发脉冲。";
+            : g.config.choices
+              ? "擦边或每击破 3 个敌人蓄一格，满 3 格按空格清屏。"
+              : "贴近障碍攒能，满 3 格触发脉冲。";
       $("elapsed").textContent = Math.min(g.duration, Math.floor(g.time)) + " / " + g.duration + "s";
       $("health").textContent = g.config.pulse
         ? "船体 " + Math.max(0, g.hp) + " · 能量 " + g.energy + "/3"
@@ -1771,12 +2199,15 @@
     const isReady = () => data.project && data.project.day === data.project.length;
     const stages = (job) =>
       job.length === 3
-        ? ["规则定好了！", "关卡制作中…", "最后一轮测试！"]
-        : ["正在设计玩法…", "原型搭好啦！", "关卡制作中…", "最后一轮测试！"];
+        ? ["选哪种武器？", "关卡要多难？", "怎么发售？"]
+        : ["选哪种武器？", "谁来调试？", "关卡要多难？", "怎么发售？"];
     const titleOf = (j) =>
-      (j.theme === "sea" ? "深海" : "星际") + (j.kind === "collect" ? "寻宝记" : "幸存者");
+      (j.theme === "sea" ? "深海" : "星际") +
+      (j.kind === "hunt" ? "猎手" : j.kind === "collect" ? "寻宝记" : "幸存者");
     const subtitle = (j) =>
-      (j.theme === "sea" ? "深海" : "太空") + " · " + (j.kind === "collect" ? "收集" : "生存");
+      (j.theme === "sea" ? "深海" : "太空") +
+      " · " +
+      (j.kind === "hunt" ? "赏金猎手" : j.kind === "collect" ? "收集" : "生存");
     let persistent = true;
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -1894,7 +2325,7 @@
       show("团队正在研发");
       item(
         data.project.idea,
-        isReady() ? "试玩并发行后，就可以调整团队。" : "发行后可招聘、培训或扩建。",
+        isReady() ? "试玩并发行后，就可以调整团队。" : "发行后可部署、微调或扩建。",
       );
       action(
         isReady() ? "试玩游戏" : "继续研发",
@@ -1916,7 +2347,7 @@
     }
     function recruit() {
       if (jobLocked()) return;
-      show("招聘员工");
+      show("部署 Agent");
       const full = data.team.length >= capacity();
       item(
         "工位 " + data.team.length + " / " + capacity() + "　　资金 " + format(data.money),
@@ -1926,19 +2357,27 @@
             : "扩建办公室可增加两个工位。"
           : data.team.length
             ? "可继续招人，或直接立项。"
-            : "先聘一位主策划。每个岗位占一个工位。",
+            : "先部署策划 Agent。研发时可选 GPT-6.3 或 Claude Fable。",
       );
+      if (!data.team.length && !data.archive.length)
+        item(
+          "2031 · 硅港晚霞街",
+          "楼下的机房按天出租算力，楼上的工作室只剩你一个人类。主播阿栗愿意给你的第一款游戏十五秒。",
+        );
       if (full && !data.expanded) action("查看扩建", home, null, true);
       for (const [key, w] of Object.entries(roster)) {
         const planner = slotOf[key] === 0,
           hired = data.team.includes(key),
           alternate = planner && data.team.length && !hired;
         if (alternate && !data.archive.length) continue;
-        const row = staffCard(key, w.trait + " · 日薪 " + w.wage + (alternate ? " · 替换现任策划" : ""));
+        const row = staffCard(
+          key,
+          w.trait + " · 每日算力费 " + w.wage + (alternate ? " · 替换现任策划" : ""),
+        );
         const button = document.createElement("button");
         button.id = "hire-" + key;
         button.className = "button" + (hired ? "" : " primary");
-        button.textContent = hired ? "已入职" : (alternate ? "改聘 " : "聘用 ") + w.fee;
+        button.textContent = hired ? "运行中" : (alternate ? "切换 " : "部署 ") + w.fee;
         button.disabled =
           hired || (full && !alternate) || (!planner && !data.team.length) || data.money < w.fee;
         button.onclick = () => {
@@ -1955,15 +2394,15 @@
     }
     function inspect(key) {
       if (!data.team.length) return recruit();
-      show(key ? "员工档案" : "工作室成员");
+      show(key ? "Agent 档案" : "Agent 团队");
       for (const id of key ? [key] : data.team) {
-        const row = staffCard(id, roster[id].trait + " · 日薪 " + roster[id].wage);
+        const row = staffCard(id, roster[id].trait + " · 每日算力费 " + roster[id].wage);
         const cost = 400 * level(id);
         const b = document.createElement("button");
         b.id = "train-" + id;
         b.className = "button";
         b.disabled = !!data.project || level(id) >= 3 || data.money < cost;
-        b.textContent = level(id) >= 3 ? "已满级" : "培训 " + cost;
+        b.textContent = level(id) >= 3 ? "已满级" : "微调 " + cost;
         b.onclick = () => {
           data.money -= cost;
           data.levels[id] = level(id) + 1;
@@ -1975,29 +2414,36 @@
       }
       item(
         "资金 " + format(data.money),
-        data.project ? "项目进行中，发行后可培训。" : "每次培训用时一天，未来作品评分 +3，最高 3 级。",
+        data.project
+          ? "项目进行中，发行后可微调。"
+          : "微调耗时一天，主导产出 +2，后续作品评分 +3。最高 3 级。",
       );
       if (!data.project)
         action(
-          data.team.length < capacity() ? "招聘员工" : "查看工作室",
+          data.team.length < capacity() ? "部署 Agent" : "查看工作室",
           data.team.length < capacity() ? recruit : home,
         );
     }
     function home() {
       show("工作室概况");
       item(
-        (data.expanded ? "进阶" : "起步") + "工作室 · " + data.team.length + " / " + capacity() + " 人",
+        (data.expanded ? "进阶" : "起步") +
+          "工作室 · " +
+          data.team.length +
+          " / " +
+          capacity() +
+          " 个 Agent",
         "已发行 " +
           data.archive.length +
           " 款 · 资金 " +
           format(data.money) +
-          " · 日薪合计 " +
+          " · 每日算力费合计 " +
           payroll(),
       );
       if (data.project) {
         item(data.project.idea, "项目已投入 " + format(data.project.spent) + " 金币，发行后可扩建。");
       } else if (!data.expanded) {
-        item("增加两个工位", "把储物区改成工作区，最多容纳 4 名员工。");
+        item("增加两个工位", "把储物区改成工作区，最多容纳 4 个 Agent。");
         action(
           "扩建办公室 · 2,400",
           () => {
@@ -2024,9 +2470,480 @@
           "contract",
         );
       }
-      if (data.team.length < capacity() && !data.project) action("招聘员工", recruit);
+      if (data.team.length < capacity() && !data.project) action("部署 Agent", recruit);
     }
     let draft;
+    // Local, fictional dispatches. Their order depends on releases, never on the system clock.
+    const issues = [
+      {
+        host: "阿栗",
+        title: "十五秒快闪展",
+        text: "昨天有人在午休时做了款飞行游戏，晚上整条街都在比谁敢贴着钟楼飞。今天的直播还空着十五秒，你敢来吗？",
+        goal: "以 15 秒快演通关的成绩发行",
+        fans: 35,
+        pass: (j, won, d) => won && d === 15,
+      },
+      {
+        host: "并行社",
+        title: "并行社接力赛",
+        text: "九号同时开着五个终端，结果五个 Agent 抢着修同一个 Bug，互相覆盖了整晚。谁能给我们演示一次干净的交接？",
+        goal: "至少两名 Agent 先后主导，发行时零 Bug",
+        fans: 50,
+        pass: (j) => new Set(j.runs.map((r) => r.lead)).size >= 2 && !j.points.Bug,
+      },
+      {
+        host: "白塔",
+        title: "白塔盲测",
+        text: "西港有支团队让 Agent 连跑七天，交付时却没人知道游戏能不能通关。白塔这周只看团队自己的验收单。",
+        goal: "使用团队验收并通过，以这次成绩发行",
+        fans: 40,
+        pass: (j, won, d) => won && !d,
+      },
+      {
+        host: "硅港电台",
+        title: "双模型接力",
+        text: "有人说制导程序员和故事设计师永远聊不到一起。今晚电台想采访一支把两种模型放在同一条生产线上的团队。",
+        goal: "研发中用过两个模型",
+        fans: 30,
+        pass: (j) => new Set(j.runs.map((r) => r.model)).size > 1,
+      },
+      {
+        host: "阿栗",
+        title: "一分钟留客赛",
+        text: "快闪展挤满了只做开场的作品。观众问得好，十六秒以后呢？我把整个广告时段让给能撑满一分钟的游戏。",
+        goal: "以 60 秒试玩通关的成绩发行",
+        fans: 65,
+        pass: (j, won, d) => won && d === 60,
+      },
+      {
+        host: "晚霞画廊",
+        title: "橱窗只留一个位置",
+        text: "码头的旧卡带店换上了电子橱窗。老板想挑一款远看封面就让人愿意过马路的作品。",
+        goal: "由美术主导过研发，热度达到 18",
+        fans: 45,
+        pass: (j) => j.runs.some((r) => r.lead === "art") && j.points.热度 >= 18,
+      },
+    ];
+    function issueFor(c) {
+      return issues[((c.round - 1) * 3 + c.index) % issues.length];
+    }
+    function invitation(i) {
+      return i.goal + " · 额外粉丝 +" + i.fans;
+    }
+    function news() {
+      const c = competition(),
+        i = issueFor(c);
+      show("硅港快讯 · 第 " + ((c.round - 1) * 3 + c.index + 1) + " 期");
+      const story = item(i.host + "　/　" + i.title, i.text);
+      story.classList.add("edition");
+      const task = document.createElement("strong");
+      task.textContent = "本作邀约　" + invitation(i);
+      story.append(task);
+      item(
+        "新星杯 · " + c.rival + " 放话了",
+        "「我们这届的成绩是 " +
+          format(c.target) +
+          " 份。听说你们也在做" +
+          trends[c.trend] +
+          "？三款之后见。」",
+      );
+      const recent = data.archive
+        .filter((a) => a.cup && a.press)
+        .slice(-3)
+        .reverse();
+      for (const a of recent) {
+        const past = issueFor(a.cup);
+        item(
+          past.host + " · 《" + a.idea + "》" + (a.press.won ? "入选" : "落选"),
+          a.press.won
+            ? "已向观众推荐，新增 " + past.fans + " 名粉丝。"
+            : "当期要求　" + past.goal + "。",
+        );
+      }
+      if (!recent.length)
+        item(
+          "2031 年 · 晚霞街阁楼",
+          "硅港的游戏商店每天收到几千款 AI 原型，玩家却只肯给陌生作品十五秒。你租下两张工位，带着一只猫和 6,800 金币，来争三款作品的上架机会。",
+        );
+      action(
+        data.project ? "回到研发" : data.team.length ? "带着邀约立项" : "部署首位 Agent",
+        () => {
+          $("modal").close();
+          next();
+        },
+        "wire-action",
+        true,
+      );
+    }
+    $("wire").onclick = news;
+    // Only new releases count. Replaying a game never advances the standings.
+    function competition() {
+      const entries = data.archive.filter((a) => a.cup);
+      const round = Math.floor(entries.length / 3) + 1,
+        index = entries.length % 3;
+      const total = entries.slice(entries.length - index).reduce((sum, a) => sum + a.sales, 0);
+      const rivals = ["火花社", "橘子工坊", "山猫游戏"];
+      const target = Math.min(1950, 1250 + (round - 1) * 120);
+      const trend = ["space", "collect", "sea", "survive"][entries.length % 4];
+      return { round, index, total, target, trend, rival: rivals[(round - 1) % rivals.length] };
+    }
+    const trends = { space: "太空", sea: "深海", collect: "收集", survive: "生存" };
+    function popular(job) {
+      return [job.theme, job.kind].includes(job.cup?.trend);
+    }
+    function standings() {
+      const c = competition();
+      show("新星杯 · 第 " + c.round + " 届");
+      item(
+        "三款作品，挑战「" + c.rival + "」",
+        "累计销量超过 " +
+          format(c.target) +
+          " 份，赢 1,500 金币和一枚奖杯。下一届保留团队、资金和作品。",
+      );
+      item(
+        "硅基游戏社　" + format(c.total) + " 份",
+        "还可发行 " +
+          (3 - c.index) +
+          " 款 · " +
+          (c.total > c.target ? "已超越对手！" : "还差 " + format(c.target + 1 - c.total) + " 份反超"),
+      );
+      item("本期热潮 · " + trends[c.trend], "题材或玩法符合热潮，销量 +20%。下一款会换题。");
+      for (const a of data.archive.filter((a) => a.cup?.index === 2).reverse()) {
+        item(
+          "第 " + a.cup.round + " 届 · " + (a.cupWon ? "冠军" : "亚军"),
+          a.cup.total + a.sales + " 份  vs  " + a.cup.rival + " " + a.cup.target + " 份",
+        );
+      }
+      action("回到工作室", () => $("modal").close(), null, true);
+    }
+    const proposals = {
+      gun: ["连发炮", "自动向前射击。对准敌人，把危险变成销量。", "击破 +5 份 / 个，上限 100 份", 0],
+      orbit: ["环绕刃", "两枚刀刃环绕船体。贴近迎击，也要提防空隙。", "击破 +8 份 / 个，上限 100 份", 0],
+      rush: ["极限浪潮", "障碍多一半，红色警戒区更宽。", "通关销量 +30%，失败 −20%", 0],
+      repair: ["应急维修", "第一次致命撞击，自动修复一格。", "额外花费 320 金币", 320],
+      magnet: ["磁力牵引", "自动吸附附近的宝石，收集更轻松。", "额外花费 320 金币", 320],
+      test: ["内部试玩", "花点预算请老玩家帮忙，提前修掉难点。", "评分 +6 · 额外 280 金币", 280],
+      indie: ["自己调试", "省下外包费，把时间留给正式版。", "60 秒通关多卖 90 份", 0],
+      steady: ["渠道保底", "签下买断订单，提前锁定一部分销量。", "销量至少 270 份，最高 340 份", 0],
+      live: ["全网直播", "用这次试玩做首发直播，成败都会被放大。", "通关销量 +25%，失败 −30%", 0],
+    };
+    function choiceNames(job) {
+      return (
+        (job.skill ? skills[job.skill] + " · " : "") +
+        (job.choices || []).map((k) => proposals[k][0]).join(" · ")
+      );
+    }
+    // In-world models. All effects are deterministic and executed offline.
+    const models = { gpt: "GPT-6.3", fable: "Claude Fable" };
+    const specialties = {
+      safe: ["创意", 6],
+      bold: ["创意", 9],
+      code: ["工程", 8],
+      art: ["热度", 10],
+      qa: ["工程", 4],
+    };
+    function recommend(job, lead, model, [first, second], spare) {
+      const bold = lead === "bold" || lead === "art" || model === "fable";
+      if (proposals[second][3] > spare) return [first, "先保住后续算力预算。"];
+      switch (first) {
+        case "gun":
+          if (job.kind === "hunt") return ["gun", "猎手要抢击破数，我选连发炮。"];
+          if (bold || job.kind === "collect") return ["orbit", "贴身迎击，腾出手接奖励。"];
+          return ["gun", "拉开距离，先打掉正前方的威胁。"];
+        case "indie":
+          return job.points.Bug
+            ? ["test", "先测一轮，最多消掉两个 Bug。"]
+            : ["indie", "目前没有 Bug，预算留给下一作。"];
+        case "rush":
+          return bold && lead !== "qa"
+            ? ["rush", "敌人越多，击破奖励越容易拿满。"]
+            : [second, "降点难度，争取一次通关。"];
+        case "steady": {
+          const c = job.cup;
+          if (c.target - c.total >= (3 - c.index) * 340)
+            return ["live", "剩下全选保底也追不上，得搏一把！"];
+          if (c.total > c.target || job.points.Bug >= 3)
+            return ["steady", "先锁定订单，别让失误拖累回款。"];
+          return bold
+            ? ["live", "趁着有热度，放大通关收益。"]
+            : ["steady", "接下保底订单，留钱做下一款。"];
+        }
+      }
+    }
+    const skills = { gpt: "精准制导", fable: "连锁爆破" };
+    const quality = (job) => job.points.创意 + job.points.工程;
+    const reviewTarget = (job) => (job.choices.includes("rush") ? 28 : 20) + job.points.Bug * 3;
+    function affinity(j) {
+      return { space: { survive: 5, hunt: 7, collect: 1 }, sea: { survive: 2, hunt: 4, collect: 7 } }[
+        j.theme
+      ][j.kind];
+    }
+    function matchText(job) {
+      const n = affinity(job);
+      return (n >= 5 ? "绝配" : n >= 3 ? "合拍" : "小众") + " · 评分 +" + n;
+    }
+    function metrics(el, points) {
+      el.replaceChildren();
+      for (const [name, n] of Object.entries(points)) {
+        const box = document.createElement("div");
+        box.textContent = name;
+        const value = document.createElement("strong");
+        value.textContent = n;
+        box.append(value);
+        el.append(box);
+      }
+    }
+    function contribution(job, lead, model, boost, key) {
+      const [stat, amount] = specialties[lead];
+      const p = { 创意: 0, 工程: 0, 热度: 0, Bug: 0 };
+      p[stat] = (amount + 2 * ((job.levels[lead] || 1) - 1)) * (boost ? 2 : 1);
+      if (model === "gpt") p.工程 += 4;
+      else {
+        p.创意 += 3;
+        p.热度 += 4;
+      }
+      p.Bug =
+        ({ gun: 1, orbit: 2, rush: 2, live: 1, test: -2 }[key] || 0) -
+        (lead === "qa" ? 3 : lead === "code" ? 1 : 0);
+      p.Bug = Math.max(-job.points.Bug, p.Bug);
+      return p;
+    }
+    function deltaText(points) {
+      return Object.entries(points)
+        .filter(([, v]) => v)
+        .map(([name, n]) => name + (n > 0 ? " +" : " ") + n)
+        .join("　");
+    }
+    function assignment(job, pair, spare) {
+      let lead = job.team[job.day % job.team.length],
+        model = job.runs.at(-1)?.model || "gpt",
+        boost = false;
+      const panel = document.createElement("section");
+      panel.className = "assign";
+      panel.innerHTML =
+        '<div class="line"><b>今日主导</b><small>第 ' +
+        (job.day + 1) +
+        " / " +
+        job.length +
+        " 天 · 算力费 " +
+        job.daily +
+        " · 可追加 " +
+        format(spare) +
+        '</small></div><div class="agents"></div><div class="engines"><button id="gpt">GPT-6.3</button><button id="fable">Claude Fable</button><button id="boost">深度推理 1/1</button></div><small class="advice"></small>';
+      $("more").append(panel);
+      for (const id of job.team) {
+        const b = document.createElement("button");
+        b.id = "lead-" + id;
+        b.append(portrait(id), roster[id].name + " · " + roster[id].job);
+        b.onclick = () => {
+          lead = id;
+          update();
+        };
+        panel.querySelector(".agents").append(b);
+      }
+      for (const key of Object.keys(models))
+        $(key).onclick = () => {
+          model = key;
+          update();
+        };
+      if (job.runs.some((r) => r.boost)) {
+        $("boost").disabled = true;
+        $("boost").textContent = "推理已用 0/1";
+      }
+      $("boost").title = "每款作品限一次，主导 Agent 的专长产出翻倍";
+      $("boost").onclick = () => {
+        boost = !boost;
+        update();
+      };
+      function update() {
+        for (const key of job.team) $("lead-" + key).setAttribute("aria-pressed", String(key === lead));
+        for (const key of Object.keys(models))
+          $(key).setAttribute("aria-pressed", String(key === model));
+        $("boost").setAttribute("aria-pressed", String(boost));
+        const task =
+          job.day === 0
+            ? model === "gpt"
+              ? "精准制导，子弹追踪、环绕刃扩大判定。"
+              : "连锁爆破，击破时炸掉附近的敌人。"
+            : model === "gpt"
+              ? "工程 +4，有助通过团队验收。"
+              : "创意 +3、热度 +4，提升评分与销量。";
+        const [advice, reason] = recommend(job, lead, model, pair, spare);
+        panel.querySelector(".advice").textContent = roster[lead].name + "「" + reason + "」" + task;
+        for (const key of pair) {
+          const title = $("pick-" + key).querySelector("b");
+          title.textContent = proposals[key][0];
+          if (key === advice) {
+            const tag = document.createElement("em");
+            tag.textContent = "推荐";
+            title.append(tag);
+          }
+          $("pick-" + key).querySelector("small").textContent = deltaText(
+            contribution(job, lead, model, boost, key),
+          );
+        }
+      }
+      function run(key) {
+        const gain = contribution(job, lead, model, boost, key);
+        for (const stat of Object.keys(gain)) job.points[stat] += gain[stat];
+        job.runs.push({ lead, model, boost, gain });
+        if (job.day === 0) job.skill = model;
+      }
+      return { update, run };
+    }
+    function triage(job) {
+      show("上线前检查");
+      const bugs = job.points.Bug;
+      item(
+        "发现 " + bugs + " 个 Bug · 评分 −" + 6 * bugs,
+        "修复要多花一天算力，" +
+          (popular(job) ? "会错过本期 20% 热潮加成。" : "本作未命中热潮，不影响档期加成。"),
+      );
+      item(
+        "团队验收 · 技术分 " + quality(job),
+        "创意与工程合计达到 " +
+          reviewTarget(job) +
+          " 分即可交给团队通关。每个 Bug 让门槛提高 3 分。也可以亲自试玩。",
+      );
+      function decide(fix) {
+        if (job !== data.project || job.checked) return;
+        if (fix) {
+          data.money -= job.daily;
+          job.spent += job.daily;
+          data.days++;
+          job.points.Bug = 0;
+          job.delayed = true;
+        }
+        job.checked = true;
+        $("modal").close();
+        sync();
+        preview();
+      }
+      action(
+        "延期修复 · " + job.daily + " 金币",
+        () => decide(true),
+        "delay",
+        false,
+        data.money < job.daily,
+      );
+      action("按期上线 · 保留 " + bugs + " 个 Bug", () => decide(false), "ship", true);
+    }
+    function pitch(job) {
+      const day = job.day;
+      const decks = [
+        ["选择核心玩法", "gun", "orbit"],
+        ["安排试玩测试", "indie", "test"],
+        ["决定关卡难度", "rush", job.kind === "collect" ? "magnet" : "repair"],
+        ["决定发行策略", "steady", "live"],
+      ];
+      if (job.length === 3) decks.splice(1, 1);
+      const [title, ...pair] = decks[day];
+      show(title);
+      const spare = data.money - (job.length - day) * job.daily;
+      const owner = assignment(job, pair, spare);
+      const grid = document.createElement("div");
+      grid.className = "choices";
+      $("more").append(grid);
+      for (const key of pair) {
+        const [name, detail, effect, price] = proposals[key];
+        const b = document.createElement("button");
+        b.id = "pick-" + key;
+        b.className = "choice";
+        b.disabled = price > spare;
+        b.innerHTML =
+          "<canvas width='128' height='62' aria-hidden='true'></canvas><b>" +
+          name +
+          "</b><span>" +
+          detail +
+          "</span><strong>" +
+          (b.disabled ? "可追加资金不足" : effect) +
+          "</strong><small></small>";
+        optionArt(b.firstChild, key, job);
+        b.onclick = () => {
+          if (data.project !== job || job.day !== day || price > spare) return;
+          owner.run(key);
+          job.choices.push(key);
+          $("modal").close();
+          advance(job, price);
+        };
+        grid.append(b);
+      }
+      owner.update();
+      if (pair.includes("live")) {
+        const c = job.cup;
+        item(
+          "新星杯 · 剩 " + (3 - c.index) + " 款",
+          c.total > c.target
+            ? "已经领先，保住利润还是冲击纪录？"
+            : "还差 " +
+                format(c.target + 1 - c.total) +
+                " 份反超「" +
+                c.rival +
+                "」，保底每款最多 340 份。",
+        );
+      }
+      if (job.choices.length) {
+        const picked = document.createElement("p");
+        picked.className = "muted";
+        picked.textContent = "已采用　" + choiceNames(job);
+        $("more").append(picked);
+      }
+    }
+    function optionArt(canvas, key, job) {
+      const old = p;
+      p = canvas.getContext("2d");
+      const random = rng(713);
+      const warm = ["rush", "live", "orbit", "test"].includes(key);
+      sky(128, 62, warm ? ["#231544", "#853c78", "#f28362"] : ["#14133b", "#34529a", "#59b8c3"]);
+      for (let i = 0; i < 54; i++) box(random() * 128, random() * 55, random() * 2, 1, "#ffffff9a");
+      glow(64, 30, 30, warm ? "#ff935766" : "#97e9ff66");
+      if (key === "gun" || key === "orbit") {
+        if (key === "gun") {
+          for (let y = 0; y < 26; y += 10) {
+            box(62, y, 4, 7, "#ffad39");
+            box(63, y, 2, 6, cream);
+          }
+        } else {
+          for (let i = 0; i < 46; i++) {
+            const a = (i / 46) * 2 * Math.PI;
+            box(64 + 35 * Math.cos(a), 32 + 24 * Math.sin(a), 2, 1, "#ffd585");
+          }
+          blade(30, 30, 1);
+          blade(98, 34, -1);
+        }
+        const drawPlayer = job.theme === "sea" ? diver : ship;
+        drawPlayer(64, key === "gun" ? 37 : 31, 1.7, "#5af4ff");
+      } else if (key === "rush") {
+        for (let i = 0; i < 9; i++) {
+          let x = 10 + random() * 108,
+            y = 8 + random() * 37;
+          for (let j = 0; j < 13; j++) box(x + j, y - j, 4, 3, "#ffba5880");
+          dot(x, y, 7, "#ffbc64");
+          dot(x - 1, y + 1, 6, "#853953");
+          dot(x - 3, y + 1, 3, "#3c2147");
+        }
+      } else if (key === "magnet") {
+        crystal(21, 22, 3);
+        crystal(106, 38, 3);
+        for (const x of [44, 71]) {
+          edge(x, 15, 13, 32, "#d33e61");
+          box(x, 14, 13, 10, cream);
+        }
+        box(48, 39, 31, 12, "#f05664");
+        box(48, 39, 31, 3, "#ffb572");
+      } else {
+        const art = { live: "people", steady: "coin", repair: "heart", test: "cart", indie: "idea" }[
+          key
+        ];
+        const [a, b, c, d, e] = palettes[art] || [ink, "#ffce52", "#d87f30", "#fff6bd", "#ef9634"];
+        stamp(40, 7, icons[art], { a, b, c, d, e }, 3);
+        sparkle(23, 21, cream);
+        sparkle(95, 37, cream);
+      }
+      p = old;
+    }
+
+    $("cup").onclick = standings;
     function choose(kind, value) {
       const previous = titleOf(draft);
       draft[kind] = value;
@@ -2035,12 +2952,25 @@
         b.setAttribute("aria-pressed", String(draft[b.dataset.field] === b.id));
       $("budget").textContent =
         draft.length + " 天 × " + draft.daily + " 金币 = " + format(draft.length * draft.daily);
-      $("budgetInfo").textContent = "日薪 " + payroll() + " + 材料 100　·　余额 " + format(data.money);
+      $("budgetInfo").textContent =
+        "每日算力费 " + payroll() + " + 构建 100　·　余额 " + format(data.money);
+      $("trend").textContent =
+        "本期热潮 · " +
+        trends[draft.cup.trend] +
+        (popular(draft) ? "　已命中，销量 +20%" : "　选中后销量 +20%");
+      const issue = issueFor(draft.cup);
+      $("briefing").textContent = issue.title + " · " + invitation(issue);
+      const known = data.archive.some(
+        (a) => a.points && a.kind === draft.kind && a.theme === draft.theme,
+      );
+      $("fit").textContent = "题材搭配 · " + (known ? matchText(draft) : "未知，发行后揭晓");
       $("brief").textContent =
-        (draft.kind === "collect" ? "躲避障碍，在限时内接住宝石。" : "躲避障碍，坚持到时间结束。") +
-        " " +
-        candidates[draft.planner].description +
-        "。";
+        draft.kind === "hunt"
+          ? "限时击破 8 个目标，正式版 32 个。"
+          : (draft.kind === "collect" ? "躲避障碍，在限时内接住宝石。" : "躲避障碍，坚持到时间结束。") +
+            " " +
+            candidates[draft.planner].description +
+            "。";
       $("build").disabled = data.money < draft.length * draft.daily;
       $("error").textContent = $("build").disabled ? "资金不足，请从「工作室」承接外包。" : "";
     }
@@ -2052,6 +2982,11 @@
       if (!data.team.length) return recruit();
       show("新游戏立项", "form");
       draft = {
+        choices: [],
+        runs: [],
+        points: { 创意: 0, 工程: 0, 热度: 0, Bug: 0 },
+        cup: competition(),
+        roll: 1701 + data.archive.length * 353,
         planner: data.team[0],
         theme: "space",
         kind: "survive",
@@ -2063,6 +2998,8 @@
         spent: 0,
         results: {},
       };
+      $("hunt").disabled = !data.archive.length;
+      $("hunt").textContent = data.archive.length ? "赏金猎手" : "赏金猎手 · 发行首作解锁";
       $("idea").value = titleOf(draft);
       $("planner").textContent = roster[draft.planner].name + " · " + candidates[draft.planner].mode;
       choose("theme", "space");
@@ -2082,22 +3019,36 @@
       if (!data.team.length) return recruit();
       const job = data.project;
       if (!job) return project();
+      if (isReady() && job.points?.Bug && !job.checked) return triage(job);
       if (isReady()) return preview();
-      data.money -= job.daily;
-      job.spent += job.daily;
+      if (job.choices) return pitch(job);
+      advance(job, 0);
+    }
+    function advance(job, extra) {
+      const cost = job.daily + extra;
+      data.money -= cost;
+      job.spent += cost;
       job.day++;
       data.days++;
       sync();
       beep(isReady() ? 910 : 640);
-      toast("第 " + job.day + " 天完成　−" + job.daily + " 金币");
+      const run = job.runs?.at(-1);
+      toast(
+        run
+          ? roster[run.lead].name + " · " + models[run.model] + "　" + deltaText(run.gain)
+          : "第 " + job.day + " 天完成　−" + cost + " 金币",
+      );
     }
     function paintStats() {
+      const c = competition();
+      $("cupScore").textContent = "新星杯 " + c.index + "/3 款 · " + c.total + " / " + c.target + " 份";
+      $("cup").title = "第 " + c.round + " 届 · 已发行 " + c.index + "/3 款 · 对手 " + c.rival;
       $("money").querySelector("b").textContent = format(data.money);
       $("fans").querySelector("b").textContent = format(data.fans);
-      let date = new Date(2026, 0, 1 + data.days);
+      let date = new Date(2031, 0, 1 + data.days);
       $("date").textContent =
         "第 " +
-        (date.getFullYear() - 2025) +
+        (date.getFullYear() - 2030) +
         " 年　" +
         (date.getMonth() + 1) +
         " 月 " +
@@ -2107,18 +3058,30 @@
         staff = data.team.length,
         last = data.archive.at(-1);
       const ready = isReady();
+      const check = ready && job?.points?.Bug && !job.checked;
+      $("points").hidden = !job?.points;
+      $("overview").hidden = !!job?.points;
+      if (job?.points) metrics($("points"), job.points);
       artwork(job || last || {});
       $("cover").setAttribute("aria-label", job?.idea || last?.idea || "星际幸存者");
       $("panelName").textContent = job ? "当前项目" : last ? "上一款作品" : "创业目标";
       icon($("panelName"), "folder");
       $("projectName").textContent = job?.idea || last?.idea || "发行首款游戏";
-      $("state").textContent = job ? (ready ? "待试玩" : "研发中") : last ? "已发行" : "起步";
-      $("statA").textContent = job ? "主策划" : last && !last.legacy ? "市场评分" : "员工";
+      $("state").textContent = job
+        ? ready
+          ? check
+            ? "待排查"
+            : "待试玩"
+          : "研发中"
+        : last
+          ? "已发行"
+          : "起步";
+      $("statA").textContent = job ? "主策划" : last && !last.legacy ? "市场评分" : "Agent";
       $("valA").textContent = job
         ? candidates[job.planner].name + " · " + candidates[job.planner].mode
         : last && !last.legacy
           ? last.rating + " / 100"
-          : staff + " / " + capacity() + " 人";
+          : staff + " / " + capacity() + " 个 Agent";
       $("statB").textContent = job
         ? ready
           ? "游戏类型"
@@ -2134,7 +3097,7 @@
           ? format(last.sales) + " 份"
           : staff
             ? "选择类型和题材"
-            : "聘请主策划";
+            : "部署主策划";
       $("progressTitle").textContent = job
         ? "研发进度"
         : last
@@ -2154,11 +3117,15 @@
         .forEach((bar, i) => (bar.style.visibility = i < Math.round(ratio * 20) ? "visible" : "hidden"));
       $("launch").textContent = job
         ? ready
-          ? "试玩游戏"
-          : "研发一天 · −" + job.daily
+          ? check
+            ? "处理 " + job.points.Bug + " 个 Bug"
+            : "验收游戏"
+          : job.choices
+            ? "选研发方案 · 第 " + (job.day + 1) + " 天"
+            : "研发一天 · −" + job.daily
         : staff
           ? "新游戏立项"
-          : "招聘第一位员工";
+          : "部署首位 Agent";
       icon($("launch"), job ? "play" : staff ? "idea" : "hire");
       $("new").lastChild.textContent = job ? (ready ? "试玩" : "研发") : "立项";
       seats();
@@ -2167,16 +3134,36 @@
     }
     function library() {
       show("作品库");
-      if (!data.archive.length) item("还没有发行作品", "从工作室招聘主策划，立项、研发，再试玩发行。");
+      if (!data.archive.length) item("还没有发行作品", "从工作室部署主策划，立项、研发，再试玩发行。");
       for (const a of [...data.archive].reverse()) {
         item(
-          a.idea + " · " + candidates[a.planner].mode,
+          a.idea + " · " + candidates[a.planner].mode + (a.cupWon ? " · 新星杯冠军" : ""),
           subtitle(a) +
+            (a.choices ? " · " + choiceNames(a) : "") +
             " ｜ " +
             a.record +
             " ｜ " +
             (a.legacy ? "旧版记录" : a.rating + " 分 · 销量 " + format(a.sales) + " 份"),
         );
+        if (a.runs) {
+          const log = document.createElement("details");
+          log.innerHTML = "<summary>Agent 交付记录 · " + matchText(a) + "</summary>";
+          a.runs.forEach((run, i) => {
+            const line = document.createElement("small");
+            line.style.display = "block";
+            line.textContent =
+              roster[run.lead].name +
+              " / " +
+              models[run.model] +
+              (run.boost ? " · 深度推理" : "") +
+              " → " +
+              proposals[a.choices[i]][0] +
+              " · " +
+              deltaText(run.gain);
+            log.append(line);
+          });
+          $("more").append(log);
+        }
         action("重玩这一版", () => {
           $("modal").close();
           preview(a);
@@ -2184,29 +3171,88 @@
       }
     }
     function market(job, won, seconds, duration) {
+      const choices = job.choices || [];
       const team = [spec.planner, ...job.team.slice(1)],
         bonus = team.reduce((sum, k) => sum + ((job.levels[k] || 1) - 1) * 3, 0);
+      const points = job.points;
+      const production = points ? Math.round(quality(job) / 3) + affinity(job) - 6 * points.Bug : 0;
       const rating = Math.min(
         100,
-        46 +
+        (points ? 34 : 46) +
+          production +
+          (choices.includes("test") ? 6 : 0) +
           bonus +
           (team.includes("art") ? 10 : 0) +
           (team.includes("qa") ? 9 : 0) +
           (team.includes("code") ? 5 : 0) +
-          Math.round((12 * seconds) / duration) +
+          (duration ? Math.round((12 * seconds) / duration) : 10) +
           (won ? 10 : 0),
       );
       const fresh = data.archive.at(-1)?.kind !== job.kind;
-      const sales = Math.round(
-        (rating * 4 + data.fans * 0.3) * (team.includes("art") ? 1.2 : 1) * (fresh ? 1.1 : 1),
+      let sales = Math.round(
+        (rating * 4 + (job.choices ? Math.min(80, data.fans * 0.3) : data.fans * 0.3)) *
+          (team.includes("art") ? 1.2 : 1) *
+          (fresh ? 1.1 : 1),
       );
+      const factors = [];
+      if (job.choices) {
+        const bonus = duration ? destroyBonus(game) : 0;
+        sales += bonus;
+        factors.push(duration ? "击破 +" + bonus + " 份" : won ? "团队验收通过" : "团队验收未过");
+        if (points?.热度) {
+          sales += points.热度 * 4;
+          factors.push("热度 +" + points.热度 * 4 + " 份");
+        }
+        if (job.delayed && popular(job)) factors.push("延期错过热潮");
+        if (choices.includes("indie") && won && duration === 60) {
+          sales += 90;
+          factors.push("正式通关 +90 份");
+        }
+        if (duration === 60 && won) {
+          sales *= 1.15;
+          factors.push("长局 +15%");
+        }
+        if (popular(job) && !job.delayed) {
+          sales *= 1.2;
+          factors.push("热潮 +20%");
+        }
+        if (choices.includes("rush")) {
+          sales *= won ? 1.3 : 0.8;
+          factors.push(won ? "极限 +30%" : "极限 −20%");
+        }
+        if (choices.includes("live")) {
+          sales *= won ? 1.25 : 0.7;
+          factors.push(won ? "直播 +25%" : "直播 −30%");
+        }
+        if (choices.includes("steady")) {
+          sales = Math.max(270, Math.min(340, sales));
+          factors.push("保底 270～340 份");
+        }
+        sales = Math.round(sales);
+      }
       const guestFee = job.planner === spec.planner ? 0 : roster[spec.planner].fee;
-      return { rating, sales, guestFee, income: sales * 10, newFans: Math.floor(sales * 0.12) };
+      const issue = job.runs ? issueFor(job.cup) : null;
+      const press = issue ? { won: issue.pass(job, won, duration) } : null;
+      if (press) factors.push(issue.title + (press.won ? "入选 · 粉丝 +" + issue.fans : "未入选"));
+      return {
+        rating,
+        sales,
+        factors,
+        guestFee,
+        press,
+        income: sales * 10,
+        newFans: Math.floor(sales * 0.12) + (press?.won ? issue.fans : 0),
+      };
     }
     function publish() {
       const job = data.project;
       if (replay || phase !== "done" || !job) return;
       const release = { ...job, planner: spec.planner, ...forecast, record };
+      const c = job.cup;
+      if (c) {
+        release.cupWon = c.index === 2 && c.total + release.sales > c.target;
+        if (release.cupWon) data.money += 1500;
+      }
       data.archive.push(release);
       data.money += release.income - release.guestFee;
       data.fans += release.newFans;
@@ -2226,14 +3272,44 @@
           " · 项目利润 " +
           format(release.income - job.spent - release.guestFee),
       );
-      item(
-        "玩家反馈",
-        !job.team.includes("art")
-          ? "玩法挺有意思，要是画面再精致点就好了。"
-          : !job.team.includes("qa")
-            ? "还想再来一局，细节再打磨一下吧。"
-            : "看得出这次花了心思，期待下一作！",
-      );
+      if (job.points) {
+        const p = job.points;
+        item(
+          "搭配 · " + matchText(job) + (data.archive.length === 1 ? " · 解锁赏金猎手" : ""),
+          "创意 " +
+            p.创意 +
+            "　工程 " +
+            p.工程 +
+            "　热度 " +
+            p.热度 +
+            "　" +
+            (p.Bug ? "Bug " + p.Bug + " · 评分 −" + 6 * p.Bug : job.delayed ? "延期修复完毕" : "无 Bug"),
+        );
+      }
+      if (c) {
+        item(choiceNames(job), release.factors.join(" · "));
+        const total = c.total + release.sales;
+        const gap = c.target - total + 1;
+        item(
+          "本届新星杯 · " +
+            (c.index + 1) +
+            "/3 款　" +
+            total +
+            " 份 vs " +
+            c.rival +
+            " " +
+            c.target +
+            " 份",
+          c.index === 2
+            ? release.cupWon
+              ? "夺冠！奖金 1,500 金币已到账。"
+              : "亚军，差 " + gap + " 份反超。下一届再战！"
+            : (gap > 0 ? "还差 " + gap + " 份反超" : "已超过对手") +
+                " · 下一款热潮「" +
+                trends[competition().trend] +
+                "」",
+        );
+      }
       if (!data.expanded) action("查看扩建", home);
       action("开发下一款", () => project(), null, true);
     }
@@ -2245,6 +3321,7 @@
 
     function settings() {
       show("工作室设置");
+      item("离线 Agent 模拟", "模型名称和能力均为游戏设定，所有作品在本机生成，不连接模型服务。");
       item(
         "本地进度",
         persistent
@@ -2287,8 +3364,11 @@
       spec = plan({ ...source, planner: alternate || source.planner });
       artwork(spec);
       $("gameName").textContent = spec.idea;
-      $("goal").hidden = spec.kind !== "collect";
-      $("goal").textContent = "接住宝石并存活到最后 · 快演 3 颗，正式 12 颗";
+      $("goal").hidden = spec.kind === "survive";
+      $("goal").textContent =
+        spec.kind === "hunt"
+          ? "击破目标并存活 · 快演 8 个，正式 32 个"
+          : "接住宝石并存活到最后 · 快演 3 颗，正式 12 颗";
       $("game").setAttribute("aria-label", subtitle(spec));
       $("compare").hidden = replay;
       if (!$("arcade").open) $("arcade").showModal();
@@ -2304,7 +3384,17 @@
           : "护盾可抵挡撞击，避开障碍直到倒计时结束。");
       if (!replay && source.planner !== spec.planner)
         $("hint").textContent += " 客座版发行时扣 700 金币。";
-      $("guide").textContent = "快演提示：起飞后向左约 0.4 秒，停在参考线附近。";
+      $("guide").textContent = spec.choices
+        ? choiceNames(spec) + " · 看到红色预警就移出警戒区"
+        : "快演提示：起飞后向左约 0.4 秒，停在参考线附近。";
+      $("play").textContent = spec.choices && !replay ? "60 秒通关 · 销量 +15%" : "开始试玩 · 60 秒";
+      if (!replay && spec.runs)
+        $("guide").textContent += "。本期邀约 · " + invitation(issueFor(spec.cup));
+      $("delegate").hidden = replay || !spec.points;
+      if (spec.points && !replay) {
+        $("delegate").textContent = "团队验收 " + quality(spec) + "/" + reviewTarget(spec);
+        $("hint").textContent += " 验收达标视为通关，无击破奖励。";
+      }
       $("start").hidden = false;
       $("touch").hidden = true;
       $("result").hidden = true;
@@ -2352,7 +3442,7 @@
         ctx.drawImage($("cover"), 0, 0, W, H);
         return;
       }
-      if (g.duration === 15 && g.time < 2) {
+      if (!g.config.choices && g.duration === 15 && g.time < 2) {
         ctx.fillStyle = "#8e97d1";
         ctx.fillRect(demoLine, H - 72, 2, 54);
         ctx.textAlign = "center";
@@ -2361,6 +3451,7 @@
       }
       let old = p;
       p = ctx;
+
       for (const rock of g.rocks) {
         let { x, y, r } = rock;
         r = Math.round(r);
@@ -2387,10 +3478,11 @@
         glow(gem.x, gem.y, 22, "#ffe48380");
         crystal(gem.x, gem.y, 2);
       }
-      if (!g.invulnerable || Math.floor(g.time * 10) % 2) {
-        const sprite = spec.theme === "sea" ? diver : ship;
-        sprite(Math.round(g.x), Math.round(g.y), spec.theme === "sea" ? 1.8 : 1.3, spec.palette);
-      }
+      if (g.config.choices) drawBattle(g);
+      ctx.save();
+      if (g.invulnerable && Math.floor(g.time * 10) % 2) ctx.globalAlpha = 0.5;
+      const sprite = spec.theme === "sea" ? diver : ship;
+      sprite(Math.round(g.x), Math.round(g.y), spec.theme === "sea" ? 1.8 : 1.3, spec.palette);
       p = old;
       if (!spec.pulse && g.hp > 1) {
         ctx.strokeStyle = "#72ecff";
@@ -2399,6 +3491,7 @@
         ctx.arc(g.x, g.y, 20, 0, Math.PI * 2);
         ctx.stroke();
       }
+      ctx.restore();
       if (g.flash) {
         ctx.fillStyle = "rgba(255,203,115,.35)";
         ctx.fillRect(0, 0, W, H);
@@ -2413,7 +3506,9 @@
       $("pulse").hidden = !spec.pulse;
       $("start").hidden = true;
       $("guide").hidden = true;
-      $("hint").textContent = "← → 或 A/D 移动，避开障碍。";
+      $("hint").textContent = spec.choices
+        ? "方向键、A/D 或拖动移动，避开红色警戒区。"
+        : "← → 或 A/D 移动，避开障碍。";
       hud(game);
       draw(game);
       frame = requestAnimationFrame(tick);
@@ -2444,22 +3539,39 @@
       const seconds = Math.min(game.duration, game.time);
       if (!replay) forecast = market(data.project, won, seconds, game.duration);
       record =
-        (won ? "通关" : game.hp > 0 ? "未集齐" : "坠毁") +
+        (won ? "通关" : game.hp > 0 ? (game.quota ? "未达标" : "未集齐") : "坠毁") +
         " · " +
         seconds.toFixed(1) +
         "/" +
         game.duration +
         " 秒";
-      const detail = spec.pulse
-        ? "擦边 " + (game.near || 0) + " 次 · 脉冲 " + (game.pulses || 0) + " 次"
-        : "护盾 " + Math.max(0, game.hp) + "/3";
+      const detail =
+        (spec.choices ? "击破 " + game.kills + " · " : "") +
+        (spec.pulse
+          ? "擦边 " + (game.near || 0) + " 次 · 脉冲 " + (game.pulses || 0) + " 次"
+          : "护盾 " + Math.max(0, game.hp) + "/3");
+      showResult(detail);
+    }
+    $("delegate").onclick = () => {
+      if (phase !== "ready" || replay || !spec.points) return;
+      const won = quality(spec) >= reviewTarget(spec);
+      phase = "done";
+      $("start").hidden = true;
+      $("guide").hidden = true;
+      record = won ? "团队验收通过" : "团队验收未过";
+      forecast = market(data.project, won, 0, 0);
+      showResult("技术分 " + quality(spec) + "/" + reviewTarget(spec));
+    };
+    function showResult(detail) {
       $("summary").textContent =
         record +
         (replay
           ? " · 重玩"
           : " · 预计评分 " +
             forecast.rating +
-            " 分" +
+            " 分 · 预计销量 " +
+            forecast.sales +
+            " 份" +
             (forecast.guestFee ? " · 客座费 " + forecast.guestFee : ""));
       $("touch").hidden = true;
       $("result").hidden = false;
@@ -2482,6 +3594,19 @@
     setInterval(() => {
       if (data.motion && !document.hidden && !$("arcade").open) animate(++count);
     }, 135);
+    function steer(e) {
+      if (phase !== "playing") return;
+      const rect = cv.getBoundingClientRect();
+      game.destination = ((e.clientX - rect.left) * W) / rect.width;
+    }
+    cv.onpointerdown = (e) => {
+      if (phase !== "playing") return;
+      cv.setPointerCapture(e.pointerId);
+      steer(e);
+    };
+    cv.onpointermove = (e) => {
+      if (cv.hasPointerCapture(e.pointerId)) steer(e);
+    };
     const moveKeys = ["ArrowLeft", "ArrowRight", "a", "d", " "];
     window.addEventListener("keydown", (e) => {
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
