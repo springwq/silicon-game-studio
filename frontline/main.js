@@ -38,7 +38,7 @@ function language(){
  html('keys',tr('<kbd>左键</kbd> 选中 / 框选<br><kbd>右键</kbd> 移动 / 攻击<br><kbd>1–5</kbd> 选择兵种<br><kbd>WASD</kbd> 平移 · 滚轮缩放<br><kbd>Esc</kbd> 作战指南','<kbd>LMB</kbd> Select / drag<br><kbd>RMB</kbd> Move / attack<br><kbd>1–5</kbd> Unit type<br><kbd>WASD</kbd> Pan · Wheel zoom<br><kbd>Esc</kbd> Field manual'))
  $('roster').innerHTML=roster.slice(0,3).map((k,i)=>'<button data-class="'+k+'" title="'+tr('接管 ','Control ')+name(k)+'"><span class="face" data-index="'+i+'"></span><strong>'+name(k)+'</strong><small>'+powerName[k][+en]+'</small><i><b></b></i></button>').join('')
  $('shop').innerHTML=items.map(k=>'<button data-buy="'+k+'">'+name(k)+'<small></small></button>').join('')
- $('orders').innerHTML='<button id="take"></button><button id="all">'+tr('全选','All')+'</button><button class="advance" id="rush">'+tr('总攻总部','Assault HQ')+'</button><button id="support"></button>'
+ $('orders').innerHTML='<button id="take"></button><button id="all">'+tr('全选','All')+'</button><button id="rush">'+tr('总攻总部','Assault HQ')+'</button><button id="support"></button>'
  $('take').onclick=swap;$('all').onclick=()=>select(army());$('rush').onclick=rush;$('support').onclick=airMode
  text('menu',tr('返回主菜单','Main menu'))
 }
@@ -99,6 +99,11 @@ function rush(){
  if(!s.player)select(squad)
  const hq=building(s,1,'hq')
  if(hq)march(hq,hq,squad)
+ if(!s.blackout[1]){
+   note(tr('已下令总攻 · 护盾仍在，先炸电厂','Assault ordered · Hit the reactor to drop shields'))
+   return
+ }
+ s.assaultOrdered=true
  if(s.player){note(tr('已下令总攻 · ','Assault ordered · ')+squad.length+tr(' 个友方单位',' allies'),1.8);return}
  note(tr('全军突击敌方总部','All units • Assault enemy HQ'))
 }
@@ -150,12 +155,22 @@ function ui(){
    html(id,l+'　'+Math.ceil(n*100)+'%'+bar(n))
  }
  html('budget','▰ '+Math.floor(s.coins[0])+' <small>+'+s.income[0]+'/s</small>')
- let goal=tr('炸电厂，破除总部护盾和炮塔','Hit reactor to disable turrets and HQ shield')
+ const lead=!u&&!s.blackout[1]&&army().some(a=>a.kind==='assault')
+ let goal=lead?tr('01   点击飞隼，接管突击兵','01   Select Kestrel to take control'):
+   tr('02   炸毁电厂，解除护盾','02   Destroy the reactor')
+ if(u&&u.kind==='assault'&&!s.blackout[1]){
+   if(flank(u))goal=tr('02   对准金标，按 W 绕到电厂侧翼','02   Face the gold marker · W to flank')
+   else if(dist(u,building(s,1,'power'))<29)goal=tr('02   瞄准电厂，按 E 投雷并开火','02   Aim at reactor · E + fire')
+ }
  const remaining=s.blackout[1]
  $('mission').classList.toggle('breach',remaining>0)
  $('mission').style.setProperty('--remaining',remaining/32*100+'%')
  $('rush').classList.toggle('breach',remaining>0)
- if(remaining)goal=tr('敌方停电 ','Red offline ')+Math.ceil(remaining)+'s'+tr('   /   G 总攻','   /   G Assault')
+ if(remaining){
+   const order=!s.assaultOrdered?tr('G 总攻','G Assault'):
+     u?tr('Tab 返回指挥','Tab to command'):tr('攻下总部','Destroy HQ')
+   goal=tr('03   敌方停电 ','03   Red offline ')+Math.ceil(remaining)+'s   /   '+order
+ }
  if(s.blackout[0])goal+=tr('  我方停电 ','  Blue offline ')+Math.ceil(s.blackout[0])+' s'
  text('mission',goal)
  if(u){
@@ -172,6 +187,7 @@ function ui(){
    for(const button of $('roster').children){
      const unit=army().find(v=>v.kind===button.dataset.class)
      button.disabled=!unit
+     button.classList.toggle('lead',lead&&button.dataset.class==='assault')
      button.classList.toggle('picked',selected.includes(unit))
      button.querySelector('b').style.width=(unit?100*unit.hp/unit.max:0)+'%'
    }
@@ -336,6 +352,7 @@ function events(){
      if(type==='hit')hit=.16
      if(type==='blackout')note(u.team?tr('护盾解除   /   G  总攻总部','Shields down   /   G  Assault HQ'):tr('我方停电 · 守住总部','Power lost · Defend HQ'),4)
      if(type==='ready')note(name(u.kind)+tr(' 已就绪',' ready'),1.6)
+     if(type==='restore'&&u.team)s.assaultOrdered=false
      if(type==='restore')note((u.team?tr('敌方','Red '):tr('我方','Blue '))+tr('电力恢复','power restored'))
      if(type==='capture')note((u.owner?tr('敌方占领矿点','Red site secured'):tr('矿点已占领 +4/s','Site secured +4/s')))
      if(type==='warning')note(value==='power'?tr('3 秒后恢复供电','Power restored in 3s'):tr('敌军出动 · 第 '+s.wave+' 波','Incoming wave '+s.wave))
@@ -344,6 +361,33 @@ function events(){
  }
  s.events.length=0
  if(s.player&&!live(s.player)&&s.over===null)leave(true)
+}
+// Stay east of both turrets until the reactor can be hit side-on.
+const east={x:41,z:22},lane={x:41,z:-48}
+function flank(u){
+ if(u.z<=-44||u.x<25&&u.z<12)return null
+ return u.x<37.5&&u.z>=12?east:lane
+}
+function drawRoute(){
+ const scout=army().find(a=>a.kind==='assault'),reactor=building(s,1,'power')
+ if(!scout||!reactor)return
+ const turn=flank(scout)
+ const route=[scout,...(turn===east?[east]:[]),...(turn?[lane]:[]),reactor]
+ const points=route.map(a=>view.project(a.x,.35,a.z))
+ g.save();g.lineJoin='round';g.lineCap='round'
+ g.beginPath()
+ for(const pt of points)g.lineTo(pt.x,pt.y)
+ g.strokeStyle='#1b2137c9';g.lineWidth=5;g.stroke()
+ g.setLineDash([9,6]);g.strokeStyle=gold;g.lineWidth=2.5;g.stroke();g.setLineDash([])
+ for(let i=1;i<points.length;i++){
+   const {x,y}=points[i],prev=points[i-1]
+   if(Math.hypot(y-prev.y,x-prev.x)<25)continue
+   g.save();g.translate(x,y);g.rotate(Math.atan2(y-prev.y,x-prev.x))
+   g.beginPath();g.moveTo(-22,-6);g.lineTo(-15,0);g.lineTo(-22,6)
+   g.lineWidth=5;g.strokeStyle='#182134';g.stroke();g.lineWidth=3;g.strokeStyle=gold;g.stroke()
+   g.restore()
+ }
+ g.restore()
 }
 const font='bold 13px Arial, sans-serif'
 function tag(x,y,msg,c){
@@ -364,6 +408,7 @@ function overlay(dt,fade){
    vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'rgba(255,44,14,'+hurt*2+')')
    g.fillStyle=vignette;g.fillRect(0,0,w,h)
  }
+ if(!u&&!s.blackout[1])drawRoute()
  mini.fillStyle='#111c24';mini.fillRect(0,0,300,400)
  mini.fillStyle='#444247';mini.fillRect(129,0,42,400)
  const mx=x=>150+x*3.33,mz=z=>200+z*3.125
@@ -390,7 +435,7 @@ function overlay(dt,fade){
    if(!pos.inside)continue
    let x=pos.x,y=pos.y
    if(u){
-     if(!a.team||dist(a,u)<2.6||a.kind==='power'||(!building(s,1,'power')&&a.kind==='hq'))continue
+     if(!a.team||dist(a,u)<2.6||a.kind==='power'||a.kind==='hq')continue
      if(a.speed&&dist(a,u)>28)continue
    }
    if(!u&&chosen){
@@ -418,11 +463,13 @@ function overlay(dt,fade){
      g.rotate(Math.PI/2)
    }
    g.restore()
-   const goal=building(s,1,'power')||building(s,1,'hq')
+   const turn=u.kind==='assault'&&!s.blackout[1]?flank(u):null
+   const goal=turn||building(s,1,'power')||building(s,1,'hq')
    if(goal){
       const a=dir(u,goal)-u.yaw,heading=Math.atan2(Math.sin(a),Math.cos(a))
-      const x=w/2+clamp(heading,-1.15,1.15)*w*.22
-      tag(x,Math.min(104,h*.15),(heading<-.45?'◀ ':'')+name(goal.kind)+' '+Math.round(dist(goal,u))+'m'+(heading>.45?' ▶':''),gold)
+      const title=turn===east?tr('右翼','Right flank'):turn===lane?tr('通道','East lane'):name(goal.kind)
+      $('bearing').style.left=(50+clamp(heading,-1.15,1.15)*22)+'%'
+      text('bearing',(heading<-.1?'◀ ':'')+title+'  '+Math.round(dist(goal,u))+'m'+(heading>.1?' ▶':''))
    }
  }else{
    const top=view.floor(0,0),end=view.floor(w,h)

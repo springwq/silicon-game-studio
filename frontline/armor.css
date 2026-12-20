@@ -72,9 +72,7 @@ kbd{display:inline-block;min-width:36px;margin-right:8px;font:700 13px var(--typ
 /* orders live in the left corner so the base stays in view */
 #orders{left:20px;bottom:16px;transform:none;display:grid;grid-template-columns:repeat(2,minmax(126px,1fr));gap:5px}
 #orders button,#orders button:first-child{min-width:0;height:40px;padding:0 13px;border:0;text-align:left;white-space:pre;font-size:14px;font-weight:700}
-#orders .advance,#orders .target{background:linear-gradient(-45deg,transparent calc(var(--c)*.707 - .4px),var(--rim) 0 calc(var(--c)*.707 + .9px),transparent 0),var(--bg)}
-#orders .advance{--bg:#4fdcf7;--rim:#c9f6ff;color:#07222b}
-#orders .advance:hover:enabled{--bg:#a6f0ff}
+#orders .target{background:linear-gradient(-45deg,transparent calc(var(--c)*.707 - .4px),var(--rim) 0 calc(var(--c)*.707 + .9px),transparent 0),var(--bg)}
 #orders .target,#orders .target:hover:enabled{--bg:#ffc95c;--rim:#fff0c8;color:#241703}
 /* build tray */
 #shop{gap:0;bottom:16px;padding:0 6px 0 0;--c:12px}
@@ -188,4 +186,18 @@ article .row button{height:56px;font-size:16px}
 
 #mission.breach{background:#181f30f5;color:#ffda81;letter-spacing:.04em}
 #mission.breach::after{content:"";position:absolute;bottom:0;left:0;width:var(--remaining);height:3px;background:#ffc34e}
-#rush.breach{background:#ffca56;color:#131e31}
+
+/* Match the command route, compass and current action. */
+#roster button.lead,#orders #rush.breach{background:var(--amber);color:#13203b;box-shadow:none}
+#roster .lead small,#roster .lead i{color:#293844}
+#roster button.lead:hover,#orders #rush.breach:hover{background:#ffe2a1}
+#bearing{position:absolute;top:94px;transform:translateX(-50%);padding:5px 12px 6px;
+ white-space:nowrap;background:#0a1b36ec;color:var(--amber);font:bold 14px var(--type);border-bottom:2px solid}
+#bearing::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+ border:5px solid transparent;border-top:6px solid var(--amber)}
+#fps:not([hidden])~#notice{top:max(134px,19%)}
+
+@media(max-height:590px){
+ #keys{display:none}
+ #roster{top:24%}
+}
