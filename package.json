@@ -1,31 +1,38 @@
 {
   "name": "silicon-game-studio",
-  "productName": "Silicon Game Studio",
-  "version": "0.1.0",
+  "productName": "Frontline",
+  "version": "0.5.0",
   "private": true,
-  "description": "An offline pixel-art game studio simulation",
+  "description": "Frontline — an offline tactical shooter and commander game",
   "author": "Silicon Game Studio",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
     "package:mac": "electron-builder --mac dmg --publish never",
     "package:win": "electron-builder --win nsis --x64 --publish never",
-    "smoke": "node desktop/smoke.cjs"
+    "smoke": "node desktop/smoke.cjs",
+    "prepare:game": "node frontline/build.mjs",
+    "prestart": "npm run prepare:game",
+    "prepackage:mac": "npm run prepare:game",
+    "prepackage:win": "npm run prepare:game",
+    "verify": "node frontline/play.cjs"
   },
   "devDependencies": {
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
-    "playwright": "1.66.1"
+    "esbuild": "^0.25.12",
+    "playwright": "1.66.1",
+    "three": "^0.180.0"
   },
   "build": {
-    "appId": "com.springwq.silicongamestudio",
+    "appId": "com.springwq.frontline",
     "files": [
       "desktop/main.cjs",
-      "demo/index.html"
+      "desktop/game/index.html"
     ],
-    "artifactName": "Silicon-Game-Studio-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Frontline-${version}-${os}-${arch}.${ext}",
     "mac": {
-      "category": "public.app-category.simulation-games",
+      "category": "public.app-category.games",
       "identity": "-"
     },
     "nsis": {

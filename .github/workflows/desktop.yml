@@ -10,7 +10,7 @@ on:
       - "desktop/**"
       - "build/**"
       - "package*.json"
-      - "demo/index.html"
+      - "frontline/**"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,9 @@ jobs:
             artifact: dist/*.dmg
           - target: Windows-x64
             os: windows-latest
+            # Hosted Windows timed out during WebGL gameplay checks.
+            # Exercise the shipped CPU renderer without changing player defaults.
+            cpu_render: '1'
             command: npm run package:win
             artifact: dist/*.exe
     runs-on: ${{ matrix.os }}
@@ -48,9 +51,11 @@ jobs:
       - run: npm ci
       - run: ${{ matrix.command }}
       - run: npm run smoke
+        env:
+          CPU_RENDER: ${{ matrix.cpu_render || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Silicon-Game-Studio-${{ matrix.target }}-${{ github.sha }}
+          name: Frontline-${{ matrix.target }}-${{ github.sha }}
           path: ${{ matrix.artifact }}
           if-no-files-found: error
           compression-level: 0
