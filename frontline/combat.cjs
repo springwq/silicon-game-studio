@@ -32,7 +32,7 @@ async function duel(p){
        return bright/(80*48)
      },frame.toString('base64'))
      console.log(id,'bright red coverage',hot.toFixed(3))
-     assert.ok(hot<.80,'A close blast washed out the target in '+id)
+     assert.ok(hot<.60,'A close blast washed out the target in '+id)
    }
    console.log(id,await p.innerText('#helmet'),await cue(),await directions())
  }
