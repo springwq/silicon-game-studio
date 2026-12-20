@@ -423,22 +423,100 @@
       border-radius: 6px;
       padding: 11px;
     }
-    #events {
-      list-style: none;
-      padding: 0;
-      color: var(--dim);
+
+    .person {
+      display: grid;
+      grid-template-columns: 58px 1fr auto;
+      column-gap: 12px;
+      align-items: center;
+    }
+    .person canvas {
+      width: 58px;
+      background: #201d3b;
+      grid-row: 1/3;
+      border-radius: 6px;
+    }
+    .person .button {
+      grid-column: 3;
+      grid-row: 1/3;
+      padding: 6px 10px;
       font-size: 14px;
     }
-    #events li {
-      margin: 8px 0;
+    .person small {
+      font-size: 13px;
+      grid-column: 2;
     }
-    #events b {
-      color: var(--mint);
-      margin-right: 8px;
+    .staff.upgrade {
+      top: 73%;
+      left: 35%;
+      --color: var(--gold);
     }
-    progress {
-      width: 100%;
-      accent-color: var(--mint);
+    .vacant span,
+    .upgrade span {
+      box-shadow: 0 3px 0 #3a1f31;
+      border-color: #ebaf62;
+    }
+    #bubble.welcome {
+      left: 32%;
+      bottom: 37%;
+    }
+    #form #options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    #options button {
+      text-align: center;
+      font-size: 17px;
+    }
+    #options button[aria-pressed="true"] {
+      color: var(--gold);
+    }
+    #projectName,
+    #arcade h2 {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .tag {
+      flex-shrink: 0;
+    }
+    .block {
+      overflow-wrap: anywhere;
+    }
+    #toast {
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    @media (max-width: 540px) {
+      .person {
+        column-gap: 6px;
+        grid-template-columns: 38px 1fr auto;
+        padding: 9px;
+      }
+      .person canvas {
+        width: 38px;
+      }
+      .person .button {
+        padding: 5px;
+      }
+      #project > .line,
+      #project .info {
+        min-width: 0;
+      }
+      #project {
+        grid-template-columns: 33% minmax(0, 1fr);
+      }
+      #toast {
+        left: 50%;
+      }
+      #arcade .line {
+        font-size: 13px;
+      }
+      #project .info strong {
+        font-size: 11px;
+      }
     }
     #error {
       color: #ff9288;
@@ -684,8 +762,8 @@
   <header>
     <h1 class="icon" data-art="cat">硅基游戏社</h1>
     <div class="resource">
-      <span class="icon" data-art="coin" title="工作室资金" id="money"><b>12,800</b></span
-      ><span class="icon" data-art="heart" title="粉丝" id="fans"><b>236</b></span>
+      <span class="icon" data-art="coin" title="工作室资金" id="money"><b>6,800</b></span
+      ><span class="icon" data-art="heart" title="粉丝" id="fans"><b>0</b></span>
     </div>
     <div class="time icon" data-art="sun"><span id="date">第 1 年　4 月 12 日</span></div>
     <button class="icon" data-art="sound" id="sound" aria-label="音效" aria-pressed="true"></button
@@ -698,21 +776,21 @@
     </div>
     <aside class="panel" id="project">
       <div class="line linehead">
-        <span class="icon" data-art="folder">当前项目</span
+        <span class="icon" id="panelName" data-art="folder">创业目标</span
         ><span class="lights"><i></i><i></i><i></i></span>
       </div>
       <canvas id="cover" width="168" height="80" aria-label="星际幸存者封面"></canvas>
       <div class="line">
-        <h2>星际幸存者</h2>
+        <h2 id="projectName">发行首款游戏</h2>
         <span class="tag" id="state">待试玩</span>
       </div>
       <div class="info">
-        <div class="line"><span>主策划</span><b id="leader"></b></div>
-        <div class="line" style="margin-top: 6px"><span>核心机制</span><b id="rule"></b></div>
+        <div class="line"><span id="statA"></span><b id="valA"></b></div>
+        <div class="line" style="margin-top: 6px"><span id="statB"></span><b id="valB"></b></div>
       </div>
       <div>
         <div class="line info">
-          <span>研发进度</span><strong style="color: var(--mint)" id="percent">100%</strong>
+          <span id="progressTitle"></span><strong style="color: var(--mint)" id="percent">100%</strong>
         </div>
         <div class="meter"></div>
       </div>
@@ -733,33 +811,32 @@
       <button class="close" aria-label="关闭">✕</button>
     </div>
     <section id="form">
-      <div class="line">
-        <span>选择主策划</span><small>项目预算 <b id="budget">100</b> 点</small>
-      </div>
+      <div class="line"><span>类型与题材</span><span class="tag" id="planner"></span></div>
       <div id="options">
-        <button id="safe"><b>澄 · 稳健派</b>　60 点<small>三格护盾，撞上陨石时消耗一格。</small></button>
-        <button id="bold">
-          <b>焰 · 冒险派</b>　60 点<small>一格船体，擦边集能，满三格后可释放脉冲。</small>
-        </button>
+        <button data-field="kind" id="survive">生存挑战</button
+        ><button data-field="kind" id="collect">宝石收集</button>
+        <button data-field="theme" id="space">太空</button
+        ><button data-field="theme" id="sea">深海</button>
       </div>
-      <label for="idea">立项创意 · 飞船生存模板</label
-      ><input id="idea" value="驾驶飞船在陨石带生存 60 秒" maxlength="100" />
+      <small id="brief"></small>
+      <label for="idea">游戏名称</label><input id="idea" maxlength="24" />
+      <div class="line">
+        <span>研发预算</span><strong id="budget" style="color: var(--gold)"></strong>
+      </div>
+      <small id="budgetInfo"></small>
       <p id="error" role="alert"></p>
       <button class="button primary" id="build" style="width: 100%">立项研发</button>
-    </section>
-    <section id="progressView">
-      <progress max="4" id="progress" aria-label="研发进度"></progress>
-      <ol id="events" aria-live="polite"></ol>
     </section>
     <section id="more"></section>
   </dialog>
   <dialog id="arcade">
     <div class="line">
-      <h2>星际幸存者</h2>
+      <h2 id="gameName">发行首款游戏</h2>
       <button class="close" aria-label="返回工作室">✕</button>
     </div>
     <div class="line"><span id="mode"></span><span id="health"></span><span id="elapsed"></span></div>
     <canvas id="game" width="620" height="340" aria-label="飞船生存关卡"></canvas>
+    <p id="goal" style="color: var(--gold); font-size: 14px" hidden></p>
     <p id="hint"></p>
     <p id="guide"></p>
     <div id="start" class="controls">
@@ -795,53 +872,27 @@
         mode: "反击版",
         armor: 1,
         pulse: true,
-        description: "一格船体，擦过陨石集能，三格能量触发脉冲",
+        description: "一格船体，擦过障碍集能，三格能量触发脉冲",
       },
     };
     function plan(req) {
-      if (!req.idea.trim()) throw Error("请先输入立项创意");
-      if (!candidates[req.planner] || req.budget < 60) throw Error("预算不足或尚未选策划");
       const c = candidates[req.planner];
       return {
-        idea: req.idea.trim(),
-        planner: req.planner,
-        team: [req.planner, "engineering", "art", "qa"],
+        ...req,
         seconds: 60,
         seed: 1701,
         armor: c.armor,
         pulse: c.pulse,
-        palette: req.planner === "safe" ? "#96e9ff" : "#ffc16c",
+        palette: c.pulse ? "#ffc16c" : "#96e9ff",
         mode: c.mode,
       };
-    }
-    function validate(spec) {
-      if (
-        spec.seconds !== 60 ||
-        spec.armor < 1 ||
-        !Number.isInteger(spec.seed) ||
-        (spec.pulse && spec.armor !== 1)
-      )
-        throw Error("关卡规则校验失败");
-      return spec;
-    }
-    function settle(won, seconds) {
-      return Math.floor(seconds) * 3 + (won ? 150 : 0);
     }
     const cv = $("game"),
       ctx = cv.getContext("2d"),
       W = cv.width,
       H = cv.height,
       keys = new Set();
-    function log(role, text) {
-      const li = document.createElement("li"),
-        b = document.createElement("b");
-      b.textContent = role;
-      li.append(b, document.createTextNode(text));
-      $("events").append(li);
-    }
-    function pause(ms) {
-      return new Promise((r) => setTimeout(r, ms));
-    }
+
     function rng(seed) {
       return () => {
         seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
@@ -856,6 +907,11 @@
         x: W / 2,
         y: H - 47,
         hp: config.armor,
+        gems: [],
+        gleaned: 0,
+        nextGem: 0.6,
+        gemIndex: 0,
+        target: config.kind === "collect" ? (duration === 15 ? 3 : 12) : 0,
         energy: 0,
         rocks: [],
         time: 0,
@@ -903,6 +959,22 @@
       if (g.duration === 15 && g.time < 2 && !dx && Math.abs(g.x - demoLine) <= 18) {
         g.x = demoLine;
       }
+      if (g.target) {
+        if (g.time >= g.nextGem) {
+          const track = [196, 390, 201, 92, 188, 467, 198, 300];
+          g.gems.push({ x: track[g.gemIndex++ % track.length], y: -10 });
+          g.nextGem += 1.8;
+        }
+        g.gems = g.gems.filter((gem) => {
+          gem.y += 158 * dt;
+          if (Math.hypot(gem.x - g.x, gem.y - g.y) < 25) {
+            g.gleaned++;
+            beep(980);
+            return false;
+          }
+          return gem.y < H + 10;
+        });
+      }
       for (const r of g.rocks) {
         r.y += r.speed * dt;
         const dx = Math.abs(r.x - g.x),
@@ -912,7 +984,7 @@
           r.hit = true;
           if (!g.invulnerable) {
             g.hp--;
-            g.invulnerable = 1;
+            g.invulnerable = g.config.team?.includes("qa") ? 1.8 : 1;
           }
         }
         if (
@@ -930,7 +1002,9 @@
         }
       }
       g.rocks = g.rocks.filter((r) => r.y < H + 40 && !r.hit);
-      return g.hp <= 0 ? "lost" : g.time >= g.duration ? "won" : "playing";
+      if (g.hp <= 0) return "lost";
+      if (g.time < g.duration) return "playing";
+      return g.gleaned >= g.target ? "won" : "lost";
     }
     // A 480 × 270 pixel room. Cache the scenery and animate only the working layer.
     const room = $("office"),
@@ -1089,6 +1163,55 @@
       ship(0, 0, 2);
       p.restore();
       p = background.getContext("2d");
+    }
+    function diver(x, y, size, tint) {
+      stamp(
+        x - 10 * size,
+        y - 7 * size,
+        ".......aaa/.......abbba/.........aba/......aaaaaaaaa/...aaaddddddddaaa/a.adddddddaaaaddda/baadddaddaccccadda/baaddeaddacbccaadda/baaddeaddaccccaadda/a.adddeeddaaaadda/...aaaeeeeeeeeaa/......aaaaaaaa/.......aa...aa",
+        { a: ink, b: cream, c: tint, d: "#ffc450", e: "#ee7740" },
+        size,
+      );
+    }
+    function crystal(x, y, s) {
+      stamp(
+        x - 4 * s,
+        y - 4 * s,
+        "...aa../..abca./.abbcca/abbbccca/abccccda/.acddda/..adda/...aa",
+        { a: "#62346c", b: cream, c: "#ffe557", d: "#ff972d" },
+        s,
+      );
+    }
+    function oceanCover() {
+      p = $("cover").getContext("2d");
+      sky(168, 80, ["#65f5dd", "#167ca3", "#222555"]);
+      const random = rng(899);
+      for (let y = 0; y < 53; y++)
+        for (let x of [23, 31, 105, 146]) box(x - y * 0.52, y, x === 31 ? 12 : 4, 1, "#b0ffeb1a");
+      for (let i = 0; i < 90; i++) box(random() * 168, random() * 80, random() * 3, 1, "#befcea80");
+      for (let i = 0; i < 28; i++) {
+        const x = random() * 170,
+          h = random() * 13;
+        dot(x, 80, Math.round(h), "#252352");
+        for (let j = 0; j < h; j++)
+          box(x + Math.sin(j / 3) * 2, 74 - j * 2, 3, 3, i % 3 ? "#166679" : "#e26f80");
+      }
+      cosmos.width = 168;
+      cosmos.height = 80;
+      cosmos.getContext("2d").drawImage($("cover"), 0, 0);
+      diver(70, 40, 3, "#59deef");
+      glow(115, 35, 23, "#ffee9888");
+      crystal(115, 35, 3);
+      p = scene;
+    }
+    function artwork(job) {
+      if (job.theme === "sea") oceanCover();
+      else cover();
+      if (job.kind === "collect" && job.theme !== "sea") {
+        p = $("cover").getContext("2d");
+        crystal(46, 37, 3);
+        p = scene;
+      }
     }
     function pot(x, y, big = 1) {
       p.save();
@@ -1416,13 +1539,18 @@
       edge(22, 6, 10, 15, "#322840");
       box(24, 10, 6, 1, "#725676");
       box(24, 17, 2, 1, w.shine);
-      avatar(w, -9, -2, t, id);
+      if (id >= 0) avatar(w, -9, -2, t, id);
+      else {
+        edge(-19, -18, 23, 20, "#443656");
+        box(-18, -17, 21, 3, "#78608a");
+        box(-14, -12, 13, 2, "#2a2243");
+      }
       edge(-45, -2, 90, 10, "#d88055");
       box(-45, -2, 90, 2, "#ffc777");
       box(-45, 6, 90, 2, "#9a4850");
       edge(-15, 0, 23, 4, "#564a68");
       for (let i = 0; i < 8; i++) box(-14 + i * 2, 1, 1, 1, "#c49792");
-      for (let i = 0; i < 2; i++) edge(-14 + i * 10, -2 + ((t + i) % 2), 6, 3, "#ffc187");
+      if (id >= 0) for (let i = 0; i < 2; i++) edge(-14 + i * 10, -2 + ((t + i) % 2), 6, 3, "#ffc187");
       edge(12, -4, 13, 7, "#514369");
       box(16, -8, 5, 10, "#383051");
       box(12, 2, 13, 1, "#9285a3");
@@ -1430,7 +1558,11 @@
       box(5, -21, 27, 1, "#897597");
       box(7, -19, 23, 12, "#243254");
       box(8, -19, 21, 1, "#494677");
-      if (id === 2) {
+      if (id < 0) {
+        box(8, -18, 21, 11, "#211f39");
+        box(15, -13, 7, 1, w.shine);
+        box(18, -16, 1, 7, w.shine);
+      } else if (id === 2) {
         box(8, -18, 21, 11, "#6a506b");
         dot(18, -13, 5, "#ff996d");
         dot(16, -12, 4, "#d3646e");
@@ -1465,6 +1597,88 @@
       box(38 + (t % 2), -8 - (t % 4), 1, 3, "#fff4c485");
       p.restore();
     }
+    // Employee portraits and vacant workstations share the room's pixel grid.
+    const roster = {
+      safe: { ...workers[0], fee: 700, wage: 90, trait: "稳健派 · 三格护盾" },
+      bold: {
+        ...workers[0],
+        name: "焰",
+        hair: "#e25349",
+        shine: "#ffaf52",
+        coat: "#cc494e",
+        fee: 700,
+        wage: 90,
+        trait: "冒险派 · 擦边脉冲",
+      },
+      code: { ...workers[1], fee: 900, wage: 110, trait: "开发周期缩短一天" },
+      art: { ...workers[2], fee: 800, wage: 90, trait: "提升美术评分和销量" },
+      qa: { ...workers[3], fee: 600, wage: 70, trait: "减少缺陷，延长受击保护" },
+    };
+    const slotOf = { safe: 0, bold: 0, code: 1, art: 2, qa: 3 };
+    function portrait(key) {
+      const before = p,
+        canvas = document.createElement("canvas");
+      canvas.width = 38;
+      canvas.height = 38;
+      p = canvas.getContext("2d");
+      avatar(roster[key], 19, 35, 0, slotOf[key]);
+      p = before;
+      return canvas;
+    }
+    function viewTeam() {
+      return data.team.map((key, i) => ({ ...roster[key], x: workers[i].x, y: workers[i].y, key }));
+    }
+    function movingDay(t) {
+      // The lower half of the starter office is used for storage until expansion.
+      edge(68, 173, 201, 59, "#703c5b", "#8c4b4f");
+      box(70, 175, 197, 55, "#985266");
+      box(72, 177, 193, 51, "#d18766");
+      box(74, 179, 189, 47, "#843f60");
+      for (let i = 0; i < 14; i++) {
+        for (const j of [183, 221]) {
+          box(79 + i * 13, j, 4, 2, "#dc886b");
+          box(80 + i * 13, j - 1, 2, 4, "#dc886b");
+        }
+      }
+      for (const [x, y] of [
+        [87, 185],
+        [114, 190],
+        [99, 172],
+        [223, 184],
+        [243, 194],
+      ]) {
+        edge(x, y, 26, 21, "#ae6048");
+        box(x, y, 20, 20, "#e1975f");
+        box(x, y, 26, 4, "#f9b66a");
+        box(x + 8, y, 5, 9, "#ffe29d");
+        box(x + 3, y + 13, 9, 5, "#ffe4ac");
+        box(x + 4, y + 15, 6, 1, wood);
+      }
+      pot(239, 184);
+      oval(170, 213, 23, 4, "#401d46");
+      for (let i = 0; i < 7; i++)
+        box(
+          180 + i * 2,
+          208 - i + Math.round((Math.sin(t / 5) * i) / 2),
+          5,
+          5,
+          i % 2 ? "#fdc053" : "#db7844",
+        );
+      p.save();
+      p.translate(169, 201 + Math.round(Math.sin(t / 6)));
+      edge(-11, -4, 23, 15, "#f4a34d");
+      box(-7, 0, 13, 11, cream);
+      stamp(
+        -14,
+        -20,
+        "aa.........aa/aba.......aba/abba.....abba/abbbbbbbbbbba/abbbdbbbdbbba/abbbbbbbbbbba/abacbbbbbcaba/abbbeeeeebbba/abbeeeaeeebba/abbeeaeaeebba/.aeeeeeeeeea./..aaaaaaaaa..",
+        { a: ink, b: "#ffbf57", c: t % 37 < 2 ? "#ffbf57" : ink, d: "#e78540", e: cream },
+        2,
+      );
+      box(-10, 2, 20, 3, "#df534c");
+      edge(-3, 3, 5, 4, "#ffdc68");
+      p.restore();
+    }
     function animate(t) {
       p = scene;
       scene.drawImage(background, 0, 0);
@@ -1473,25 +1687,55 @@
           y = 12 + ((i * 17 + Math.floor(t * 0.18)) % 173);
         if ((t + i) % 9 < 3) box(x, y, 1, 1, "#ffeaa4cc");
       }
-      workers.forEach((w, i) => desk(w, i, t));
+      if (!data.expanded) movingDay(t);
+      const team = viewTeam();
+      for (let i = 0; i < capacity(); i++) {
+        const w = team[i] || workers[i];
+        desk(w, team[i] ? slotOf[w.key] : -1, t);
+      }
     }
     function seats() {
       $("crew").replaceChildren();
-      workers.forEach((w, i) => {
-        let button = document.createElement("button");
-        button.className = "staff";
-        button.style.cssText =
-          "--color:" + w.shine + ";left:" + w.x / 4.8 + "%;top:" + (w.y - 7) / 2.7 + "%";
-        button.innerHTML = "<span><b>" + w.job + "</b>" + w.name + "</span>";
-        button.onclick = () => inspect(i);
-        $("crew").append(button);
-      });
+      const team = viewTeam();
+      for (let i = 0; i < capacity(); i++) {
+        const w = team[i],
+          { x, y } = workers[i],
+          btn = document.createElement("button");
+        btn.className = "staff " + (w ? "occupied" : "vacant");
+        btn.style.cssText =
+          "--color:" + (w?.shine || "#ffda74") + ";left:" + x / 4.8 + "%;top:" + (y - 7) / 2.7 + "%";
+        btn.innerHTML = w
+          ? "<span><b>" + w.job + "</b>" + w.name + " · " + level(w.key) + "级</span>"
+          : "<span><b>＋</b>招聘</span>";
+        btn.onclick = () => (w ? inspect(w.key) : recruit());
+        $("crew").append(btn);
+      }
+      if (!data.expanded) {
+        const area = document.createElement("button");
+        area.className = "staff upgrade";
+        area.innerHTML = "<span><b>＋</b>扩建工位</span>";
+        area.onclick = home;
+        $("crew").append(area);
+      }
       const bubble = document.createElement("div");
       bubble.id = "bubble";
-      bubble.textContent = "老板，能玩了！";
+      const job = data.project;
+      bubble.textContent = !team.length
+        ? "第一天，开工啦！"
+        : !job
+          ? data.archive.length
+            ? "下一款做什么？"
+            : "来做第一款游戏吧！"
+          : isReady()
+            ? "老板，能玩了！"
+            : stages(job)[job.day];
+      if (!team.length) bubble.classList.add("welcome");
       $("crew").append(bubble);
     }
+
     function hud(g) {
+      if (g.target)
+        $("goal").textContent = "宝石 " + g.gleaned + " / " + g.target + "　·　集齐后坚持到倒计时结束";
       const ready = phase === "playing" && g.config.pulse && g.energy === 3;
       $("pulse").disabled = !ready;
       $("pulse").classList.toggle("pulse-ready", ready);
@@ -1501,43 +1745,69 @@
           ? "能量满了！按空格或点「脉冲就绪」。"
           : g.pulses
             ? "已释放 " + g.pulses + " 次脉冲，继续躲避。"
-            : "贴近陨石攒能，满 3 格触发脉冲。";
+            : "贴近障碍攒能，满 3 格触发脉冲。";
       $("elapsed").textContent = Math.min(g.duration, Math.floor(g.time)) + " / " + g.duration + "s";
       $("health").textContent = g.config.pulse
         ? "船体 " + Math.max(0, g.hp) + " · 能量 " + g.energy + "/3"
         : "护盾 " + Math.max(0, g.hp);
     }
-    const storageKey = "silicon.studio.demo.v1";
+    const storageKey = "silicon.studio.demo.v2";
     const data = {
-      idea: $("idea").value,
-      planner: "safe",
-      results: {},
+      team: [],
+      levels: {},
+      project: null,
+      expanded: false,
       archive: [],
-      money: 12800,
-      fans: 236,
+      money: 6800,
+      fans: 0,
       days: 0,
-      published: false,
       sound: true,
       motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
     };
+    const capacity = () => (data.expanded ? 4 : 2);
+    const level = (key) => data.levels[key] || 1;
+    const payroll = () => data.team.reduce((sum, k) => sum + roster[k].wage, 0);
+    const format = (n) => n.toLocaleString("en-US");
+    const isReady = () => data.project && data.project.day === data.project.length;
+    const stages = (job) =>
+      job.length === 3
+        ? ["规则定好了！", "关卡制作中…", "最后一轮测试！"]
+        : ["正在设计玩法…", "原型搭好啦！", "关卡制作中…", "最后一轮测试！"];
+    const titleOf = (j) =>
+      (j.theme === "sea" ? "深海" : "星际") + (j.kind === "collect" ? "寻宝记" : "幸存者");
+    const subtitle = (j) =>
+      (j.theme === "sea" ? "深海" : "太空") + " · " + (j.kind === "collect" ? "收集" : "生存");
     let persistent = true;
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (
         saved &&
-        [saved, ...(Array.isArray(saved.archive) ? saved.archive : [])].every(
-          (entry) =>
-            ["safe", "bold"].includes(entry?.planner) &&
-            typeof entry.idea === "string" &&
-            entry.idea.trim(),
-        ) &&
+        Array.isArray(saved.team) &&
+        saved.team.every((k) => Object.hasOwn(roster, k)) &&
+        saved.team.length <= (saved.expanded ? 4 : 2) &&
+        (!saved.team.length || Object.hasOwn(candidates, saved.team[0])) &&
         Array.isArray(saved.archive) &&
-        saved.results &&
-        typeof saved.results === "object" &&
+        saved.archive.every((a) => Object.hasOwn(candidates, a?.planner)) &&
+        (!saved.project ||
+          (Object.hasOwn(candidates, saved.project.planner) &&
+            saved.project.day >= 0 &&
+            saved.project.day <= saved.project.length &&
+            saved.project.results &&
+            Array.isArray(saved.project.team))) &&
+        saved.levels &&
+        typeof saved.levels === "object" &&
         [saved.days, saved.money, saved.fans].every(Number.isFinite)
       ) {
-        for (const key of Object.keys(data)) {
-          if (typeof saved[key] === typeof data[key]) data[key] = saved[key];
+        for (const key of Object.keys(data)) if (Object.hasOwn(saved, key)) data[key] = saved[key];
+      } else {
+        const v1 = JSON.parse(localStorage.getItem("silicon.studio.demo.v1"));
+        if (v1 && Array.isArray(v1.archive)) {
+          data.archive = v1.archive
+            .filter((a) => Object.hasOwn(candidates, a.planner) && a.idea?.trim())
+            .map((a) => ({ ...a, theme: "space", kind: "survive", legacy: true }));
+          data.fans = v1.fans || 0;
+          data.days = v1.days || 0;
+          data.money = Math.max(6800, v1.money || 0);
         }
       }
     } catch {
@@ -1549,16 +1819,16 @@
         persistent = true;
       } catch {
         persistent = false;
-        toast("无法写入存档，本次进度仅在页面内保留。");
+        toast("无法写入存档，进度只保留到页面关闭。");
       }
     }
-    let spec = validate(plan({ idea: data.idea, planner: data.planner, budget: 100 }));
-    let picked,
+    let spec,
       game,
       frame,
       phase = "ready",
       soundContext,
       timer;
+
     function beep(hz = 510) {
       if (!data.sound || !window.AudioContext) return;
       soundContext ??= new AudioContext();
@@ -1588,7 +1858,7 @@
     }
     function show(title, screen = "more") {
       $("heading").textContent = title;
-      for (let key of ["form", "progressView", "more"]) $(key).hidden = key !== screen;
+      for (let key of ["form", "more"]) $(key).hidden = key !== screen;
       $("more").replaceChildren();
       if (!$("modal").open) $("modal").showModal();
       $("modal").scrollTop = 0;
@@ -1604,37 +1874,227 @@
       $("more").append(result);
       return result;
     }
-    function action(label, fn) {
+    function action(label, fn, id, primary = false, disabled = false) {
       const b = document.createElement("button");
       b.textContent = label;
-      b.className = "button";
+      b.className = "button" + (primary ? " primary" : "");
+      if (id) b.id = id;
       b.style.cssText = "width:100%;margin-top:12px";
       b.onclick = fn;
+      b.disabled = disabled;
       $("more").append(b);
+      return b;
     }
-    function inspect(index) {
-      show(index == null ? "工作室成员" : "员工档案");
-      workers.forEach((w, i) => {
-        if (index == null || i === index) item(w.name + " · " + w.job, w.task);
-      });
-      action("招聘主策划", () => project(true));
+    function sync() {
+      paintStats();
+      save();
     }
-    function project(hire = false, next = data.planner) {
-      show(hire ? "招聘主策划" : "新项目立项", "form");
-      $("idea").value = data.idea;
-      $("error").textContent = "";
-      $("build").textContent = "立项研发";
-      choose(next);
+    function jobLocked() {
+      if (!data.project) return false;
+      show("团队正在研发");
+      item(
+        data.project.idea,
+        isReady() ? "试玩并发行后，就可以调整团队。" : "发行后可招聘、培训或扩建。",
+      );
+      action(
+        isReady() ? "试玩游戏" : "继续研发",
+        () => {
+          $("modal").close();
+          next();
+        },
+        null,
+        true,
+      );
+      return true;
     }
-    function choose(key) {
-      picked = key;
-      for (let id of ["safe", "bold"]) $(id).setAttribute("aria-pressed", String(key === id));
-      $("budget").textContent = "100（预留 60）";
+    function staffCard(key, detail) {
+      const w = roster[key],
+        row = item(w.name + " · " + w.job + "　Lv." + level(key), detail);
+      row.classList.add("person");
+      row.prepend(portrait(key));
+      return row;
+    }
+    function recruit() {
+      if (jobLocked()) return;
+      show("招聘员工");
+      const full = data.team.length >= capacity();
+      item(
+        "工位 " + data.team.length + " / " + capacity() + "　　资金 " + format(data.money),
+        full
+          ? data.expanded
+            ? "所有工位已满。"
+            : "扩建办公室可增加两个工位。"
+          : data.team.length
+            ? "可继续招人，或直接立项。"
+            : "先聘一位主策划。每个岗位占一个工位。",
+      );
+      if (full && !data.expanded) action("查看扩建", home, null, true);
+      for (const [key, w] of Object.entries(roster)) {
+        const planner = slotOf[key] === 0,
+          hired = data.team.includes(key),
+          alternate = planner && data.team.length && !hired;
+        if (alternate && !data.archive.length) continue;
+        const row = staffCard(key, w.trait + " · 日薪 " + w.wage + (alternate ? " · 替换现任策划" : ""));
+        const button = document.createElement("button");
+        button.id = "hire-" + key;
+        button.className = "button" + (hired ? "" : " primary");
+        button.textContent = hired ? "已入职" : (alternate ? "改聘 " : "聘用 ") + w.fee;
+        button.disabled =
+          hired || (full && !alternate) || (!planner && !data.team.length) || data.money < w.fee;
+        button.onclick = () => {
+          if (alternate) data.team[0] = key;
+          else data.team.push(key);
+          data.money -= w.fee;
+          sync();
+          recruit();
+        };
+        row.append(button);
+      }
+      if (data.team.length) action("去立项", () => project(), null, true);
+      if (data.money < 900) action("接外包补充资金", home);
+    }
+    function inspect(key) {
+      if (!data.team.length) return recruit();
+      show(key ? "员工档案" : "工作室成员");
+      for (const id of key ? [key] : data.team) {
+        const row = staffCard(id, roster[id].trait + " · 日薪 " + roster[id].wage);
+        const cost = 400 * level(id);
+        const b = document.createElement("button");
+        b.id = "train-" + id;
+        b.className = "button";
+        b.disabled = !!data.project || level(id) >= 3 || data.money < cost;
+        b.textContent = level(id) >= 3 ? "已满级" : "培训 " + cost;
+        b.onclick = () => {
+          data.money -= cost;
+          data.levels[id] = level(id) + 1;
+          data.days++;
+          sync();
+          inspect(key);
+        };
+        row.append(b);
+      }
+      item(
+        "资金 " + format(data.money),
+        data.project ? "项目进行中，发行后可培训。" : "每次培训用时一天，未来作品评分 +3，最高 3 级。",
+      );
+      if (!data.project)
+        action(
+          data.team.length < capacity() ? "招聘员工" : "查看工作室",
+          data.team.length < capacity() ? recruit : home,
+        );
+    }
+    function home() {
+      show("工作室概况");
+      item(
+        (data.expanded ? "进阶" : "起步") + "工作室 · " + data.team.length + " / " + capacity() + " 人",
+        "已发行 " +
+          data.archive.length +
+          " 款 · 资金 " +
+          format(data.money) +
+          " · 日薪合计 " +
+          payroll(),
+      );
+      if (data.project) {
+        item(data.project.idea, "项目已投入 " + format(data.project.spent) + " 金币，发行后可扩建。");
+      } else if (!data.expanded) {
+        item("增加两个工位", "把储物区改成工作区，最多容纳 4 名员工。");
+        action(
+          "扩建办公室 · 2,400",
+          () => {
+            data.expanded = true;
+            data.money -= 2400;
+            data.days++;
+            sync();
+            home();
+          },
+          "expand",
+          true,
+          data.money < 2400,
+        );
+      }
+      if (data.money < 1800 && !data.project) {
+        action(
+          "承接外包 · 1 天净赚 800",
+          () => {
+            data.money += 800;
+            data.days++;
+            sync();
+            home();
+          },
+          "contract",
+        );
+      }
+      if (data.team.length < capacity() && !data.project) action("招聘员工", recruit);
+    }
+    let draft;
+    function choose(kind, value) {
+      const previous = titleOf(draft);
+      draft[kind] = value;
+      if ($("idea").value === previous) $("idea").value = titleOf(draft);
+      for (const b of document.querySelectorAll("#form [data-field]"))
+        b.setAttribute("aria-pressed", String(draft[b.dataset.field] === b.id));
+      $("budget").textContent =
+        draft.length + " 天 × " + draft.daily + " 金币 = " + format(draft.length * draft.daily);
+      $("budgetInfo").textContent = "日薪 " + payroll() + " + 材料 100　·　余额 " + format(data.money);
+      $("brief").textContent =
+        (draft.kind === "collect" ? "躲避障碍，在限时内接住宝石。" : "躲避障碍，坚持到时间结束。") +
+        " " +
+        candidates[draft.planner].description +
+        "。";
+      $("build").disabled = data.money < draft.length * draft.daily;
+      $("error").textContent = $("build").disabled ? "资金不足，请从「工作室」承接外包。" : "";
+    }
+    function project() {
+      if (data.project) {
+        $("modal").close();
+        return next();
+      }
+      if (!data.team.length) return recruit();
+      show("新游戏立项", "form");
+      draft = {
+        planner: data.team[0],
+        theme: "space",
+        kind: "survive",
+        team: [...data.team],
+        levels: { ...data.levels },
+        length: data.team.includes("code") ? 3 : 4,
+        daily: 100 + payroll(),
+        day: 0,
+        spent: 0,
+        results: {},
+      };
+      $("idea").value = titleOf(draft);
+      $("planner").textContent = roster[draft.planner].name + " · " + candidates[draft.planner].mode;
+      choose("theme", "space");
+    }
+    function build() {
+      if (!$("idea").value.trim()) {
+        $("error").textContent = "请输入游戏名称";
+        $("idea").focus();
+        return;
+      }
+      if (data.project || data.money < draft.daily * draft.length) return;
+      data.project = { ...draft, idea: $("idea").value.trim() };
+      $("modal").close();
+      sync();
+    }
+    function next() {
+      if (!data.team.length) return recruit();
+      const job = data.project;
+      if (!job) return project();
+      if (isReady()) return preview();
+      data.money -= job.daily;
+      job.spent += job.daily;
+      job.day++;
+      data.days++;
+      sync();
+      beep(isReady() ? 910 : 640);
+      toast("第 " + job.day + " 天完成　−" + job.daily + " 金币");
     }
     function paintStats() {
-      $("money").querySelector("b").textContent = data.money.toLocaleString("en-US");
-      $("fans").querySelector("b").textContent = data.fans.toLocaleString("en-US");
-      let date = new Date(2026, 3, 12 + data.days);
+      $("money").querySelector("b").textContent = format(data.money);
+      $("fans").querySelector("b").textContent = format(data.fans);
+      let date = new Date(2026, 0, 1 + data.days);
       $("date").textContent =
         "第 " +
         (date.getFullYear() - 2025) +
@@ -1643,109 +2103,146 @@
         " 月 " +
         date.getDate() +
         " 日";
-      $("state").textContent = data.published ? "已发行" : "待试玩";
-      $("leader").textContent = data.planner === "safe" ? "澄 · 稳健派" : "焰 · 冒险派";
-      $("rule").textContent = spec.pulse ? "擦边脉冲" : "三格护盾";
-      Object.assign(
-        workers[0],
-        spec.pulse
-          ? {
-              name: "焰",
-              hair: "#dc5546",
-              shine: "#ffae54",
-              coat: "#d25147",
-              task: "设计擦边集能与脉冲反击",
-            }
-          : {
-              name: "澄",
-              hair: "#538ee3",
-              shine: "#83dff9",
-              coat: "#5680cc",
-              task: "规划护盾和生存规则",
-            },
-      );
+      const job = data.project,
+        staff = data.team.length,
+        last = data.archive.at(-1);
+      const ready = isReady();
+      artwork(job || last || {});
+      $("cover").setAttribute("aria-label", job?.idea || last?.idea || "星际幸存者");
+      $("panelName").textContent = job ? "当前项目" : last ? "上一款作品" : "创业目标";
+      icon($("panelName"), "folder");
+      $("projectName").textContent = job?.idea || last?.idea || "发行首款游戏";
+      $("state").textContent = job ? (ready ? "待试玩" : "研发中") : last ? "已发行" : "起步";
+      $("statA").textContent = job ? "主策划" : last && !last.legacy ? "市场评分" : "员工";
+      $("valA").textContent = job
+        ? candidates[job.planner].name + " · " + candidates[job.planner].mode
+        : last && !last.legacy
+          ? last.rating + " / 100"
+          : staff + " / " + capacity() + " 人";
+      $("statB").textContent = job
+        ? ready
+          ? "游戏类型"
+          : "每日开支"
+        : last && !last.legacy
+          ? "销量"
+          : "下一步";
+      $("valB").textContent = job
+        ? ready
+          ? subtitle(job)
+          : format(job.daily) + " 金币"
+        : last && !last.legacy
+          ? format(last.sales) + " 份"
+          : staff
+            ? "选择类型和题材"
+            : "聘请主策划";
+      $("progressTitle").textContent = job
+        ? "研发进度"
+        : last
+          ? "工作室席位"
+          : "招募 · 立项 · 研发 · 发行";
+      $("percent").textContent = job
+        ? job.day + " / " + job.length + " 天"
+        : last
+          ? staff + " / " + capacity()
+          : staff
+            ? "1 / 4"
+            : "0 / 4";
+      const ratio = job ? job.day / job.length : last ? staff / capacity() : staff ? 0.25 : 0;
+      document.querySelector(".meter").innerHTML = "<i></i>".repeat(20);
+      document
+        .querySelectorAll(".meter i")
+        .forEach((bar, i) => (bar.style.visibility = i < Math.round(ratio * 20) ? "visible" : "hidden"));
+      $("launch").textContent = job
+        ? ready
+          ? "试玩游戏"
+          : "研发一天 · −" + job.daily
+        : staff
+          ? "新游戏立项"
+          : "招聘第一位员工";
+      icon($("launch"), job ? "play" : staff ? "idea" : "hire");
+      $("new").lastChild.textContent = job ? (ready ? "试玩" : "研发") : "立项";
       seats();
       animate(0);
       soundIcon();
-      if (data.published) $("bubble").textContent = "发行成功啦！";
     }
+    function library() {
+      show("作品库");
+      if (!data.archive.length) item("还没有发行作品", "从工作室招聘主策划，立项、研发，再试玩发行。");
+      for (const a of [...data.archive].reverse()) {
+        item(
+          a.idea + " · " + candidates[a.planner].mode,
+          subtitle(a) +
+            " ｜ " +
+            a.record +
+            " ｜ " +
+            (a.legacy ? "旧版记录" : a.rating + " 分 · 销量 " + format(a.sales) + " 份"),
+        );
+        action("重玩这一版", () => {
+          $("modal").close();
+          preview(a);
+        });
+      }
+    }
+    function market(job, won, seconds, duration) {
+      const team = [spec.planner, ...job.team.slice(1)],
+        bonus = team.reduce((sum, k) => sum + ((job.levels[k] || 1) - 1) * 3, 0);
+      const rating = Math.min(
+        100,
+        46 +
+          bonus +
+          (team.includes("art") ? 10 : 0) +
+          (team.includes("qa") ? 9 : 0) +
+          (team.includes("code") ? 5 : 0) +
+          Math.round((12 * seconds) / duration) +
+          (won ? 10 : 0),
+      );
+      const fresh = data.archive.at(-1)?.kind !== job.kind;
+      const sales = Math.round(
+        (rating * 4 + data.fans * 0.3) * (team.includes("art") ? 1.2 : 1) * (fresh ? 1.1 : 1),
+      );
+      const guestFee = job.planner === spec.planner ? 0 : roster[spec.planner].fee;
+      return { rating, sales, guestFee, income: sales * 10, newFans: Math.floor(sales * 0.12) };
+    }
+    function publish() {
+      const job = data.project;
+      if (replay || phase !== "done" || !job) return;
+      const release = { ...job, planner: spec.planner, ...forecast, record };
+      data.archive.push(release);
+      data.money += release.income - release.guestFee;
+      data.fans += release.newFans;
+      data.project = null;
+      quit();
+      sync();
+      show("发行报告");
+      item(
+        release.idea + "　" + release.rating + " 分",
+        subtitle(release) + " · " + candidates[release.planner].mode + " · 粉丝 +" + release.newFans,
+      );
+      item(
+        "销量 " + format(release.sales) + " 份　·　收入 " + format(release.income),
+        "研发成本 " +
+          format(job.spent) +
+          (release.guestFee ? " · 客座策划 " + release.guestFee : "") +
+          " · 项目利润 " +
+          format(release.income - job.spent - release.guestFee),
+      );
+      item(
+        "玩家反馈",
+        !job.team.includes("art")
+          ? "玩法挺有意思，要是画面再精致点就好了。"
+          : !job.team.includes("qa")
+            ? "还想再来一局，细节再打磨一下吧。"
+            : "看得出这次花了心思，期待下一作！",
+      );
+      if (!data.expanded) action("查看扩建", home);
+      action("开发下一款", () => project(), null, true);
+    }
+
     function soundIcon() {
       icon($("sound"), data.sound ? "sound" : "mute");
       $("sound").setAttribute("aria-pressed", String(data.sound));
     }
-    function progress(step) {
-      $("progress").value = step;
-      $("percent").textContent = 25 * step + "%";
-      document.querySelector(".meter").innerHTML = "<i></i>".repeat(20);
-      document.querySelectorAll(".meter i").forEach((bar, i) => {
-        if (i >= step * 5) bar.style.visibility = "hidden";
-      });
-    }
-    async function build() {
-      if (phase === "build") return;
-      let planned;
-      try {
-        planned = plan({ idea: $("idea").value, planner: picked, budget: 100 });
-      } catch (error) {
-        $("error").textContent = error.message;
-        $("build").textContent = "重试";
-        $("idea").focus();
-        return;
-      }
-      phase = "build";
-      show("研发动态", "progressView");
-      $("modal").querySelector(".close").disabled = true;
-      $("state").textContent = "研发中";
-      $("events").replaceChildren();
-      try {
-        const c = candidates[picked];
-        log("策划 · " + c.name, c.description);
-        progress(1);
-        await pause(480);
-        const built = { ...planned };
-        log("程序", "配置" + built.mode + "，复用相同的陨石波次");
-        progress(2);
-        await pause(480);
-        log("美术", built.pulse ? "装配橙色脉冲引擎" : "装配蓝色护盾");
-        progress(3);
-        await pause(480);
-        spec = validate(built);
-        log("测试", "已核对 60 秒目标、护盾数和关卡种子");
-        progress(4);
-        await pause(480);
-        if (data.idea !== spec.idea) data.results = {};
-        Object.assign(data, { idea: spec.idea, planner: spec.planner, published: false });
-        $("modal").close();
-        save();
-        beep(880);
-      } catch (error) {
-        project(false, picked);
-        $("error").textContent = error.message;
-        $("build").textContent = "重试";
-      } finally {
-        phase = "ready";
-        progress(4);
-        paintStats();
-        $("modal").querySelector(".close").disabled = false;
-      }
-    }
-    function library() {
-      show("作品库");
-      if (!data.archive.length) item("还没有发行作品", "打开「试玩游戏」，完成一局后选择「模拟发行」。");
-      data.archive
-        .slice()
-        .reverse()
-        .forEach((a, i) => {
-          item(
-            "星际幸存者 · " + candidates[a.planner].mode + "　#" + (data.archive.length - i),
-            a.idea + " ｜ " + a.record + " ｜ 收益 +" + a.revenue,
-          );
-          action("重玩这一版", () => {
-            $("modal").close();
-            preview(a);
-          });
-        });
-    }
+
     function settings() {
       show("工作室设置");
       item(
@@ -1771,36 +2268,29 @@
       save();
       beep();
     };
-    $("home").onclick = () => {
-      show("工作室概况");
-      item(
-        "硅基游戏社",
-        "成员 4 人 · 已发行 " + data.archive.length + " 款 · 粉丝 " + data.fans + " 人",
-      );
-      item("当前创意", data.idea);
-      item("项目预算", "每次立项有 100 点，主策划消耗 60 点。工作室资金按每点收益 10 金币结算。");
-      action("查看作品库", library);
-    };
+    $("home").onclick = home;
     $("staff").onclick = () => inspect();
-    $("hire").onclick = () => project(true, data.planner === "safe" ? "bold" : "safe");
+    $("hire").onclick = recruit;
     $("new").onclick = () => project();
     $("library").onclick = library;
-    $("safe").onclick = () => choose("safe");
-    $("bold").onclick = () => choose("bold");
+    for (const b of document.querySelectorAll("#form [data-field]"))
+      b.onclick = () => choose(b.dataset.field, b.id);
     $("build").onclick = build;
     $("modal").querySelector(".close").onclick = () => $("modal").close();
-    $("modal").oncancel = (e) => {
-      if (phase === "build") e.preventDefault();
-    };
-    $("launch").onclick = () => preview();
+    $("launch").onclick = next;
     let replay = false,
       record,
-      revenue;
-    function preview(saved) {
+      forecast;
+    function preview(saved, alternate) {
       replay = !!saved;
-      spec = validate(
-        plan({ idea: saved?.idea ?? data.idea, planner: saved?.planner ?? data.planner, budget: 100 }),
-      );
+      const source = saved || data.project;
+      spec = plan({ ...source, planner: alternate || source.planner });
+      artwork(spec);
+      $("gameName").textContent = spec.idea;
+      $("goal").hidden = spec.kind !== "collect";
+      $("goal").textContent = "接住宝石并存活到最后 · 快演 3 颗，正式 12 颗";
+      $("game").setAttribute("aria-label", subtitle(spec));
+      $("compare").hidden = replay;
       if (!$("arcade").open) $("arcade").showModal();
       phase = "ready";
       keys.clear();
@@ -1811,7 +2301,9 @@
         "← → 或 A/D 移动。" +
         (spec.pulse
           ? "擦边集能，满三格时用空格或脉冲按钮清屏。"
-          : "护盾可抵挡撞击，避开陨石直到倒计时结束。");
+          : "护盾可抵挡撞击，避开障碍直到倒计时结束。");
+      if (!replay && source.planner !== spec.planner)
+        $("hint").textContent += " 客座版发行时扣 700 金币。";
       $("guide").textContent = "快演提示：起飞后向左约 0.4 秒，停在参考线附近。";
       $("start").hidden = false;
       $("touch").hidden = true;
@@ -1825,7 +2317,7 @@
       keys.clear();
       phase = "ready";
       game = null;
-      spec = validate(plan({ idea: data.idea, planner: data.planner, budget: 100 }));
+      artwork(data.project || data.archive.at(-1) || {});
       $("arcade").close();
     }
     $("arcade").querySelector(".close").onclick = quit;
@@ -1838,7 +2330,7 @@
       keys.clear();
       phase = "ready";
       game = null;
-      preview(replay ? spec : null);
+      preview(replay ? spec : null, spec.planner);
       $("hint").textContent = "本局已取消，未写入成绩。";
     };
     function draw(g) {
@@ -1872,14 +2364,33 @@
       for (const rock of g.rocks) {
         let { x, y, r } = rock;
         r = Math.round(r);
+        if (spec.theme === "sea") {
+          for (let i = -2; i <= 2; i++) {
+            const dx = Math.sin(g.time * 5 + i) * 3;
+            box(x + i * r * 0.32, y - 2, 3, r * 0.6, "#ff8f98");
+            box(x + i * r * 0.32 + dx, y + r * 0.48, 3, r * 0.35, "#ff88b9");
+          }
+          oval(x, y - r * 0.26, r * 0.85, Math.floor(r * 0.62), "#bd5097");
+          oval(x, y - r * 0.4, r * 0.75, Math.floor(r * 0.45), "#ed72a5");
+          box(x - r * 0.38, y - r * 0.65, 6, 3, "#ffceb5");
+          box(x - r * 0.3, y - r * 0.25, 3, 4, ink);
+          box(x + r * 0.24, y - r * 0.25, 3, 4, ink);
+          continue;
+        }
         dot(x, y, r, rock.scored ? "#ffdd75" : "#f5a183");
         dot(x + 1, y + 3, r - 1, "#965473");
         dot(x + 4, y + 5, r - 4, "#573a65");
         dot(x - 4, y - 4, 4, "#533555");
         dot(x + 6, y + 2, 3, "#392e51");
       }
-      if (!g.invulnerable || Math.floor(g.time * 10) % 2)
-        ship(Math.round(g.x), Math.round(g.y), 1.3, spec.palette);
+      for (const gem of g.gems) {
+        glow(gem.x, gem.y, 22, "#ffe48380");
+        crystal(gem.x, gem.y, 2);
+      }
+      if (!g.invulnerable || Math.floor(g.time * 10) % 2) {
+        const sprite = spec.theme === "sea" ? diver : ship;
+        sprite(Math.round(g.x), Math.round(g.y), spec.theme === "sea" ? 1.8 : 1.3, spec.palette);
+      }
       p = old;
       if (!spec.pulse && g.hp > 1) {
         ctx.strokeStyle = "#72ecff";
@@ -1902,7 +2413,7 @@
       $("pulse").hidden = !spec.pulse;
       $("start").hidden = true;
       $("guide").hidden = true;
-      $("hint").textContent = "← → 或 A/D 移动，避开陨石。";
+      $("hint").textContent = "← → 或 A/D 移动，避开障碍。";
       hud(game);
       draw(game);
       frame = requestAnimationFrame(tick);
@@ -1931,48 +2442,42 @@
       hud(game);
       beep(won ? 920 : 110);
       const seconds = Math.min(game.duration, game.time);
-      revenue = settle(won, seconds);
-      record = (won ? "通关" : "坠毁") + " · " + seconds.toFixed(1) + "/" + game.duration + " 秒";
+      if (!replay) forecast = market(data.project, won, seconds, game.duration);
+      record =
+        (won ? "通关" : game.hp > 0 ? "未集齐" : "坠毁") +
+        " · " +
+        seconds.toFixed(1) +
+        "/" +
+        game.duration +
+        " 秒";
       const detail = spec.pulse
         ? "擦边 " + (game.near || 0) + " 次 · 脉冲 " + (game.pulses || 0) + " 次"
         : "护盾 " + Math.max(0, game.hp) + "/3";
       $("summary").textContent =
-        record + (!replay && !data.published ? " · 预计收益 " + revenue + " 点" : " · 重玩");
+        record +
+        (replay
+          ? " · 重玩"
+          : " · 预计评分 " +
+            forecast.rating +
+            " 分" +
+            (forecast.guestFee ? " · 客座费 " + forecast.guestFee : ""));
       $("touch").hidden = true;
       $("result").hidden = false;
       $("hint").hidden = true;
-      $("publish").hidden = replay || data.published;
-      const results = replay ? {} : data.results;
-      results[spec.planner] = record + " · " + detail;
+      $("publish").hidden = replay;
+      const results = replay ? spec.results || {} : data.project.results;
+      if (!replay) results[spec.planner] = record + " · " + detail;
       for (const k of ["safe", "bold"]) $("last-" + k).textContent = results[k] || "尚未试玩";
       if (!replay) save();
     }
-    $("publish").onclick = () => {
-      if (replay || data.published || phase !== "done") return;
-      data.archive.push({ idea: data.idea, planner: spec.planner, record, revenue });
-      data.money += revenue * 10;
-      data.fans += Math.floor(revenue / 10);
-      data.days++;
-      data.published = true;
-      quit();
-      paintStats();
-      toast("发行成功！资金 +" + revenue * 10 + "　粉丝 +" + Math.floor(revenue / 10));
-      save();
-    };
+    $("publish").onclick = publish;
     $("play").onclick = () => play(60);
     $("quick").onclick = () => play(15);
-    $("again").onclick = () => preview(replay ? spec : null);
-    $("compare").onclick = () => {
-      const other = spec.planner === "safe" ? "bold" : "safe",
-        idea = spec.idea;
-      quit();
-      project(false, other);
-      $("idea").value = idea;
-    };
-    cover();
+    $("again").onclick = () => preview(replay ? spec : null, spec.planner);
+    $("compare").onclick = () => preview(null, spec.planner === "safe" ? "bold" : "safe");
     paintRoom();
     paintStats();
-    progress(4);
+
     let count = 0;
     setInterval(() => {
       if (data.motion && !document.hidden && !$("arcade").open) animate(++count);

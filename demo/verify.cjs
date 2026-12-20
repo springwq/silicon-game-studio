@@ -37,17 +37,30 @@ async function check(browser) {
   await page.setViewportSize({ width: 1360, height: 820 });
   await click("sound");
   await click("sound");
-  await click("staff");
-  assert.match(await read("more"), /阿布/);
-  await page.keyboard.press("Escape");
-  await click("hire");
-  await click("safe");
+  const money = async () => Number((await read("money")).replaceAll(",", ""));
+  const close = () => page.keyboard.press("Escape");
+  assert.equal(await money(), 6800);
+  assert.equal(await page.locator(".occupied").count(), 0);
+  await click("launch");
+  await shot("recruit");
+  await click("hire-safe");
+  await click("hire-code");
+  assert.equal(await money(), 5200);
+  await close();
+  await click("new");
   await page.fill("#idea", "  ");
   await click("build");
   assert.match(await read("error"), /输入/);
-  await page.fill("#idea", "驾驶飞船在陨石带生存 60 秒");
+  await page.fill("#idea", "星际幸存者");
   await click("build");
-  await page.locator("#modal").waitFor({ state: "hidden" });
+  await click("launch");
+  await page.reload();
+  assert.equal(await read("percent"), "1 / 3 天");
+  assert.equal(await money(), 4900);
+  await shot("production");
+  await click("launch");
+  await click("launch");
+  assert.equal(await money(), 4300);
   await click("launch");
   await click("play");
   await click("abort");
@@ -70,28 +83,122 @@ async function check(browser) {
   const shield = await read("last-safe");
   assert.match(shield, /通关/);
   await click("compare");
-  assert.equal(await page.getAttribute("#bold", "aria-pressed"), "true");
-  await click("build");
-  await page.clock.runFor(2100);
-  await click("launch");
+  assert.match(await read("mode"), /焰/);
   await survival(true);
   const pulse = await read("last-bold");
   assert.match(pulse, /通关.*脉冲 [1-9]/);
   assert.equal(await read("last-safe"), shield);
   await shot("compare");
   await click("publish");
+  const reportCard = await read("more");
+  assert.match(reportCard, /销量/);
+  await shot("release");
+  const balance = await money();
+  assert.equal(balance, 6810);
   await page.reload();
-  assert.match(await read("state"), /已发行/);
+  assert.equal(await money(), balance);
+  await click("home");
+  await click("expand");
+  assert.equal(await page.locator(".staff").count(), 4);
+  await close();
+  await click("hire");
+  await click("hire-art");
+  await click("hire-qa");
+  await close();
+  await click("staff");
+  await click("train-code");
+  assert.match(await read("more"), /Lv.2/);
+  await close();
+  await shot("team");
+  await click("new");
+  await click("sea");
+  await click("collect");
+  await page.fill("#idea", "深海寻宝");
+  await shot("plan");
+  await click("build");
+  for (let i = 0; i < 3; i++) await click("launch");
+  assert.equal(await read("state"), "待试玩");
+  await click("launch");
+  await click("quick");
+  await page.keyboard.down("ArrowLeft");
+  await page.clock.runFor(384);
+  await page.keyboard.up("ArrowLeft");
+  await page.clock.runFor(4300);
+  await shot("ocean");
+  await page.clock.runFor(12000);
+  const ocean = await read("summary");
+  assert.match(ocean, /通关/);
+  await click("publish");
+  await close();
+  const after = await money();
   await click("library");
-  assert.match(await read("more"), /反击版/);
+  assert.match(await read("more"), /深海寻宝/);
+  assert.match(await read("more"), /星际幸存者/);
   await shot("library");
-  await page.getByText("重玩这一版").click();
+  await page.getByText("重玩这一版").last().click();
+  assert.match(await read("mode"), /焰/);
   await click("quick");
   await page.clock.runFor(16000);
   assert.match(await read("summary"), /坠毁/);
   assert(!(await page.locator("#publish").isVisible()));
+  assert.equal(await money(), after);
+  const replay = await read("summary");
+  await close();
+  await click("hire");
+  await click("hire-bold");
+  await close();
+  await click("new");
+  assert.match(await read("planner"), /焰/);
+  await close();
+  // Existing releases survive a version upgrade, and a short runway is recoverable.
+  await page.evaluate(() => {
+    localStorage.removeItem("silicon.studio.demo.v2");
+    localStorage.setItem(
+      "silicon.studio.demo.v1",
+      JSON.stringify({
+        archive: [{ idea: "旧作", planner: "safe", record: "通关" }],
+        money: 7200,
+        fans: 18,
+        days: 5,
+      }),
+    );
+  });
+  await page.reload();
+  await click("library");
+  assert.match(await read("more"), /旧作/);
+  await page.getByText("重玩这一版").click();
+  assert.match(await read("mode"), /澄/);
+  await close();
+  await click("hire");
+  await click("hire-safe");
+  await close();
+  await page.evaluate(() => {
+    const key = "silicon.studio.demo.v2";
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), money: 0 }));
+  });
+  await page.reload();
+  await click("new");
+  assert(await page.locator("#build").isDisabled());
+  await close();
+  await click("home");
+  await click("contract");
+  await close();
+  assert.equal(await money(), 800);
+  await click("new");
+  await click("build");
+  assert.equal(await read("percent"), "0 / 4 天");
   assert.deepEqual(errors, []);
-  const report = { shield, pulse, replay: await read("summary"), errors };
+  const report = {
+    shield,
+    pulse,
+    reportCard,
+    ocean,
+    after,
+    replay,
+    legacy: true,
+    recovered: true,
+    errors,
+  };
   fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(report, null, 2));
   console.log(report);
 }
