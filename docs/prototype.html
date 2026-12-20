@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>谁在装 NPC？ · 星灯夜市</title>
+    <style>
+      :root {
+        --ink: #100e23;
+        --gold: #ffdc7a;
+        --coral: #ff946e;
+        --paper: #fff1cf;
+        --dim: #c7c2e2;
+        --mint: #76edc5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 35% 40%, #3b2459, transparent 65%), #131127;
+        color: var(--paper);
+        font:
+          600 16px/1.55 system-ui,
+          "PingFang SC",
+          "Microsoft Yahei",
+          sans-serif;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      main {
+        width: min(96vw, 1290px, calc(142vh + 86px));
+        padding: 14px 0 18px;
+      }
+      header,
+      .row,
+      nav,
+      .mark,
+      .controls,
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      .row,
+      .status {
+        justify-content: space-between;
+      }
+      header {
+        margin: 0 0 16px;
+      }
+      h1 {
+        font-size: clamp(23px, 2.55vw, 36px);
+        font-weight: 1000;
+        letter-spacing: 0.025em;
+        text-shadow: 0 3px #090715;
+      }
+      em {
+        font-style: normal;
+        color: var(--gold);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand small {
+        border-left: 1px solid #6b6081;
+        padding-left: 14px;
+        font-size: 14px;
+        letter-spacing: 2px;
+      }
+      button {
+        border: 2px solid #615a80;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 9px;
+        background: #302a4c;
+        color: var(--paper);
+        padding: 8px 16px;
+        box-shadow: 0 3px var(--ink);
+        touch-action: manipulation;
+      }
+      button:hover {
+        filter: brightness(1.15);
+      }
+      button:active {
+        transform: translateY(2px);
+      }
+      button:focus-visible {
+        outline: 3px solid var(--mint);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      #game {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 28%;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .frame,
+      aside,
+      dialog {
+        box-shadow:
+          0 5px #0d0b19,
+          inset 0 0 0 3px #252039;
+        border: 2px solid #615680;
+        border-radius: 16px;
+        background: #2b2548;
+        padding: 9px;
+      }
+      .frame {
+        align-self: center;
+        overflow: hidden;
+      }
+      #screen {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1.5;
+        cursor: crosshair;
+        touch-action: none;
+        border-radius: 9px;
+        image-rendering: pixelated;
+      }
+      .status {
+        padding: 6px 9px 10px;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .status span:first-child {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .status span:first-child:before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--coral);
+        box-shadow: 0 0 10px #ff7d64;
+      }
+      .status strong {
+        color: var(--mint);
+        font-size: 16px;
+      }
+      .status b {
+        font: 900 18px monospace;
+        color: var(--gold);
+      }
+      aside {
+        padding: clamp(14px, 1.6vw, 26px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(12px, 2.6vh, 24px);
+        justify-content: space-between;
+      }
+      .paper {
+        position: relative;
+        color: #452643;
+        background: linear-gradient(110deg, #fff0c7, #ffdc9d);
+        border-radius: 10px;
+        padding: clamp(13px, 1.45vw, 22px);
+        box-shadow: 0 4px #b77460;
+      }
+      .paper:after,
+      .paper:before {
+        content: "";
+        display: block;
+        position: absolute;
+        top: 77px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #2b2548;
+      }
+      .paper:before {
+        left: -7px;
+      }
+      .paper:after {
+        right: -7px;
+      }
+      .owner {
+        height: 66px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 2px dashed #bd875c;
+        padding-bottom: 13px;
+        margin-bottom: 13px;
+      }
+      .owner canvas,
+      .mark canvas,
+      #logo {
+        image-rendering: pixelated;
+      }
+      .owner canvas {
+        width: 53px;
+        height: 53px;
+      }
+      .owner b {
+        margin-left: auto;
+        font: 900 32px monospace;
+      }
+      .owner span {
+        font-size: 14px;
+      }
+      h2 {
+        font-size: clamp(18px, 1.55vw, 22px);
+      }
+      small {
+        font-size: 14px;
+        color: var(--dim);
+      }
+      .paper small {
+        color: #81544b;
+        font-size: 13px;
+      }
+      .paper p {
+        font-size: 14px;
+      }
+      .mark {
+        background: #fff6dc99;
+        margin-top: 10px;
+        border: 1px solid #d9a267;
+        padding: 9px;
+        border-radius: 6px;
+        gap: 8px;
+      }
+      .mark canvas {
+        width: 33px;
+        height: 33px;
+      }
+      .mark b {
+        margin-left: auto;
+        color: #945f45;
+        font-size: 13px;
+      }
+      .mark.done {
+        background: #cce6b1;
+      }
+      .mark.done b {
+        color: #226654;
+      }
+      .tip p {
+        color: #e1daee;
+        line-height: 1.65;
+        margin-top: 6px;
+        font-size: 15px;
+      }
+      .tip h2 {
+        color: var(--gold);
+      }
+      .primary {
+        display: block;
+        width: 100%;
+        font-weight: 900;
+        background: #ffcc65;
+        color: #3b2036;
+        border-color: #ffef99;
+        box-shadow:
+          0 4px #bf614a,
+          0 7px #130e20,
+          inset 0 -4px #ffac57;
+        padding: 13px;
+        font-size: 20px;
+        letter-spacing: 2px;
+      }
+      .controls {
+        justify-content: center;
+        gap: 18px;
+        font-size: 14px;
+        color: var(--dim);
+        margin-top: 18px;
+      }
+      .controls span {
+        white-space: nowrap;
+      }
+      kbd {
+        background: #322b4f;
+        border: 1px solid #625679;
+        border-radius: 5px;
+        padding: 3px 7px;
+        color: #fff4dc;
+        font: inherit;
+      }
+      #result > p {
+        font-size: 15px;
+        color: var(--dim);
+        margin: 10px 0;
+      }
+      #result h2 {
+        font-size: 25px;
+        color: var(--gold);
+      }
+      #result section {
+        background: #1c1934;
+        padding: 13px;
+        border-radius: 9px;
+        margin-top: 18px;
+      }
+      #result section p {
+        margin: 7px 0 12px;
+      }
+      input {
+        width: 100%;
+        accent-color: var(--coral);
+      }
+      dialog {
+        color: var(--paper);
+        padding: 26px;
+        width: min(92vw, 420px);
+      }
+      dialog p {
+        margin: 15px 0;
+      }
+      dialog::backdrop {
+        background: #08061aba;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1090px) {
+        #game {
+          gap: 11px;
+          grid-template-columns: 1fr 29%;
+        }
+        aside {
+          padding: 14px;
+          gap: 12px;
+        }
+        .owner {
+          gap: 6px;
+          height: 60px;
+        }
+        .owner b {
+          font-size: 27px;
+        }
+        .paper:before,
+        .paper:after {
+          top: 65px;
+        }
+        .tip p {
+          font-size: 14px;
+        }
+        .mark {
+          padding: 6px;
+        }
+        .brand small {
+          display: none;
+        }
+        .mark canvas {
+          width: 28px;
+          height: 28px;
+        }
+      }
+      @media (max-width: 840px) {
+        main {
+          width: min(96vw, 675px);
+        }
+        #game {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          padding: 13px;
+          gap: 13px;
+        }
+        .paper {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          align-items: center;
+          gap: 6px 12px;
+          padding: 10px;
+        }
+        .owner {
+          height: auto;
+          margin: 0;
+          padding: 0;
+          border: none;
+          grid-column: 1/-1;
+        }
+        .owner canvas {
+          width: 34px;
+          height: 34px;
+        }
+        .paper:before,
+        .paper:after {
+          display: none;
+        }
+        .paper small {
+          font-size: 12px;
+        }
+        .mark {
+          margin: 0;
+          gap: 4px;
+        }
+        .mark canvas {
+          width: 22px;
+          height: 22px;
+        }
+        #tasks {
+          grid-column: 1/-1;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+          font-size: 14px;
+        }
+        .tip p {
+          margin: 0;
+        }
+        .tip h2 {
+          font-size: 16px;
+        }
+        .controls {
+          flex-wrap: wrap;
+          gap: 7px;
+        }
+        .controls span:last-child {
+          display: none;
+        }
+        .primary {
+          padding: 9px;
+        }
+        nav,
+        .brand {
+          gap: 6px;
+        }
+        nav button {
+          padding: 6px 9px;
+          font-size: 13px;
+        }
+        .frame {
+          padding: 5px;
+        }
+        header {
+          margin-bottom: 10px;
+        }
+        #logo {
+          width: 31px;
+        }
+        h1 {
+          font-size: 21px;
+        }
+        .status {
+          font-size: 11px;
+          gap: 4px;
+          padding: 4px;
+        }
+        .status strong {
+          font-size: 13px;
+        }
+        .status b {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <canvas id="logo" width="32" height="32" style="image-rendering: pixelated"></canvas>
+          <h1>谁在装 <em>NPC</em>？</h1>
+          <small>单人练习</small>
+        </div>
+        <nav><button id="sound">声音开</button><button id="help">玩法</button></nav>
+      </header>
+      <div id="game">
+        <div class="frame">
+          <div class="status">
+            <span>CAM 01　星灯夜市</span><strong id="message">潜行准备</strong><b id="timer">18.0 s</b>
+          </div>
+          <canvas
+            id="screen"
+            width="960"
+            height="640"
+            aria-label="星灯夜市。点摊位前的光圈移动，空格停步。"
+          ></canvas>
+        </div>
+        <aside>
+          <div class="paper" id="ticket">
+            <div class="owner">
+              <canvas id="face" width="32" height="32"></canvas><span>你的编号</span><b id="number"></b>
+            </div>
+            <h2>秘密集章</h2>
+            <small>各停 1 秒，集齐后离开光圈</small>
+            <div id="tasks"></div>
+          </div>
+          <div class="tip" id="tip">
+            <h2>小心两次钟声</h2>
+            <p>混进另外五只猫里。钟响时大家都会停下，别让你的脚步出卖你。</p>
+          </div>
+          <div id="result" hidden>
+            <small>巡夜猫的调查</small>
+            <h2 id="title"></h2>
+            <p id="identity"></p>
+            <section>
+              <em id="moment"></em>
+              <p id="reason"></p>
+              <input id="seek" type="range" min="0" max="18" step=".05" aria-label="回看轨迹" />
+              <div class="row"><button id="playback">慢放</button><output id="at"></output></div>
+            </section>
+          </div>
+          <button class="primary" id="start">开始潜行　▶</button
+          ><button id="again" class="primary" hidden>再来一局</button>
+        </aside>
+      </div>
+      <div class="controls">
+        <span><kbd>点击</kbd> 移动</span><span><kbd>空格</kbd> 停步</span
+        ><span><kbd>W A S D</kbd> 方向控制</span><span>离线单人原型</span>
+      </div>
+    </main>
+    <dialog id="rules">
+      <h2>谁在装 NPC？</h2>
+      <p>黄箭头是你。18 秒内，在任务单指定的两个摊位光圈里各停一秒。点击脚下或按空格可以停步。</p>
+      <p>
+        第 5 秒和第 11 秒会敲钟。观察路人，模仿它们的节奏。集齐两枚印章，离开最后一个光圈，再躲过指认才算赢。
+      </p>
+      <p>巡夜猫会留意长距离赶路和钟声里的脚步。结束后拖动时间轴，看看哪里露了馅。</p>
+      <form method="dialog"><button class="primary">知道了</button></form>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const bg = document.createElement("canvas");
+      bg.width = 480;
+      bg.height = 320;
+      let c = bg.getContext("2d");
+      const ink = "#201832",
+        gold = "#ffd879",
+        cream = "#fff1c8",
+        mint = "#68eace";
+      const rect = (x, y, w, h, f) => {
+        c.fillStyle = f;
+        c.fillRect(Math.round(x), Math.round(y), w, h);
+      };
+      function edge(x, y, w, h, f) {
+        rect(x - 1, y - 1, w + 2, h + 2, ink);
+        rect(x, y, w, h, f);
+      }
+      function dot(x, y, r, f) {
+        for (let j = -r; j <= r; j++) {
+          let a = Math.round(Math.sqrt(r * r - j * j));
+          rect(x - a, y + j, a * 2 + 1, 1, f);
+        }
+      }
+      function glow(x, y, r, f) {
+        let a = c.createRadialGradient(x, y, 0, x, y, r);
+        a.addColorStop(0, f);
+        a.addColorStop(1, f.slice(0, 7) + "00");
+        rect(x - r, y - r, r * 2, r * 2, a);
+      }
+      function sprite(x, y, pattern, pal, s = 1) {
+        pattern.split("/").forEach((row, j) =>
+          [...row].forEach((key, i) => {
+            if (pal[key]) rect(x + i * s, y + j * s, s, s, pal[key]);
+          }),
+        );
+      }
+      function label(x, y, s, size, color) {
+        c.fillStyle = color;
+        c.textAlign = "center";
+        c.font = "900 " + size + "px system-ui,sans-serif";
+        c.fillText(s, x, y);
+      }
+      function cat(x, y, frame = 0) {
+        const pal = { x: ink, o: "#f39346", y: "#ffc264", w: "#fff2ce", p: "#ef7774", r: "#c93e4b" };
+        sprite(
+          x - 10,
+          y - 24,
+          "..xx..........xx../..xox........xox../..xpyxxxxxxxxypx../..xpyyyyyyyyyypx../..xyyyoyyoyyoyyx../.xyyyyoyyoyyoyyyx./.xyyyyyyyyyyyyyyx./.xyyxxwwwwwwxxyyx./.xywxxwwwwwwxxwyx./.xwpwwwwxxwwwwpwx./.xwwwwwxwwxwwwwwx./..xwwwwwwwwwwwwx../...xxxxxxxxxxxx.../....xrrrrrrrrx..../...xyxxxxxxxxyx.../..xyywwwwwwwwyyx../..xoywwwwwwwwyox../...xowwwwwwwwox.../....xxxxxxxxxx....",
+          pal,
+        );
+        edge(x - 6, y - 5, 4, frame === 1 ? 2 : 4, cream);
+        edge(x + 1, y - 5, 4, frame === 2 ? 2 : 4, cream);
+      }
+      function food(k, x, y, s = 1) {
+        c.save();
+        c.translate(x, y);
+        c.scale(s, s);
+        if (k === 0) {
+          for (const u of [-4, 0, 4]) {
+            rect(u, -9, 1, 5, cream);
+            rect(u + 1, -11, 1, 3, cream);
+          }
+          dot(-3, -1, 4, gold);
+          dot(3, -1, 4, cream);
+          dot(3, -1, 2, "#ff8b34");
+          edge(-9, 0, 18, 4, cream);
+          edge(-7, 4, 14, 3, "#ff6048");
+          rect(-5, 7, 10, 2, ink);
+        }
+        if (k === 1) {
+          for (let i = 0; i < 10; i++) rect(7, -5 + i, Math.abs(5 - i) + 1, 1, "#ffb448");
+          dot(0, 0, 7, ink);
+          dot(-3, 0, 7, ink);
+          dot(-3, 0, 6, "#55d8dc");
+          dot(0, 0, 6, "#70ead8");
+          rect(-6, 3, 10, 2, cream);
+          dot(-5, -1, 1, ink);
+          rect(1, -2, 2, 4, "#3d9dbb");
+        }
+        if (k === 2) {
+          rect(-1, -10, 3, 22, "#905541");
+          for (let j = 0; j < 3; j++) {
+            dot(0, -7 + j * 7, 4, ink);
+            dot(0, -7 + j * 7, 3, ["#ff8c9b", cream, mint][j]);
+            rect(-2, -9 + j * 7, 2, 1, cream);
+          }
+        }
+        c.restore();
+      }
+      const stalls = [
+        { name: "拉面摊", x: 84, y: 154, color: "#ff825b" },
+        { name: "鲜鱼铺", x: 396, y: 154, color: mint },
+        { name: "团子屋", x: 240, y: 249, color: "#ffa4dc" },
+      ];
+      function lantern(x, y) {
+        rect(x - 1, y - 8, 2, 8, ink);
+        edge(x - 4, y, 9, 14, "#ff583c");
+        rect(x - 3, y + 1, 7, 11, "#ff9a36");
+        rect(x - 1, y + 1, 3, 11, "#ffeb85");
+        rect(x - 3, y + 14, 7, 2, ink);
+        rect(x, y + 16, 1, 4, "#fa5e49");
+        glow(x, y + 7, 20, "#ff9b3b68");
+      }
+      function bush(x, y) {
+        edge(x - 8, y - 8, 16, 8, "#b76452");
+        for (let i = -1; i < 2; i++) {
+          dot(x + 5 * i, y - 11 + i, 6, "#194050");
+          dot(x + 5 * i, y - 14 + i, 5, "#257064");
+          dot(x + 5 * i, y - 16 + i, 3, "#61a36b");
+        }
+      }
+      function shop(x, y, k) {
+        c.save();
+        c.translate(x, y);
+        const accent = stalls[k].color;
+        edge(-61, -71, 122, 75, "#562944");
+        rect(-55, -54, 110, 43, "#251d3b");
+        for (let i = 0; i < 7; i++) {
+          const u = -49 + i * 14;
+          rect(u, -39, 12, 23, "#85403b");
+          rect(u + 1, -37, 10, 21, "#fe984a");
+          rect(u + 2, -36, 8, 16, gold);
+          rect(u + 4, -38, 2, 21, "#e97a39");
+        }
+        for (let u of [-56, 53, -28, 25]) edge(u, -53, 4, 52, "#ac4c3b");
+        cat(0, -10);
+        for (let i = 0; i < 5; i++) {
+          let w = 51 + i * 4;
+          edge(-w, -78 + i * 5, w * 2, 6, "#312547");
+          rect(-w, -78 + i * 5, w * 2, 1, "#7a5382");
+          for (let j = -w; j < w; j += 7) rect(j, -77 + i * 5, 2, 4, "#574073");
+        }
+        edge(-69, -53, 138, 5, "#813742");
+        rect(-68, -53, 136, 1, accent);
+        for (let j = -5; j <= 5; j++) {
+          const u = j * 11;
+          edge(u - 5, -47, 10, 12, accent);
+          rect(u - 4, -46, 8, 8, "#2d122c50");
+          rect(u - 1, -44, 2, 5, cream);
+        }
+        edge(-61, -12, 122, 14, "#924237");
+        edge(-64, -14, 128, 5, "#e48043");
+        rect(-63, -14, 126, 2, gold);
+        for (let u = -58; u < 61; u += 8) rect(u, -8, 2, 9, "#632c38");
+        for (let u of [-47, -35, 35, 47]) {
+          rect(u - 5, -18, 10, 4, cream);
+          rect(u - 4, -20, 8, 2, accent);
+        }
+        edge(-32, -72, 64, 20, "#412441");
+        rect(-31, -71, 62, 1, accent);
+        label(0, -57, stalls[k].name, 12, cream);
+        for (let u of [-60, 60]) lantern(u, -44);
+        glow(0, -31, 54, "#ff914340");
+        c.restore();
+      }
+      let seed = 712;
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      }
+      function market() {
+        const sky = c.createLinearGradient(0, 0, 0, 115);
+        ["#151e4c", "#563f83", "#ee877e"].forEach((co, i) => sky.addColorStop(i / 2, co));
+        rect(0, 0, 480, 118, sky);
+        for (let i = 0; i < 110; i++) rect(rand() * 480, rand() * 69, 1, 1, cream);
+        glow(236, 32, 53, "#ffb97099");
+        dot(236, 32, 19, "#ffe9ac");
+        dot(238, 30, 16, "#fff2bc");
+        for (let x = 0; x < 480; x += 16) {
+          let y = 20 + rand() * 30 + (Math.abs(x - 236) < 37 ? 32 : 0);
+          rect(x, y, 16, 60, "#3d305f");
+          for (let j = 0; j < 4; j++) rect(x + rand() * 11, y + rand() * 32, 3, 4, "#f98079");
+        }
+        for (let x of [16, 176, 304, 462]) {
+          for (let i = 0; i < 4; i++) {
+            const a = 9 + i * 5;
+            rect(x - a, 29 + i * 17, 2 * a, 20, "#382742");
+            rect(x - a - 5, 27 + i * 17, 2 * a + 10, 6, ink);
+            rect(x - a - 3, 27 + i * 17, 2 * a + 6, 1, "#d6656b");
+            for (let u = -a + 2; u < a - 1; u += 6) rect(x + u, 35 + i * 17, 3, 7, gold);
+          }
+        }
+        rect(0, 100, 480, 220, "#302345");
+        for (let j = 0; j < 19; j++)
+          for (let i = -1; i < 19; i++) {
+            const x = i * 27 + (j % 2) * 14,
+              y = 100 + j * 13;
+            rect(x, y, 26, 12, ["#554065", "#4a3a61", "#47375a", "#534467"][Math.floor(rand() * 4)]);
+            rect(x, y, 25, 1, "#a56c8d66");
+            rect(x + 3, y + 5, 6, 1, "#dab2e51c");
+          }
+        for (let i = 0; i < 44; i++) {
+          let x = rand() * 480,
+            y = 126 + rand() * 185;
+          rect(x, y, 3, 2, rand() < 0.5 ? "#ffa3b9" : "#d66373");
+        }
+        for (let x of [203, 276]) {
+          edge(x, 67, 5, 39, "#b94a46");
+          rect(x, 67, 2, 39, "#fd8d4f");
+          lantern(x - 1, 76);
+        }
+        edge(191, 61, 98, 6, "#a53b3e");
+        edge(188, 58, 104, 4, ink);
+        rect(190, 58, 100, 1, "#e78269");
+        edge(222, 58, 36, 17, "#532d49");
+        label(240, 70, "星 灯", 10, gold);
+        shop(84, 116, 0);
+        shop(396, 116, 1);
+        for (let x = 0; x < 480; x++)
+          rect(x, 7 + Math.sin((Math.PI * x) / 240) * Math.sin((Math.PI * x) / 240) * 26, 1, 2, ink);
+        for (let x = 13; x < 480; x += 30) lantern(x, 10 + Math.sin((Math.PI * x) / 240) ** 2 * 26);
+        for (let x of [7, 473])
+          for (let y = 140; y < 320; y += 34) {
+            edge(x - 6, y - 4, 12, 32, "#78394a");
+            bush(x, y + 15);
+          }
+        for (let x of [0, 25, 146, 332, 451, 477]) bush(x, 124);
+        for (let x of [84, 396]) glow(x, 127, 67, "#ff854a51");
+        for (let x of [33, 105, 375, 447]) {
+          edge(x - 27, 286, 54, 31, "#633346");
+          for (let j = 0; j < 4; j++) {
+            edge(x - 30 - j * 2, 280 + j * 6, 60 + j * 4, 6, "#27213d");
+            rect(x - 30 - j * 2, 280 + j * 6, 60 + j * 4, 2, "#78538a");
+          }
+          lantern(x, 300);
+        }
+        edge(149, 291, 182, 28, "#793749");
+        for (let x = 153; x < 330; x += 10) rect(x, 293, 8, 25, "#c87665");
+        edge(144, 284, 192, 8, "#ffba72");
+        for (let x of [165, 182, 205, 275, 298, 315]) food(2, x, 277);
+        edge(211, 280, 58, 21, "#492640");
+        label(240, 295, "团子屋", 12, cream);
+        for (let x of [133, 347]) bush(x, 311);
+        for (const [i, s] of stalls.entries()) {
+          glow(s.x, s.y, 32, s.color + "66");
+          dot(s.x, s.y, 18, ink);
+          dot(s.x, s.y, 17, s.color);
+          dot(s.x, s.y, 15, "#352541");
+          food(i, s.x, s.y);
+        }
+      }
+      market();
+      for (let el of ["logo", "face"]) {
+        c = $(el).getContext("2d");
+        c.scale(1.25, 1.25);
+        cat(13, 25);
+      }
+      const court = $("screen");
+      c = court.getContext("2d");
+      c.scale(2, 2);
+      c.imageSmoothingEnabled = false;
+      const starts = [
+        [117, 204],
+        [180, 146],
+        [297, 153],
+        [361, 210],
+        [170, 251],
+        [304, 252],
+      ];
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const num = (i) => String(i + 1).padStart(2, "0");
+      let lastStamp,
+        escaped,
+        animation,
+        replayTime,
+        cats,
+        me,
+        tasks,
+        mode = "ready",
+        time = 0,
+        start = 0,
+        last = 0,
+        frames = [],
+        pick,
+        playing = false,
+        sound = true,
+        audio,
+        prevBell = -1,
+        keys = new Set();
+      function tone(hz) {
+        if (!sound || !audio) return;
+        const osc = audio.createOscillator(),
+          v = audio.createGain();
+        osc.frequency.value = hz;
+        v.gain.value = 0.12;
+        v.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.8);
+        osc.connect(v).connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + 0.85);
+      }
+      function reset() {
+        mode = "ready";
+        time = 0;
+        frames = [];
+        prevBell = -1;
+        keys.clear();
+        playing = false;
+        lastStamp = null;
+        escaped = false;
+        cancelAnimationFrame(animation);
+        me = Math.floor(Math.random() * 6);
+        const shuffled = [...starts];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        cats = shuffled.map(([x, y], id) => ({ x, y, id, to: null, rest: Math.random(), walking: false }));
+        const skip = Math.floor(Math.random() * 3);
+        tasks = stalls.filter((_, i) => i !== skip).map((s) => ({ ...s, wait: 0, done: false }));
+        $("number").textContent = "#" + num(me);
+        $("tasks").replaceChildren();
+        for (const s of tasks) {
+          let el = document.createElement("div");
+          el.className = "mark";
+          el.dataset.x = s.x;
+          el.dataset.y = s.y;
+          el.innerHTML = '<canvas width="26" height="26"></canvas><span>' + s.name + "</span><b>待集章</b>";
+          const old = c;
+          c = el.querySelector("canvas").getContext("2d");
+          food(
+            stalls.findIndex((t) => t.name === s.name),
+            13,
+            13,
+          );
+          c = old;
+          $("tasks").append(el);
+        }
+        $("tip").hidden = $("ticket").hidden = $("start").hidden = false;
+        $("result").hidden = $("again").hidden = true;
+        $("help").disabled = false;
+        $("start").textContent = "开始潜行　▶";
+        $("message").textContent = "潜行准备";
+        draw(cats, 0);
+      }
+      function bell(t) {
+        return (t >= 5 && t < 6.35) || (t >= 11 && t < 12.35);
+      }
+      function draw(list, t) {
+        c.drawImage(bg, 0, 0);
+        if (bell(t)) {
+          c.strokeStyle = gold;
+          c.lineWidth = 4;
+          c.strokeRect(2, 2, 476, 316);
+          glow(240, 68, 42, "#ffdb7699");
+        }
+        if (mode === "replay") {
+          c.strokeStyle = "#ff9361";
+          c.lineWidth = 1.7;
+          c.beginPath();
+          for (const frame of frames) {
+            if (frame.t < t - 1.8 || frame.t > t) continue;
+            const a = frame.cats[pick.id];
+            c.lineTo(a.x, a.y);
+          }
+          c.stroke();
+        }
+        for (const a of [...list].sort((x, y) => x.y - y.y)) {
+          const x = Math.round(a.x),
+            y = Math.round(a.y),
+            bob = a.walking ? Math.floor(t * 10) % 2 : 0;
+          c.fillStyle = "#16122880";
+          c.beginPath();
+          c.ellipse(x, y, 12, 4, 0, 0, 7);
+          c.fill();
+          cat(x, y - bob, a.walking ? 1 + bob : 0);
+          edge(x - 9, y - 39, 18, 11, ink);
+          label(x, y - 30, num(a.id), 9, cream);
+          if (mode !== "replay" && a.id === me) {
+            for (let i = 0; i < 6; i++) rect(x - 5 + i, y - 49 + i, 11 - 2 * i, 1, gold);
+            rect(x - 7, y, 14, 2, gold);
+          }
+          if (mode === "replay" && a.id === pick.id) {
+            c.strokeStyle = "#ff9063";
+            c.lineWidth = 1.8;
+            c.beginPath();
+            c.arc(x, y - 18, 24, 0, 7);
+            c.stroke();
+          }
+        }
+        $("timer").textContent = (mode === "replay" ? t : Math.max(0, 18 - t)).toFixed(1) + " s";
+      }
+      function step(dt) {
+        const chime = bell(time);
+        if (chime && prevBell !== 1) {
+          tone(620);
+          tone(930);
+        }
+        prevBell = Number(chime);
+        for (const a of cats) {
+          a.walking = false;
+          const user = a.id === me;
+          if (!user) {
+            if (chime) continue;
+            if (!a.to) {
+              a.rest -= dt;
+              if (a.rest > 0) continue;
+              a.to =
+                Math.random() < 0.32
+                  ? stalls[Math.floor(Math.random() * 3)]
+                  : { x: 42 + Math.random() * 395, y: 133 + Math.random() * 122 };
+              a.rest = 0.4 + Math.random() * 1.2;
+            }
+          }
+          let dx = 0,
+            dy = 0;
+          if (user && keys.size) {
+            dx =
+              Number(keys.has("d") || keys.has("arrowright")) -
+              Number(keys.has("a") || keys.has("arrowleft"));
+            dy =
+              Number(keys.has("s") || keys.has("arrowdown")) - Number(keys.has("w") || keys.has("arrowup"));
+            a.to = null;
+          } else if (a.to) {
+            dx = a.to.x - a.x;
+            dy = a.to.y - a.y;
+            if (Math.hypot(dx, dy) < 2) {
+              a.to = null;
+              continue;
+            }
+          }
+          const len = Math.hypot(dx, dy);
+          if (len) {
+            const x = a.x,
+              y = a.y;
+            a.x = Math.min(450, Math.max(30, a.x + (dx / len) * 64 * dt));
+            a.y = Math.min(265, Math.max(131, a.y + (dy / len) * 64 * dt));
+            a.walking = dist(a, { x, y }) > 0.01;
+          }
+        }
+        tasks.forEach((s, i) => {
+          if (s.done) return;
+          s.wait = !cats[me].walking && dist(s, cats[me]) < 19 ? s.wait + dt : 0;
+          const el = $("tasks").children[i];
+          if (s.wait >= 1) {
+            s.done = true;
+            lastStamp = s;
+            el.classList.add("done");
+            tone(830);
+          }
+          el.querySelector("b").textContent = s.done
+            ? "已盖章"
+            : s.wait
+              ? Math.floor(s.wait * 100) + "%"
+              : "待集章";
+        });
+        if (tasks.every((s) => s.done) && dist(cats[me], lastStamp) > 21) escaped = true;
+        $("message").textContent = chime
+          ? "钟响了，停步！"
+          : tasks.every((s) => s.done)
+            ? escaped
+              ? "已撤离，继续伪装"
+              : "离开最后一个光圈"
+            : "移动到目标光圈";
+        if (!frames.length || time - frames.at(-1).t >= 0.048)
+          frames.push({ t: time, cats: cats.map(({ x, y, id, walking }) => ({ x, y, id, walking })) });
+      }
+      // A local design stand-in. It receives the same position samples for all cats.
+      function judge(history) {
+        const rankings = starts.map((_, id) => {
+          let drift = 0,
+            travel = 0,
+            best = 0,
+            when = 0,
+            signal = 0;
+          history.slice(1).forEach((f, i) => {
+            const d = dist(f.cats[id], history[i].cats[id]);
+            if (bell(f.t) && d > 0.1) {
+              drift += d;
+              signal = f.t;
+            }
+            travel = d > 0.1 ? travel + d : 0;
+            if (travel > best) {
+              best = travel;
+              when = f.t;
+            }
+          });
+          return {
+            id,
+            score: drift * 6 + best,
+            second: drift > 5 ? signal : when,
+            reason:
+              drift > 5
+                ? "钟响后，其他猫停了下来，这只猫还在赶路。"
+                : "这只猫有一段很长的连续移动，中途几乎没停下。",
+          };
+        });
+        return rankings.sort((a, b) => b.score - a.score)[0];
+      }
+      function seek(t) {
+        const f = frames.find((row) => row.t >= t) || frames.at(-1);
+        replayTime = t;
+        $("seek").value = t;
+        $("at").textContent = t.toFixed(1) + " 秒";
+        draw(f.cats, t);
+      }
+      function finish() {
+        mode = "replay";
+        pick = judge(frames);
+        keys.clear();
+        playing = false;
+        $("ticket").hidden = $("tip").hidden = $("start").hidden = true;
+        $("help").disabled = $("result").hidden = $("again").hidden = false;
+        $("title").textContent = !tasks.every((s) => s.done)
+          ? "任务未完成"
+          : !escaped
+            ? "没有离开光圈"
+            : pick.id === me
+              ? "被识破了！"
+              : "成功混入人群！";
+        $("identity").textContent = "指认 " + num(pick.id) + " 号　·　你是 " + num(me) + " 号";
+        $("moment").textContent = pick.second.toFixed(1) + " 秒　可疑动作";
+        $("reason").textContent = pick.reason;
+        $("message").textContent = "证据回放 · " + num(pick.id) + " 号";
+        $("playback").textContent = "慢放";
+        seek(pick.second);
+      }
+      function loop(now) {
+        if (mode === "run") {
+          const target = Math.min(18, (now - start) / 1000);
+          while (time < target) {
+            const dt = Math.min(1 / 60, target - time);
+            time += dt;
+            step(dt);
+          }
+          draw(cats, time);
+          if (time >= 18) finish();
+        } else if (playing) {
+          const t = Math.min(18, replayTime + (now - last) / 2000);
+          seek(t);
+          if (t >= 18) {
+            playing = false;
+            $("playback").textContent = "慢放";
+          }
+        }
+        last = now;
+        if (mode === "run" || playing) animation = requestAnimationFrame(loop);
+      }
+      $("start").onclick = () => {
+        if (mode === "run") {
+          cats[me].to = null;
+          keys.clear();
+          return;
+        }
+        if (window.AudioContext) {
+          audio ??= new AudioContext();
+          audio.resume();
+        }
+        mode = "run";
+        start = performance.now();
+        $("start").textContent = "停下脚步";
+        $("help").disabled = true;
+        animation = requestAnimationFrame(loop);
+      };
+      $("again").onclick = reset;
+      $("sound").onclick = () => {
+        sound = !sound;
+        $("sound").textContent = sound ? "声音开" : "声音关";
+      };
+      $("help").onclick = () => $("rules").showModal();
+      $("seek").oninput = (e) => {
+        cancelAnimationFrame(animation);
+        playing = false;
+        $("playback").textContent = "慢放";
+        seek(Number(e.target.value));
+      };
+      $("playback").onclick = () => {
+        cancelAnimationFrame(animation);
+        playing = !playing;
+        $("playback").textContent = playing ? "暂停" : "慢放";
+        if (playing) {
+          seek(Math.max(0, pick.second - 1.8));
+          last = performance.now();
+          animation = requestAnimationFrame(loop);
+        }
+      };
+      court.onpointerdown = (e) => {
+        if (mode !== "run") return;
+        const r = court.getBoundingClientRect(),
+          a = cats[me],
+          to = { x: ((e.clientX - r.left) * 480) / r.width, y: ((e.clientY - r.top) * 320) / r.height };
+        a.to =
+          dist(a, to) < 6
+            ? null
+            : { x: Math.max(30, Math.min(450, to.x)), y: Math.max(131, Math.min(265, to.y)) };
+      };
+      addEventListener("keydown", (e) => {
+        if (mode !== "run") return;
+        const k = e.key.toLowerCase();
+        if (k === " ") {
+          e.preventDefault();
+          keys.clear();
+          cats[me].to = null;
+        }
+        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowright", "arrowleft"].includes(k)) {
+          keys.add(k);
+          e.preventDefault();
+        }
+      });
+      addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+      addEventListener("blur", () => keys.clear());
+      reset();
+    </script>
+  </body>
+</html>
