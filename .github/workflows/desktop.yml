@@ -69,7 +69,7 @@ jobs:
           name='Frontline-Windows-x64-780829042130b2bbe5bb438f658d2b8c28b5a391'
           retained=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '[.artifacts[] | select(.id == 17379904003 and .expired == false)] | length')
           if [[ "$retained" == 1 ]]; then
-            gh run download 50661490794 --pattern "$name" --dir "$RUNNER_TEMP/baseline"
+            gh run download 50661490794 --name "$name" --dir "$RUNNER_TEMP/baseline"
             test -s "$RUNNER_TEMP/baseline/Frontline-0.5.5-win-x64.exe"
           fi
       - name: Install, launch offline and uninstall the Windows client
