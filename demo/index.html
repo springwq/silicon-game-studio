@@ -817,6 +817,53 @@
       border-color: var(--gold);
       background: #493947;
     }
+    .staff-tool {
+      grid-column: 2;
+      grid-row: 3;
+    }
+    .person:has(.staff-tool) canvas,
+    .person:has(.staff-tool) button {
+      grid-row: 1 / 4;
+    }
+    .engines {
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 10px;
+      background: #201e39;
+      border-radius: 6px;
+    }
+    #tool-owner {
+      margin: 0;
+      font-size: 14px;
+      color: var(--light);
+    }
+    #model-tool {
+      font: inherit;
+      font-size: 14px;
+      color: var(--mint);
+      background: #12122a;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 7px 10px;
+      flex: 1;
+    }
+    #boost {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+    }
+    @media (max-width: 550px) {
+      #tool-owner {
+        flex-basis: 100%;
+        font-size: 12px;
+      }
+      #model-tool {
+        font-size: 13px;
+        padding: 6px;
+      }
+      #boost {
+        padding: 6px;
+      }
+    }
     .agents canvas {
       width: 36px;
     }
@@ -1047,8 +1094,8 @@
   </main>
   <nav aria-label="工作室菜单">
     <button class="button icon selected" id="home" data-art="home">工作室</button>
-    <button class="button icon" id="staff" data-art="people">Agent</button>
-    <button class="button icon" id="hire" data-art="hire">部署</button>
+    <button class="button icon" id="staff" data-art="people">员工</button>
+    <button class="button icon" id="hire" data-art="hire">招聘</button>
     <button class="button icon" id="new" data-art="idea">立项</button>
     <button class="button icon" id="wire" data-art="news">快讯</button>
     <button class="button icon" id="library" data-art="cart">作品库</button>
@@ -2125,7 +2172,7 @@
           "--color:" + (w?.shine || "#ffda74") + ";left:" + x / 4.8 + "%;top:" + (y - 7) / 2.7 + "%";
         btn.innerHTML = w
           ? "<span><b>" + w.job + "</b>" + w.name + " · " + level(w.key) + "级</span>"
-          : "<span><b>＋</b>部署</span>";
+          : "<span><b>＋</b>招聘</span>";
         btn.onclick = () => (w ? inspect(w.key) : recruit());
         $("crew").append(btn);
       }
@@ -2140,7 +2187,7 @@
       bubble.id = "bubble";
       const job = data.project;
       bubble.textContent = !team.length
-        ? "等待 Agent 上线！"
+        ? "等第一位同事入职！"
         : !job
           ? data.archive.length
             ? "下一款做什么？"
@@ -2325,7 +2372,7 @@
       show("团队正在研发");
       item(
         data.project.idea,
-        isReady() ? "试玩并发行后，就可以调整团队。" : "发行后可部署、微调或扩建。",
+        isReady() ? "试玩并发行后，就可以调整团队。" : "发行后可招聘、培训或扩建。",
       );
       action(
         isReady() ? "试玩游戏" : "继续研发",
@@ -2347,7 +2394,7 @@
     }
     function recruit() {
       if (jobLocked()) return;
-      show("部署 Agent");
+      show("招聘 Agent 员工");
       const full = data.team.length >= capacity();
       item(
         "工位 " + data.team.length + " / " + capacity() + "　　资金 " + format(data.money),
@@ -2357,7 +2404,7 @@
             : "扩建办公室可增加两个工位。"
           : data.team.length
             ? "可继续招人，或直接立项。"
-            : "先部署策划 Agent。研发时可选 GPT-6.3 或 Claude Fable。",
+            : "先聘请一名策划。研发时再为员工选择模型工具。",
       );
       if (!data.team.length && !data.archive.length)
         item(
@@ -2377,7 +2424,7 @@
         const button = document.createElement("button");
         button.id = "hire-" + key;
         button.className = "button" + (hired ? "" : " primary");
-        button.textContent = hired ? "运行中" : (alternate ? "切换 " : "部署 ") + w.fee;
+        button.textContent = hired ? "已入职" : (alternate ? "改聘 " : "聘用 ") + w.fee;
         button.disabled =
           hired || (full && !alternate) || (!planner && !data.team.length) || data.money < w.fee;
         button.onclick = () => {
@@ -2394,15 +2441,19 @@
     }
     function inspect(key) {
       if (!data.team.length) return recruit();
-      show(key ? "Agent 档案" : "Agent 团队");
+      show(key ? "员工档案" : "Agent 团队");
       for (const id of key ? [key] : data.team) {
         const row = staffCard(id, roster[id].trait + " · 每日算力费 " + roster[id].wage);
+        const tool = document.createElement("small");
+        tool.textContent = "模型工具 · " + models[toolFor(id)];
+        tool.className = "staff-tool";
+        row.append(tool);
         const cost = 400 * level(id);
         const b = document.createElement("button");
         b.id = "train-" + id;
         b.className = "button";
         b.disabled = !!data.project || level(id) >= 3 || data.money < cost;
-        b.textContent = level(id) >= 3 ? "已满级" : "微调 " + cost;
+        b.textContent = level(id) >= 3 ? "已满级" : "培训 " + cost;
         b.onclick = () => {
           data.money -= cost;
           data.levels[id] = level(id) + 1;
@@ -2415,12 +2466,12 @@
       item(
         "资金 " + format(data.money),
         data.project
-          ? "项目进行中，发行后可微调。"
-          : "微调耗时一天，主导产出 +2，后续作品评分 +3。最高 3 级。",
+          ? "项目进行中，发行后可培训。"
+          : "培训耗时一天，主导产出 +2，后续作品评分 +3。最高 3 级。",
       );
       if (!data.project)
         action(
-          data.team.length < capacity() ? "部署 Agent" : "查看工作室",
+          data.team.length < capacity() ? "招聘 Agent 员工" : "查看工作室",
           data.team.length < capacity() ? recruit : home,
         );
     }
@@ -2432,7 +2483,7 @@
           data.team.length +
           " / " +
           capacity() +
-          " 个 Agent",
+          " 名员工",
         "已发行 " +
           data.archive.length +
           " 款 · 资金 " +
@@ -2443,7 +2494,7 @@
       if (data.project) {
         item(data.project.idea, "项目已投入 " + format(data.project.spent) + " 金币，发行后可扩建。");
       } else if (!data.expanded) {
-        item("增加两个工位", "把储物区改成工作区，最多容纳 4 个 Agent。");
+        item("增加两个工位", "把储物区改成工作区，最多容纳 4 名员工。");
         action(
           "扩建办公室 · 2,400",
           () => {
@@ -2470,7 +2521,7 @@
           "contract",
         );
       }
-      if (data.team.length < capacity() && !data.project) action("部署 Agent", recruit);
+      if (data.team.length < capacity() && !data.project) action("招聘 Agent 员工", recruit);
     }
     let draft;
     // Local, fictional dispatches. Their order depends on releases, never on the system clock.
@@ -2501,9 +2552,9 @@
       },
       {
         host: "硅港电台",
-        title: "双模型接力",
-        text: "有人说制导程序员和故事设计师永远聊不到一起。今晚电台想采访一支把两种模型放在同一条生产线上的团队。",
-        goal: "研发中用过两个模型",
+        title: "工具箱特辑",
+        text: "同一个人能不能用两种工具做完一款游戏？今晚电台想听听你们什么时候换模型，又为什么换。",
+        goal: "团队用过两种模型，一人也能完成",
         fans: 30,
         pass: (j) => new Set(j.runs.map((r) => r.model)).size > 1,
       },
@@ -2566,7 +2617,7 @@
           "硅港的游戏商店每天收到几千款 AI 原型，玩家却只肯给陌生作品十五秒。你租下两张工位，带着一只猫和 6,800 金币，来争三款作品的上架机会。",
         );
       action(
-        data.project ? "回到研发" : data.team.length ? "带着邀约立项" : "部署首位 Agent",
+        data.project ? "回到研发" : data.team.length ? "带着邀约立项" : "招聘首位员工",
         () => {
           $("modal").close();
           next();
@@ -2635,6 +2686,17 @@
     }
     // In-world models. All effects are deterministic and executed offline.
     const models = { gpt: "GPT-6.3", fable: "Claude Fable" };
+    // Only committed work sets a tool preference. Previous saves already contain the delivery log.
+    function toolFor(id) {
+      const lastRun = (job) => job?.runs?.findLast((run) => run.lead === id);
+      const current = lastRun(data.project);
+      if (current) return current.model;
+      for (let i = data.archive.length - 1; i >= 0; i--) {
+        const prior = lastRun(data.archive[i]);
+        if (prior) return prior.model;
+      }
+      return "gpt";
+    }
     const specialties = {
       safe: ["创意", 6],
       bold: ["创意", 9],
@@ -2642,8 +2704,8 @@
       art: ["热度", 10],
       qa: ["工程", 4],
     };
-    function recommend(job, lead, model, [first, second], spare) {
-      const bold = lead === "bold" || lead === "art" || model === "fable";
+    function recommend(job, lead, [first, second], spare) {
+      const bold = lead === "bold" || lead === "art";
       if (proposals[second][3] > spare) return [first, "先保住后续算力预算。"];
       switch (first) {
         case "gun":
@@ -2655,7 +2717,7 @@
             ? ["test", "先测一轮，最多消掉两个 Bug。"]
             : ["indie", "目前没有 Bug，预算留给下一作。"];
         case "rush":
-          return bold && lead !== "qa"
+          return bold
             ? ["rush", "敌人越多，击破奖励越容易拿满。"]
             : [second, "降点难度，争取一次通关。"];
         case "steady": {
@@ -2716,12 +2778,12 @@
     }
     function assignment(job, pair, spare) {
       let lead = job.team[job.day % job.team.length],
-        model = job.runs.at(-1)?.model || "gpt",
         boost = false;
+      const tools = Object.fromEntries(job.team.map((id) => [id, toolFor(id)]));
       const panel = document.createElement("section");
       panel.className = "assign";
       panel.innerHTML =
-        '<div class="line"><b>今日主导</b><small>第 ' +
+        '<div class="line"><b>负责员工</b><small>第 ' +
         (job.day + 1) +
         " / " +
         job.length +
@@ -2729,7 +2791,7 @@
         job.daily +
         " · 可追加 " +
         format(spare) +
-        '</small></div><div class="agents"></div><div class="engines"><button id="gpt">GPT-6.3</button><button id="fable">Claude Fable</button><button id="boost">深度推理 1/1</button></div><small class="advice"></small>';
+        '</small></div><div class="agents"></div><div class="engines"><label id="tool-owner" for="model-tool"></label><select id="model-tool"></select><button id="boost">深度推理 1/1</button></div><small class="advice"></small>';
       $("more").append(panel);
       for (const id of job.team) {
         const b = document.createElement("button");
@@ -2741,11 +2803,12 @@
         };
         panel.querySelector(".agents").append(b);
       }
-      for (const key of Object.keys(models))
-        $(key).onclick = () => {
-          model = key;
-          update();
-        };
+      const picker = $("model-tool");
+      for (const [id, name] of Object.entries(models)) picker.add(new Option(name, id));
+      picker.onchange = () => {
+        tools[lead] = picker.value;
+        update();
+      };
       if (job.runs.some((r) => r.boost)) {
         $("boost").disabled = true;
         $("boost").textContent = "推理已用 0/1";
@@ -2757,8 +2820,9 @@
       };
       function update() {
         for (const key of job.team) $("lead-" + key).setAttribute("aria-pressed", String(key === lead));
-        for (const key of Object.keys(models))
-          $(key).setAttribute("aria-pressed", String(key === model));
+        const model = tools[lead];
+        $("tool-owner").textContent = roster[lead].name + "的模型工具";
+        picker.value = model;
         $("boost").setAttribute("aria-pressed", String(boost));
         const task =
           job.day === 0
@@ -2768,7 +2832,7 @@
             : model === "gpt"
               ? "工程 +4，有助通过团队验收。"
               : "创意 +3、热度 +4，提升评分与销量。";
-        const [advice, reason] = recommend(job, lead, model, pair, spare);
+        const [advice, reason] = recommend(job, lead, pair, spare);
         panel.querySelector(".advice").textContent = roster[lead].name + "「" + reason + "」" + task;
         for (const key of pair) {
           const title = $("pick-" + key).querySelector("b");
@@ -2784,6 +2848,7 @@
         }
       }
       function run(key) {
+        const model = tools[lead];
         const gain = contribution(job, lead, model, boost, key);
         for (const stat of Object.keys(gain)) job.points[stat] += gain[stat];
         job.runs.push({ lead, model, boost, gain });
@@ -3035,7 +3100,7 @@
       const run = job.runs?.at(-1);
       toast(
         run
-          ? roster[run.lead].name + " · " + models[run.model] + "　" + deltaText(run.gain)
+          ? roster[run.lead].name + "使用 " + models[run.model] + "　" + deltaText(run.gain)
           : "第 " + job.day + " 天完成　−" + cost + " 金币",
       );
     }
@@ -3076,12 +3141,12 @@
         : last
           ? "已发行"
           : "起步";
-      $("statA").textContent = job ? "主策划" : last && !last.legacy ? "市场评分" : "Agent";
+      $("statA").textContent = job ? "主策划" : last && !last.legacy ? "市场评分" : "员工";
       $("valA").textContent = job
         ? candidates[job.planner].name + " · " + candidates[job.planner].mode
         : last && !last.legacy
           ? last.rating + " / 100"
-          : staff + " / " + capacity() + " 个 Agent";
+          : staff + " / " + capacity() + " 名员工";
       $("statB").textContent = job
         ? ready
           ? "游戏类型"
@@ -3097,7 +3162,7 @@
           ? format(last.sales) + " 份"
           : staff
             ? "选择类型和题材"
-            : "部署主策划";
+            : "招聘主策划";
       $("progressTitle").textContent = job
         ? "研发进度"
         : last
@@ -3125,7 +3190,7 @@
             : "研发一天 · −" + job.daily
         : staff
           ? "新游戏立项"
-          : "部署首位 Agent";
+          : "招聘首位员工";
       icon($("launch"), job ? "play" : staff ? "idea" : "hire");
       $("new").lastChild.textContent = job ? (ready ? "试玩" : "研发") : "立项";
       seats();
@@ -3134,7 +3199,7 @@
     }
     function library() {
       show("作品库");
-      if (!data.archive.length) item("还没有发行作品", "从工作室部署主策划，立项、研发，再试玩发行。");
+      if (!data.archive.length) item("还没有发行作品", "从工作室招聘主策划，立项、研发，再试玩发行。");
       for (const a of [...data.archive].reverse()) {
         item(
           a.idea + " · " + candidates[a.planner].mode + (a.cupWon ? " · 新星杯冠军" : ""),
@@ -3153,7 +3218,7 @@
             line.style.display = "block";
             line.textContent =
               roster[run.lead].name +
-              " / " +
+              "使用 " +
               models[run.model] +
               (run.boost ? " · 深度推理" : "") +
               " → " +
@@ -3321,7 +3386,10 @@
 
     function settings() {
       show("工作室设置");
-      item("离线 Agent 模拟", "模型名称和能力均为游戏设定，所有作品在本机生成，不连接模型服务。");
+      item(
+        "离线 Agent 模拟",
+        "员工是有岗位与等级的 AI Agent。GPT 和 Claude 是员工共用的模型工具。模型效果在本机模拟，无需联网。",
+      );
       item(
         "本地进度",
         persistent
