@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;connect-src 'none';base-uri 'none';object-src 'none'">
+<title>FRONTLINE · 前线指挥官</title><!--style--></head>
+<body>
+<canvas id="view"></canvas><canvas id="ink"></canvas>
+<div id="shade"></div>
+<div id="settings"><button id="language">EN</button><button id="audio"></button><button id="pause" hidden>Ⅱ</button></div>
+<section id="home">
+  <div id="identity"><svg viewBox="0 0 48 44"><path fill="currentColor" d="M4 4H46L39 13H17V22H33L26 31H17V37L4 43Z"/></svg><span id="operation"></span></div>
+  <h1>FRONT<span>LINE</span></h1>
+  <h2 id="subtitle"></h2>
+  <div id="brief"></div>
+  <div class="row"><button id="start" class="primary"></button><button id="difficulty"></button></div>
+  <div id="hint"></div>
+</section>
+<div id="battle" hidden>
+  <div id="top"><div id="friend"></div><strong id="clock"></strong><div id="foe"></div></div>
+  <div id="mission"></div>
+  <div id="budget"></div>
+  <div id="rts">
+    <div id="keys"></div>
+    <div id="orders"></div>
+    <div id="shop"></div>
+    <div id="queue"></div>
+  </div>
+  <div id="fps" hidden>
+    <div id="helmet"></div><div id="skills"></div><div id="rounds"></div>
+    <div id="aim"></div><div id="mouse"></div>
+  </div>
+  <div id="notice"></div>
+  <canvas id="map" width="300" height="400"></canvas>
+</div>
+<div id="veil" hidden><article>
+ <small id="state"></small><h3 id="title"></h3><p id="info"></p><div id="controls"></div>
+ <div class="row"><button class="primary" id="resume"></button><button id="menu"></button></div>
+</article></div>
+<div id="fault" hidden></div><!--game--></body></html>
