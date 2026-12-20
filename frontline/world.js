@@ -152,6 +152,36 @@ export function world(scene, rocks) {
     for(let j=0;j<18000;j++)rect(R(-43,43),R(-62,62),R(.015,.07),R(.03,.095),pick(['#ffffff14','#18273518']))
     deck.beginPath();deck.arc(1024+22*23*s,1536,6.7*23,0,TAU);deck.fillStyle='#43506a';deck.fill();deck.strokeStyle='#f3eee1';deck.lineWidth=5;deck.stroke()
   }
+  // Colour-coded cargo lanes and stencilled approach markings flank the runway.
+  const zones=['#1f96ba','#eb6833']
+  for(const s of [-1,1]){
+    const zone=zones[+(s>0)]
+    for(const end of [-1,1]){
+      deck.save()
+      deck.translate(1024+s*22*23,1536+end*11*23)
+      deck.rotate(end>0?0:PI)
+      deck.fillStyle=zone
+      deck.fillRect(-95,-63,190,126)
+      deck.strokeStyle='#fffae7';deck.lineWidth=3;deck.strokeRect(-89,-57,178,114)
+      deck.font='italic 900 106px Arial';deck.textAlign='center';deck.fillStyle='#fffbea'
+      deck.fillText(s>0?'B':'A',0,37)
+      deck.restore()
+      for(let j=0;j<6;j++){
+        rect(s*9-.4,end*(4+j*1.5),.8,.64,zone)
+        rect(s*9-.4,end*(4+j*1.5),.8,.13,'#fffbea')
+      }
+      for(let i=0;i<16;i++){
+        const z=end*(10+i*1.95)
+        rect(s*6.63-.09,z,.18,1.75,'#182034')
+        rect(s*6.63-.05,z,.1,.6,'#fffdc8')
+      }
+    }
+  }
+  for(const {x,z,r} of rocks){
+    const shade=deck.createRadialGradient(1024+23*x,1536+23*z,18*r,1024+23*x,1536+23*z,32*r)
+    shade.addColorStop(0,'#0a1938cb');shade.addColorStop(1,'#06193300')
+    deck.fillStyle=shade;deck.fillRect(1024+23*x-r*33,1536+23*z-r*33,66*r,66*r)
+  }
   floor(0,0,2048/23,3072/23,texture(deck))
   box(0,-2.1,0,89,4.15,133,navy)
   box(0,-4.5,0,86,1,129,cobalt)
@@ -164,17 +194,37 @@ export function world(scene, rocks) {
   }
   // Split turbine housings and blast shields use the collision cylinder footprint.
   for(const [i,{x,z,r,h}] of rocks.entries()){
+    const west=x<0,accent=west?0x159db8:0xec6024
+    const placard=canvas(512,256)
+    placard.fillStyle=west?'#076578':'#c04216'
+    placard.fillRect(0,0,512,256)
+    placard.fillStyle='#fff8de';placard.font='italic 900 178px Arial'
+    placard.fillText((west?'A':'B')+String(1+rocks.filter(b=>b.x*x>0&&(b.z>z||b.z===z&&Math.abs(b.x)<Math.abs(x))).length),46,193)
+    for(let j=0;j<4;j++)placard.fillRect(331+j*31,63,14,124)
+    const plate=new T.MeshBasicMaterial({map:texture(placard)})
+    function label(angle,d,y,w){
+      const sign=new T.Mesh(new T.PlaneGeometry(w,w*.5),plate)
+      sign.position.set(x+sin(angle)*d,y,z+cos(angle)*d)
+      sign.rotation.y=angle
+      scene.add(sign)
+    }
     // High blue hangars on the diagonals, low orange jet intakes at midfield.
     if(i===1||i===2||i===5||i===6){
       const w=r*1.49,d=r*1.34
       box(x,h*.11,z,w*1.07,h*.22,d*1.07,navy)
       box(x,h*.53,z,w,h*.7,d,porcelain)
-      box(x,h*.63,z,w*1.02,h*.28,d*1.02,cobalt)
+      box(x,h*.63,z,w*1.02,h*.28,d*1.02,accent)
       box(x,h*.9,z,w*1.035,h*.18,d*1.035,navy)
       for(const f of [-1,1]){
         const front=z+f*d*.52
         box(x,h*.505,front,w*.55,h*.54,.16,navy)
         box(x,h*.68,front+f*.09,w*.43,.15,.08,glow)
+        label(f===1?0:PI,d*.52+.095,h*.465,w*.41)
+        for(const side of [-1,1]){
+          const a=x+side*w*.31
+          box(a,h*.48,front,.19,h*.45,.19,steel)
+          box(a,h*.59,front+f*.105,.095,h*.19,.045,warm)
+        }
         for(const j of [-1,1]){
           const a=x+j*w*.433
           beam(V(a,h*.14,front+f*.52),V(a,h*.96,front),.39,.57,peach)
@@ -193,7 +243,7 @@ export function world(scene, rocks) {
     deckPart(0,.07,1.05,1.09,navy)
     deckPart(.07,.1,.97,1.05,gun)
     deckPart(.17,.6,.95,.99,i%3===1?cobalt:navy)
-    deckPart(.77,.08,1,.95,peach)
+    deckPart(.77,.08,1,.95,accent)
     deckPart(.85,.12,.95,1.015,porcelain)
     deckPart(.97,.03,.84,.94,i>8?peach:steel)
     deckPart(1,.01,.63,.63,glass)
@@ -216,7 +266,13 @@ export function world(scene, rocks) {
         quad(p(-w,a),p(w,a),p(w,b),p(-w,b),k)
       }
       panel(.245,.715,.935,.283,i%3===2?cobalt:porcelain)
-      panel(.26,.32,.94,.28,peach)
+      if(j===0||j===4||j===2||j===6)label(PI/2-a,.956*r,h*.411,r*.32)
+      panel(.26,.32,.94,.28,accent)
+      for(const side of [-1,1]){
+        const pt=(d,y)=>V(x+r*(X*d+Z*.257*side),y*h,z+r*(Z*d-X*.257*side))
+        beam(pt(.95,.36),pt(.95,.51),.055,.061,steel)
+        beam(pt(.95,.59),pt(.95,.67),.055,.061,accent)
+      }
       panel(.54,.66,.94,.24,navy)
       panel(.585,.615,.945,.14,glow)
       arc(.78,.96,.3,.075,iron)
@@ -237,6 +293,28 @@ export function world(scene, rocks) {
       box(x+1.5*s,8.8,z,1,.66,1.4,peach)
       for(let j=0;j<2;j++)beam(V(x+1*s,7+j*.4,z),V(x-2*s,7+j*.4,z),.2,.4,porcelain)
     }
+  }
+  // Portal cranes mark the two cargo lanes. Their feet sit outside the playable deck.
+  for(const s of [-1,1]){
+    const paint=s>0?0xff772b:0x1188b2
+    for(const end of [-1,1]){
+      const foot=V(s*45,0,end*12),shoulder=V(s*49,10,end*9),tip=V(s*47,16,end*6)
+      beam(foot,shoulder,1.6,2,navy)
+      beam(shoulder,tip,1.4,1.8,paint)
+      beam(V(s*45,1,end*9),V(s*48,10,end*9),.59,.92,porcelain)
+      beam(V(s*45,1,end*9),V(s*46,15,end*6),.09,.09,gun)
+    }
+    beam(V(s*47,16,-8),V(s*47,16,8),1.5,1.65,paint)
+    beam(V(s*47,17,-8),V(s*47,17,8),.4,1.8,porcelain)
+    for(const end of [-1,1]){
+      beam(V(s*47,16,end*1.4),V(s*31,13,end*1.4),.64,.65,navy)
+      beam(V(s*47,16.3,end*1.4),V(s*31,13.3,end*1.4),.3,.72,paint)
+      beam(V(s*47,20,0),V(s*31,13.3,end*1.4),.094,.094,steel)
+      beam(V(s*47,20,0),V(s*47,17,end*6),.3,.35,porcelain)
+      beam(V(s*33,13.3,end*1.4),V(s*33,10.5,end*1.4),.09,.09,iron)
+    }
+    box(s*33,10.55,0,.7,.45,3.7,warm)
+    for(let j=0;j<6;j++)box(s*(31.6+j*2.5),12.86+.47*j,0,.25,.24,3.3,glow)
   }
   flush(lit)
   // Large tiled solar halo with independent energy rails and variable-depth petals.

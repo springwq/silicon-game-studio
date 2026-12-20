@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {raster} from './raster.js'
 import {world} from './world.js'
+import {defenses} from './defense.js'
 import {model} from './models.js'
-import {weapon} from './gun.js'
+import {weapon,fitSight} from './gun.js'
 import {rocks,live,isHidden,dist} from './rules.js'
 
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -24,10 +25,20 @@ export function visuals(canvas){
  const gunCam=new T.PerspectiveCamera(70,1,.025,20),hands=new T.Scene()
  hands.add(new T.HemisphereLight(0xfff5dd,0x9294ae,2.1))
  const sun=new T.DirectionalLight(0xffddab,2.3);sun.position.set(-4,6,-2);hands.add(sun)
+ const muzzleLight=new T.PointLight(0x79fcff,0,.95)
+ hands.add(muzzleLight)
+ hands.add(new T.HemisphereLight(0x96daff,0x343659,.4))
+ const rim=new T.DirectionalLight(0x80dbff,1.75)
+ rim.position.set(3,1,1)
+ hands.add(rim)
  const update=world(scene,rocks)
+ const powerGrid=defenses(scene,!!context,reduced,[blue,red])
  const template=new Map(),guns=new Map(),pieces=new Map(),fx=[],poles=[],flags=[]
  const aim=new T.Raycaster(),ground=new T.Plane(v(0,1,0),0)
  let cam=intro,gun,fade=0,kick=0,aspect=1
+ let display=null,previousMatch
+ let idleAngle,idlePosition
+ const sightAngle=new T.Quaternion()
  const glide=new T.PerspectiveCamera(65,1,.06,500)
  const origin=v(),fromRotation=new T.Quaternion()
  const haze=document.createElement('canvas')
@@ -37,7 +48,7 @@ export function visuals(canvas){
  for(const [stop,opacity] of [[0,1],[.23,.92],[.52,.48],[1,0]])gradient.addColorStop(stop,'rgba(255,255,255,'+opacity+')')
  ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
  const plume=new T.CanvasTexture(haze)
- const ember=new T.SpriteMaterial({map:plume,color:0xff8624,blending:T.AdditiveBlending,depthWrite:false})
+ const ember=new T.SpriteMaterial({map:plume,color:0xff8024,opacity:.69,blending:T.AdditiveBlending,depthWrite:false})
  const smoke=new T.SpriteMaterial({map:plume,color:0x30314b,opacity:.63,transparent:true,depthWrite:false})
  const flare=new T.SpriteMaterial({map:plume,color:0xffcb67,blending:T.AdditiveBlending,depthWrite:false})
  const puff=(mat,point,r,life,vel)=>{
@@ -90,13 +101,37 @@ export function visuals(canvas){
      cam.fov=T.MathUtils.damp(cam.fov,state.zoom?40:70,18,dt)
      cam.updateProjectionMatrix()
      if(!guns.has(u.kind))guns.set(u.kind,weapon(u.kind,0))
-     if(gun!==guns.get(u.kind)){if(gun)hands.remove(gun);gun=guns.get(u.kind);hands.add(gun)}
-     const ads=state.zoom&&u.kind==='assault'
-     const drop=u.reload?Math.sin(Math.min(1,u.reload/1.55)*Math.PI):0
-     gun.position.lerp(v(ads?-.21:0,(ads?.06:0)+bob*.28-drop*.14,kick*.075),1-Math.exp(-dt*22))
+     if(gun!==guns.get(u.kind)){
+       if(gun)hands.remove(gun)
+       gun=guns.get(u.kind)
+       hands.add(gun)
+       if(u.kind==='assault'&&!idlePosition){
+         const rig=gun.getObjectByName('rig')
+         idlePosition=rig.position.clone()
+         idleAngle=rig.quaternion.clone()
+         if(context)display=fitSight(gun)
+       }
+     }
+     const kestrel=u.kind==='assault'
+     const ads=state.zoom&&kestrel&&!u.reload
+     const drop=u.reload?Math.sin(u.reload/(u.kind==='tank'?2.4:1.55)*Math.PI):0
+     const blend=1-Math.exp(-dt*16)
+     if(kestrel){
+       const rig=gun.getObjectByName('rig')
+       rig.quaternion.slerp(ads?sightAngle:idleAngle,blend)
+       rig.position.lerp(ads?v(0,-.132,-.295):idlePosition,blend)
+       const eject=Math.max(0,Math.sin((1-u.reload/1.55)*Math.PI*1.45-.62))
+       gun.getObjectByName('cell').position.set(-.028*eject,-.27*eject,.065*eject)
+       gun.getObjectByName('support').position.set(-.018*drop,-.20*eject,.235*drop)
+       display?.(u,reduced?0:time)
+     }
+     const sway=ads||reduced?0:Math.sin(u.walk*1.25)*.007
+     gun.position.lerp(v(sway-drop*.075,(ads?0:bob*.28)+drop*.024,kick*(ads?.022:.047)),blend)
      const spin=gun.getObjectByName('spin')
      if(spin&&u.fire)spin.rotation.z+=dt*13
-     gun.rotation.set(kick*.075,ads?-.117:0,-drop*.8)
+     gun.rotation.set(kick*(ads?.017:.059)+drop*.075,drop*.18,drop*.36+sway*.9)
+     muzzleLight.intensity=kick*kick*.42
+     if(kick)muzzleLight.position.copy(gun.getObjectByName('muzzle').getWorldPosition(v())).z+=.16
    }else{
      cam=overview
      const {x,z,scale}=state.look
@@ -138,7 +173,7 @@ export function visuals(canvas){
    const at=v(p.x,p.y??1.35,p.z)
    const burst=shape(particle,paint('#fff8c4'),scene);burst.position.copy(at);burst.scale.setScalar(.9*r)
    add(burst,.19)
-   puff(flare,at,7.6*r,.41,v(0,1,0))
+   puff(flare,at,5.4*r,.38,v(0,1,0))
    const wave=shape(ring,paint('#ffb658',.48),scene);wave.position.set(p.x,.24,p.z)
    wave.scale.setScalar(r*3.6);add(wave,.44)
    for(let i=0;i<(reduced?5:16);i++){
@@ -147,7 +182,7 @@ export function visuals(canvas){
      if(i%2===0){
        const pt=at.clone().addScaledVector(vel,r*.075)
        puff(smoke,pt,r*(1.7+Math.random()),1.5+Math.random()*.56,vel.clone().multiplyScalar(.52))
-       puff(ember,pt,3.1*r,.48+Math.random()*.57,vel.clone().multiplyScalar(.42))
+       puff(ember,pt,2.3*r,.48+Math.random()*.57,vel.clone().multiplyScalar(.42))
      }
      const m=shape(cube,paint(i%3?'#ffbd49':'#394556'),scene)
      m.position.copy(at);m.scale.set(.08*r,.064*r,.36*r);m.lookAt(at.clone().add(vel))
@@ -174,6 +209,40 @@ export function visuals(canvas){
      }
    }
    if(e.type==='blast')boom(e.u,e.u.slot?2.7:e.u.speed?1:2)
+   if(e.type==='blackout'){
+     const at=e.u
+     if(!reduced){
+       const pulse=shape(ring,paint('#fff6b0',.62),scene)
+       pulse.scale.setScalar(35);pulse.position.set(at.x,.21,at.z)
+       add(pulse,.76)
+     }
+     for(const obj of s.units){
+       if(obj.team!==at.team||!['tower','hq'].includes(obj.kind))continue
+       const point=v(obj.x,obj.h*.66,obj.z)
+       puff(flare,point,obj.kind==='hq'?12:5,.52)
+       if(context&&!reduced){
+         let start=v(at.x,4,at.z)
+         for(let i=1;i<=12;i++){
+           const end=v(at.x,4,at.z).lerp(point,i/12)
+           if(i<12)end.add(v(Math.random()-.5,Math.random()*3-.5,Math.random()-.5))
+           const bolt=shape(cube,paint('#c6ffff'),scene)
+           bolt.position.lerpVectors(start,end,.5)
+           bolt.scale.set(.092,.092,start.distanceTo(end)+.06)
+           bolt.lookAt(end)
+           add(bolt,.2+i*.015)
+           puff(flare,end,1.5,.34)
+           start=end
+         }
+       }
+       for(let i=0;i<(reduced?2:12);i++){
+         const spark=shape(cube,paint('#ffd865'),scene)
+         const vel=v(Math.random()*11-5,Math.random()*7,Math.random()*11-5)
+         spark.position.copy(point);spark.lookAt(point.clone().add(vel))
+         spark.scale.set(.055,.055,.7)
+         add(spark,.36+Math.random()*.52,vel,18)
+       }
+     }
+   }
    if(e.type==='switch'){
      fade=reduced?0:.47
      origin.copy(cam.position)
@@ -182,6 +251,12 @@ export function visuals(canvas){
  }
  function draw(s,state,t,dt){
    if(state.menu)return 0
+   if(previousMatch!==s){
+     previousMatch=s
+     for(const a of fx)scene.remove(a.mesh)
+     fx.length=0
+     kick=fade=0
+   }
    camera(s,state,t,dt)
    kick=Math.max(0,kick-dt*7);fade=Math.max(0,fade-dt)
    for(const [u,root] of pieces)if(!live(u)||!s.units.includes(u)){scene.remove(root);pieces.delete(u)}
@@ -207,10 +282,13 @@ export function visuals(canvas){
      root.position.set(u.x,u.rise+(u.kind==='drone'?3.6+Math.sin(t*3+u.id)*.19:0),u.z)
      if(u.kind==='tower'&&turret){
        turret.rotation.y=-u.yaw
-       turret.visible=!s.blackout[u.team]
+       const down=s.blackout[u.team]>0
+       turret.rotation.x=T.MathUtils.damp(turret.rotation.x,down?-.58:0,9,dt)
+       turret.position.y=T.MathUtils.damp(turret.position.y,down?1.92:2.32,9,dt)
      }else root.rotation.y=-u.yaw
      if(isHidden(u))root.visible=root.visible&&Math.sin(t*12)>-.6
    }
+   powerGrid(s,dt)
    poles.forEach(({flag,inner,shard},i)=>{
      const owner=s.posts[i].owner
      flag.material=inner.material=shard.material=paint(owner<0?gold:owner?red:blue)

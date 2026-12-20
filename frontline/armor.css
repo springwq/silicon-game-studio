@@ -185,3 +185,7 @@ article .row button{height:56px;font-size:16px}
  #helmet{font-size:12px!important;white-space:nowrap}
  #keys{top:94px}
 }
+
+#mission.breach{background:#181f30f5;color:#ffda81;letter-spacing:.04em}
+#mission.breach::after{content:"";position:absolute;bottom:0;left:0;width:var(--remaining);height:3px;background:#ffc34e}
+#rush.breach{background:#ffca56;color:#131e31}

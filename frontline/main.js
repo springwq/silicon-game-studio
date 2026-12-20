@@ -92,9 +92,13 @@ function march(pos,focus,list=selected){
  issue(s,list,at,focus);command={...at,t:1};sound('order')
 }
 function rush(){
- if(!active()||s.player)return
- select(army());const hq=building(s,1,'hq')
- if(hq)march(hq,hq)
+ if(!active())return
+ const squad=army().filter(a=>a!==s.player)
+ if(!squad.length){note(tr('等待援军','Waiting for reinforcements'));return}
+ if(!s.player)select(squad)
+ const hq=building(s,1,'hq')
+ if(hq)march(hq,hq,squad)
+ if(s.player){note(tr('已下令总攻 · ','Assault ordered · ')+squad.length+tr(' 个友方单位',' allies'),1.8);return}
  note(tr('全军突击敌方总部','All units • Assault enemy HQ'))
 }
 function airMode(){
@@ -122,7 +126,7 @@ function dialog(){
  text('state',ended?'FRONTLINE   /   '+time(s.t):'FRONTLINE   /   PAUSED')
  text('title',ended?(s.over?tr('防线失守','Defeat'):tr('行动成功','Victory')):tr('行动暂停','Paused'))
  text('info',ended?tr('击破 '+s.score+' 个目标 · '+time(s.t),'Targets destroyed  '+s.score+'   /   '+time(s.t)):tr('击毁红方总部。八分钟后按总部剩余耐久判胜，平局守方胜。','Destroy the red HQ. At 8:00 the stronger HQ wins. Ties favor red.'))
- html('controls',ended?'':tr('<kbd>指挥</kbd> 框选友军，右键移动或攻击。空格回基地，数字 1–5 切兵种。<br><kbd>建设</kbd> 矿点驻守 4 秒后增收。战车厂解锁坦克和无人机。<br><kbd>Tab 接管</kbd> 鼠标瞄准，左键射击，右键瞄镜，空格跳跃，R 换弹。<br><kbd>Q</kbd> 职业技能　<kbd>E</kbd> 手雷　<kbd>F</kbd> 空袭　<kbd>Tab</kbd> 返回指挥<br>突击兵开火会解除隐身。摧毁电厂可让总部护盾和炮塔失效 32 秒。','<kbd>RTS</kbd> Drag to select, right click to order. Space centers base. 1–5 select classes.<br>Hold a gold site for 4s to earn credits. Factory unlocks tanks and drones.<br><kbd>Tab</kbd> Take control. LMB fires, RMB zooms, Space jumps, R reloads.<br><kbd>Q</kbd> Skill　<kbd>E</kbd> Grenade　<kbd>F</kbd> Air strike　<kbd>Tab</kbd> Return to command<br>Firing breaks cloak. Destroy the reactor for 32s of turret downtime.'))
+ html('controls',ended?'':tr('<kbd>指挥</kbd> 框选友军，右键移动或攻击。空格回基地，数字 1–5 切兵种。<br><kbd>建设</kbd> 矿点驻守 4 秒后增收。战车厂解锁坦克和无人机。<br><kbd>Tab 接管</kbd> 鼠标瞄准，左键射击，右键瞄镜，空格跳跃，R 换弹。<br><kbd>Q</kbd> 职业技能　<kbd>E</kbd> 手雷　<kbd>F</kbd> 空袭　<kbd>Tab</kbd> 返回指挥<br><kbd>G</kbd> 下令总攻。突击兵开火会解除隐身。摧毁电厂可让总部护盾和炮塔失效 32 秒。','<kbd>RTS</kbd> Drag to select, right click to order. Space centers base. 1–5 select classes.<br>Hold a gold site for 4s to earn credits. Factory unlocks tanks and drones.<br><kbd>Tab</kbd> Take control. LMB fires, RMB zooms, Space jumps, R reloads.<br><kbd>Q</kbd> Skill　<kbd>E</kbd> Grenade　<kbd>F</kbd> Air strike　<kbd>Tab</kbd> Return to command<br><kbd>G</kbd> Order assault. Firing breaks cloak. Destroy the reactor for 32s of turret downtime.'))
  text('resume',ended?tr('再战一局','RETRY'):tr('继续战斗','RESUME'))
 }
 function resume(){
@@ -146,7 +150,11 @@ function ui(){
  }
  html('budget','▰ '+Math.floor(s.coins[0])+' <small>+'+s.income[0]+'/s</small>')
  let goal=tr('炸电厂，破除总部护盾和炮塔','Hit reactor to disable turrets and HQ shield')
- if(s.blackout[1])goal=tr('敌方停电 · 炮塔离线 ','Red offline · Turrets down ')+Math.ceil(s.blackout[1])+' s'
+ const remaining=s.blackout[1]
+ $('mission').classList.toggle('breach',remaining>0)
+ $('mission').style.setProperty('--remaining',remaining/32*100+'%')
+ $('rush').classList.toggle('breach',remaining>0)
+ if(remaining)goal=tr('敌方停电 ','Red offline ')+Math.ceil(remaining)+'s'+tr('   /   G 总攻','   /   G Assault')
  if(s.blackout[0])goal+=tr('  我方停电 ','  Blue offline ')+Math.ceil(s.blackout[0])+' s'
  text('mission',goal)
  if(u){
@@ -182,6 +190,7 @@ function ui(){
 function action(code){
  const u=s.player
  if(code==='Tab'){swap();return}
+ if(code==='KeyG'){rush();return}
  if(code==='KeyF'){airMode();return}
  if(u){
    if(code==='KeyQ')ability(s,u)
@@ -324,7 +333,7 @@ function events(){
      sound(type,type==='blast'&&s.player?dist(u,s.player):0)
      if(type==='hurt')hurt=.38
      if(type==='hit')hit=.16
-     if(type==='blackout')note(u.team?tr('电厂已毁 · 现在总攻！','Power down · Assault their HQ!'):tr('我方停电 · 守住总部','Power lost · Defend HQ'),4)
+     if(type==='blackout')note(u.team?tr('护盾解除   /   G  总攻总部','Shields down   /   G  Assault HQ'):tr('我方停电 · 守住总部','Power lost · Defend HQ'),4)
      if(type==='ready')note(name(u.kind)+tr(' 已就绪',' ready'),1.6)
      if(type==='restore')note((u.team?tr('敌方','Red '):tr('我方','Blue '))+tr('电力恢复','power restored'))
      if(type==='capture')note((u.owner?tr('敌方占领矿点','Red site secured'):tr('矿点已占领 +4/s','Site secured +4/s')))
@@ -412,7 +421,7 @@ function overlay(dt,fade){
    if(goal){
       const a=dir(u,goal)-u.yaw,heading=Math.atan2(Math.sin(a),Math.cos(a))
       const x=w/2+clamp(heading,-1.15,1.15)*w*.22
-      tag(x,121,(heading<-.45?'◀ ':'')+name(goal.kind)+' '+Math.round(dist(goal,u))+'m'+(heading>.45?' ▶':''),gold)
+      tag(x,Math.min(104,h*.15),(heading<-.45?'◀ ':'')+name(goal.kind)+' '+Math.round(dist(goal,u))+'m'+(heading>.45?' ▶':''),gold)
    }
  }else{
    const top=view.floor(0,0),end=view.floor(w,h)

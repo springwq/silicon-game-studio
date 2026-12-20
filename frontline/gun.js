@@ -75,11 +75,50 @@ function assault(team) {
   k.box('glow',.006,.006,.002,0,.132,-.119,{c:.001})
   k.box('iron',.062,.044,.025,0,.094,.038,{rx:-.52,c:.006})
   k.box('glass',.055,.033,.007,0,.098,.05,{rx:-.52,c:.003})
-  for(let n=0;n<6;n++)k.box(n===5?'orange':'aqua',.005,.016,.003,-.02+.008*n,.1,.054,{c:.0005,rx:-.52})
+  // Inset locking rails, white wing chevrons and recessed receiver fasteners.
+  for(const s of LR){
+    k.box('steel',.004,.012,.081,s*.042,.046,.058,{rx:.09,c:.001})
+    for(let i=0;i<3;i++){
+      const z=.064-i*.017
+      k.box('cobalt',.003,.023,.009,s*.048,.047,z,{rx:-.54,c:.001})
+    }
+    for(let i=0;i<5;i++){
+      const z=-.148-.017*i
+      k.box('copper',.005,.014,.004,s*.05,.039,z,{rx:.48,c:.001})
+    }
+    k.cyl('black',.018,.012,s*.042,.034,-.032,{axis:'x',n:20})
+    k.cyl('steel',.015,.014,s*.042,.034,-.032,{axis:'x',n:20})
+    k.cyl('iron',.011,.015,s*.042,.034,-.032,{axis:'x',n:8})
+    k.cyl('aqua',.005,.016,s*.042,.034,-.032,{axis:'x',n:8})
+    k.box('iron',.014,.022,.083,s*.034,.098,-.113,{c:.004})
+    for(let i=0;i<5;i++)k.box('steel',.003,.008,.004,s*.041,.101,-.09-.011*i,{c:.0006})
+  }
+  const cell=new Kit(team)
+  cell.box('iron',.063,.153,.095,0,-.081,-.105,{rx:-.13,c:.008})
+  cell.box('paint',.071,.119,.099,0,-.107,-.099,{rx:-.13,c:.01})
+  cell.box('rubber',.081,.028,.113,0,-.17,-.091,{rx:-.13,c:.006})
+  for(let i=0;i<3;i++)cell.box('glow',.003,.049,.006,-.036,-.107,-.124+i*.016,{rx:-.13,c:.001})
+
   glove(k, .004,-.085,.025,[.1,-.16,.24],1)
-  glove(k,-.008,-.046,-.43,[-.165,-.23,.22],-1,'cobalt')
-  k.bar('orange',[-.052,-.084,-.292],[-.063,-.1,-.246],.107,.093,{c:.024})
-  return {at:[.226,-.193,-.401],turn:[.041,.131,-.08],tip:[0,.025,-.865],parts:[k.mesh('frame')]};
+  // The support hand wraps the fore-end, with articulated knuckle plates and a wrist clasp.
+  const arm=new Kit(team)
+  arm.mats.orange=k.mats.orange
+  arm.bar('rubber',[-.027,-.045,-.39],[-.197,-.238,-.166],.079,.082,{c:.022})
+  arm.bar('paint',[-.106,-.13,-.288],[-.20,-.232,-.16],.108,.108,{c:.031})
+  arm.bar('bone',[-.128,-.154,-.262],[-.17,-.20,-.208],.115,.115,{c:.034})
+  arm.bar('orange',[-.098,-.122,-.30],[-.114,-.139,-.282],.114,.112,{c:.028})
+  arm.bar('iron',[-.072,-.098,-.327],[-.102,-.13,-.294],.107,.103,{c:.024})
+  arm.box('rubber',.116,.064,.124,-.009,-.046,-.405,{c:.023,rx:.08})
+  for(let i=0;i<4;i++){
+    const z=-.452+i*.029,y=-.024-i*.004
+    arm.box('rubber',.03,.055,.027,-.056,y,z,{c:.009,rz:.08})
+    arm.box('bone',.009,.026,.022,-.072,y-.004,z,{c:.003,rz:.08})
+    arm.box('paint',.02,.024,.023,-.057,y+.023,z,{c:.006})
+  }
+  arm.bar('rubber',[-.058,-.051,-.346],[-.066,.017,-.372],.039,.04,{c:.012})
+  arm.bar('orange',[-.067,-.026,-.354],[-.073,.014,-.37],.025,.036,{c:.009})
+  return {at:[.218,-.202,-.421],turn:[.041,.131,-.08],tip:[0,.025,-.865],
+    parts:[k.mesh('frame'),cell.mesh('cell'),arm.mesh('support')]};
 
 }
 
@@ -159,4 +198,74 @@ export function weapon(kind, team = 0) {
     bank.set(key, g);
   }
   return bank.get(key).clone(true);
+}
+
+// One texture lives on the rifle's rear glass. The CPU path uses the HUD instead.
+export function fitSight(gun) {
+  const rig=gun.getObjectByName('rig')
+  const canvas=document.createElement('canvas')
+  canvas.width=256;canvas.height=128
+  const ctx=canvas.getContext('2d')
+  const texture=new T.CanvasTexture(canvas)
+  texture.colorSpace=T.SRGBColorSpace
+  const screen=new T.Mesh(new T.PlaneGeometry(.054,.029),new T.MeshBasicMaterial({map:texture}))
+  screen.rotation.x=-.52
+  screen.position.set(0,.101,.055)
+  rig.add(screen)
+
+  const pane=new T.Mesh(new T.PlaneGeometry(.064,.046),new T.MeshBasicMaterial({
+    color:0x23ddff,transparent:true,opacity:.14,depthWrite:false
+  }))
+  pane.position.set(0,.132,-.111)
+  rig.add(pane)
+  const dot=new T.Mesh(new T.RingGeometry(.0038,.0048,32),new T.MeshBasicMaterial({color:0x51fff8}))
+  dot.position.set(0,.132,-.109)
+  rig.add(dot)
+
+  // A separate material keeps the distortion off the other instances of the rifle.
+  const cloak=new T.ShaderMaterial({
+    transparent:true,
+    uniforms:{time:{value:0}},
+    vertexShader:`
+      varying vec3 n,eye,p;
+      void main(){
+        vec4 pos=modelViewMatrix*vec4(position,1.);
+        p=position;
+        n=normalMatrix*normal;
+        eye=-pos.xyz;
+        gl_Position=projectionMatrix*pos;
+      }`,
+    fragmentShader:`
+      varying vec3 n,eye,p;
+      uniform float time;
+      void main(){
+        float edge=pow(1.-abs(dot(normalize(eye), normalize(n))),2.);
+        float scan=pow(.5+.5*sin(46.*p.z+time*4.+p.y*19.),9.);
+        float weave=.5+.5*sin(800.*p.y+time*1.7);
+        gl_FragColor=vec4(vec3(.03,.61,.92)+edge*vec3(.4,.4,.1),.16+.6*edge+.18*scan+.08*weave);
+        #include <colorspace_fragment>
+      }`
+  })
+  const parts=rig.children.filter(child=>child.isMesh&&child.material.vertexColors)
+  const solid=parts.map(m=>m.material)
+  let last=''
+  return (u,t)=>{
+    cloak.uniforms.time.value=t
+    for(let i=0;i<parts.length;i++)parts[i].material=u.buff>0?cloak:solid[i]
+
+    const value=u.reload?'--':String(u.ammo).padStart(2,'0')
+    if(value===last)return
+    last=value
+    ctx.fillStyle='#041020'
+    ctx.fillRect(0,0,256,128)
+    ctx.fillStyle=u.reload||u.ammo<8?'#ff703b':'#53fffd'
+    ctx.font='italic 900 115px Arial'
+    ctx.fillText(value,12,104)
+    for(let i=0;i<8;i++){
+      ctx.globalAlpha=!u.reload&&u.ammo>i*u.clip/8?1:.18
+      ctx.fillRect(165,108-i*13,66,9)
+    }
+    ctx.globalAlpha=1
+    texture.needsUpdate=true
+  }
 }
