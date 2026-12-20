@@ -10,8 +10,9 @@
 </head>
 <body>
 <section id="echo" aria-label="Midnight Echo">
+ <canvas id="echoCity" aria-hidden="true"></canvas>
  <header class="e-top">
-  <div class="wordmark"><span class="e-icon" aria-hidden="true">◈</span> MIDNIGHT ECHO</div>
+  <div class="wordmark"><canvas id="echoLogo" width="84" height="34" aria-hidden="true"></canvas><span class="sr-only">MIDNIGHT ECHO</span></div>
   <nav><button id="partyLink">夜市派对</button><button id="language">EN</button><button id="audioToggle">♫</button></nav>
  </header>
  <div class="e-grid">
@@ -19,25 +20,26 @@
    <canvas id="echoBoard" width="720" height="552" tabindex="0" aria-label="午夜回响"></canvas>
    <div id="notice" hidden></div>
    <div id="ending" hidden><div>
-     <p id="award"></p><h2 id="endTitle"></h2><p id="summary"></p>
-     <button id="nextLevel" class="hot"></button><button id="redo"></button>
+     <p id="award"></p><div class="endName"><h2 id="endTitle" class="pixelType"></h2></div><p id="summary"></p>
+     <div class="endActions"><button id="nextLevel" class="hot"></button><button id="redo"></button></div>
    </div></div>
   </div>
   <aside id="console">
-   <div class="levelHeading"><span id="levelNumber">01</span><h1 id="levelName"></h1><span id="prize">☆</span></div>
+   <div class="levelHeading"><span id="levelNumber">01</span><h1 id="levelName" class="pixelType"></h1><span id="prize">☆</span></div>
    <div id="stations"></div>
    <p id="instruction" aria-live="polite"></p>
-   <div id="clockline"><span id="roundName"></span><strong id="ticks">9.00</strong></div>
-   <div id="tracks"></div>
+   <div class="deckTape">
+    <div id="clockline"><canvas id="echoClock" width="27" height="10" aria-hidden="true"></canvas><strong id="ticks" class="sr-only">9.00</strong><span id="roundName"></span></div>
+    <div id="tracks"><span id="playhead" aria-hidden="true"></span></div>
+   </div>
    <div class="e-actions">
     <button id="record" class="hot"></button>
-    <div class="pair"><button id="undo"></button><button id="restart"></button></div>
+    <div class="pair"><button id="undo"></button><button id="restart"></button><button id="helpEcho" aria-expanded="false"></button></div>
    </div>
-   <button id="helpEcho" aria-expanded="false"></button>
    <p id="hint" hidden></p>
   </aside>
  </div>
- <footer><span id="keysEcho"></span><span id="town">KUALA LUMPUR &nbsp; / &nbsp; 00:00</span></footer>
+ <footer><span id="keysEcho"></span><span id="town">KUALA LUMPUR &nbsp; 00:00</span></footer>
 </section>
 
 <main class="shell" id="app" hidden>
