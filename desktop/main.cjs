@@ -1,5 +1,8 @@
 const { app, BrowserWindow, session } = require("electron");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const gameFile = path.join(__dirname, "game", "index.html");
+const gameURL = pathToFileURL(gameFile).href;
 
 function openGame() {
   const window = new BrowserWindow({
@@ -18,12 +21,19 @@ function openGame() {
   });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
-  window.loadFile(path.join(__dirname, "game", "index.html"));
+  window.loadFile(gameFile);
 }
 
 app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler(
-    (_contents, _permission, respond) => respond(false),
+    (contents, permission, respond, details) => {
+      respond(
+        permission === "pointerLock" &&
+        details.isMainFrame &&
+        details.requestingUrl === gameURL &&
+        contents.getURL() === gameURL
+      );
+    },
   );
   session.defaultSession.webRequest.onBeforeRequest(
     { urls: ["http://*/*", "https://*/*"] },
