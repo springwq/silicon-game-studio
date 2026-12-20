@@ -22,11 +22,6 @@
    <div class="stage-top"><span><b class="signal"></b> 星灯广场 <small>· 06 号机位</small></span><span id="stage-tag">等待开局</span></div>
    <div class="board" id="board">
     <canvas id="market" width="640" height="400" tabindex="0" aria-label="夜市地图；点击地面移动，或用方向键和 WASD"></canvas>
-    <div id="intro" class="intro">
-     <p class="intro-eyebrow">✦ 灯亮了，别露馅 ✦</p><h2>夜市开张</h2><p>一个人藏，一个人猜。<br>谁会混过巡夜猫的眼睛？</p>
-     <button class="primary" id="start" type="button">双人同机派对 <span aria-hidden="true">→</span></button>
-     <button class="secondary" id="solo" type="button">单人 · 挑战巡夜猫</button>
-    </div>
     <div id="bell-overlay" class="bell-overlay" hidden>♬ <span>钟响 · 留意猫群动作</span></div>
    </div>
    <div id="audience-tools" class="replay-tools" hidden>
@@ -43,10 +38,15 @@
    <div class="keybar" id="keybar"><span><kbd>W A S D</kbd> <kbd>↑ ↓ ← →</kbd> 移动</span><span><kbd>空格</kbd> 停住</span><span>⌖ 点击地面也可以</span><button class="small stop" id="stop" type="button" disabled>■ 停住</button></div>
   </section>
   <aside class="sidebar" id="sidebar">
+    <div id="intro" class="intro">
+     <p class="intro-eyebrow">✦ 灯亮了，别露馅 ✦</p><h2>夜市开张</h2><p>双人请先让玩家 B 转身。<br>单人直接挑战巡夜猫。</p>
+     <button class="primary" id="start" type="button">双人同机派对 <span aria-hidden="true">→</span></button>
+     <button class="secondary" id="solo" type="button">单人 · 挑战巡夜猫</button>
+    </div>
    <section class="panel mission" id="mission" aria-label="本局任务">
     <header class="panel-head"><span class="badge">✦</span><div><p>PRIVATE BRIEF</p><h2>潜入任务</h2></div></header>
     <div id="brief" class="brief"><p id="identity" class="identity">开局后，只有潜入者知道自己的编号。</p><ol id="missions"><li><b>01</b> 在两个指定摊位各停 1 秒</li><li><b>02</b> 离开最后一个盖章圈</li><li><b>03</b> 顺着猫群节奏，不露馅</li></ol></div>
-    <p id="route-hint" class="route-hint" hidden>盖章圈边缘也有效。贴街走可绕开直线，亮灯时也能跟着猫群换向。</p>
+    <p id="route-hint" class="route-hint" hidden>在光圈里停满 1 秒。两章到手后走出圈，跟着猫群活动到闭市。</p>
     <div id="clockbox" class="clockbox" hidden><span>剩余时间</span><strong id="countdown">18.0</strong><div class="meter" aria-hidden="true"><i id="meter"></i></div><small id="next-bell"></small></div>
    </section>
    <section id="aside-note" class="panel witness">
@@ -70,7 +70,7 @@
   <div class="result-stats"><div><small>真人编号</small><strong id="real-id">—</strong></div><div><small id="detector-label">巡夜者选择</small><strong id="suspect-id">—</strong></div><div><small>任务印章</small><strong id="stamp-count">—</strong></div><div><small>离开盖章圈</small><strong id="exit-status">—</strong></div></div>
   <div id="evidence" class="evidence" aria-label="可回放的关键时刻"></div>
  </section>
- <footer><span>✦ SILICON GAME STUDIO</span><span>原创像素场景 · 存于当前页面的游戏回放</span></footer>
+ <footer><span>✦ SILICON GAME STUDIO</span><span>回放仅保留到下一局或刷新前</span></footer>
  <div id="announcer" class="sr-only" aria-live="polite"></div>
 </main>
 <section id="handover" class="handover" role="dialog" aria-modal="true" aria-labelledby="handover-title" hidden>
