@@ -1,0 +1,59 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public static class FrontlineBuild
+{
+    const string Scene = "Assets/Scenes/Skyport.unity";
+
+    [MenuItem("Frontline/Build active desktop target")]
+    public static void Build()
+    {
+        BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
+        bool mac = target == BuildTarget.StandaloneOSX;
+        if (!mac && target != BuildTarget.StandaloneWindows64)
+            throw new InvalidOperationException("Select a Mac or Windows x64 build target.");
+        string root = Directory.GetParent(Application.dataPath).Parent.FullName;
+        string path = Path.Combine(root, "output/unity", mac ? "mac/Frontline.app" : "win/Frontline.exe");
+
+        if (!File.Exists(Scene))
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            if (!EditorSceneManager.SaveScene(scene, Scene)) throw new IOException(Scene);
+        }
+
+        PlayerSettings.companyName = "Skyport";
+        PlayerSettings.productName = "Frontline";
+        PlayerSettings.bundleVersion = "0.6.0";
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.springwq.frontline.unity");
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+        PlayerSettings.defaultScreenWidth = 1360;
+        PlayerSettings.defaultScreenHeight = 860;
+        PlayerSettings.resizableWindow = true;
+        PlayerSettings.runInBackground = false;
+        if (mac) UnityEditor.OSXStandalone.UserBuildSettings.architecture =
+            OSArchitecture.x64ARM64;
+
+        var options = new BuildPlayerOptions { scenes = new[]{ Scene }, locationPathName = path, target = target };
+        var result = BuildPipeline.BuildPlayer(options).summary;
+        if (result.result != BuildResult.Succeeded)
+            throw new BuildFailedException($"Build {result.result}, {result.totalErrors} errors");
+        Debug.Log($"FRONTLINE BUILD {target} {result.totalSize} bytes {path}");
+    }
+}
+
+// Bundle the source illustrations without duplicating them in source control.
+public sealed class FrontlineArt : BuildPlayerProcessor
+{
+    public override void PrepareForBuild(BuildPlayerContext context)
+    {
+        string root = Directory.GetParent(Application.dataPath).Parent.FullName;
+        context.AddAdditionalPathToStreamingAssets(Path.Combine(root, "frontline/art"), "Skyport");
+        context.AddAdditionalPathToStreamingAssets(Path.Combine(Application.dataPath, "OFL.txt"), "Skyport/OFL.txt");
+    }
+}

@@ -89,3 +89,11 @@ Claude Desktop 提供首版模型、装甲和界面基础。Codex 接手云端�
 在一次性 Windows x64 CI 主机运行 `npm run package:win` 后执行 `node desktop/installer.cjs`。测试仅用于干净的托管环境。检查安装程序返回成功但实际目录错误、中文空格路径无法启动、开始菜单快捷方式丢失或指错、升级后仍运行旧资源、误用解包目录、卸载后残留程序或快捷方式等失败情况。
 
 提供已核对的 0.5.5 安装程序时，先在空目录安装旧版，再升级到当前版本。历史构建过期时明确记录未测升级，仍必须验证当前版本安装、断网运行、锁鼠、暂停、阵亡和卸载。成功证据为 Actions 里的 Windows 安装日志与安装后运行截图。静默安装不能验证图形向导、SmartScreen 提示或实体显卡。
+
+## Unity 客户端开发预览
+
+目标是在 Mac 和 Windows 本地启动同一场离线战斗。Unity 项目在 `Unity/`，旧桌面版留作备用。使用 Unity 6000.3.31f1，安装 Windows Build Support (Mono) 后可在 Mac 导出 Windows x64。
+
+最小演示从指挥视角选择蓝队，右键让队伍沿右路前进。按 1 选飞隼再按 Tab 接管，WASD 移动，鼠标转向，左键开火，Q 使用技能，R 换弹。摧毁红方电厂后按 G 总攻，Tab 切回指挥。预期炮塔和总部护盾停用 32 秒，敌军总部归零后结算，重开恢复双方基地。Esc 暂停，失焦自动暂停。失败情况包括打不开场景、编译错误、输入不响应、子弹穿掩体、断电未生效、失焦仍战斗和重开残留单位。
+
+在仓库根目录执行 `bash Unity/build.sh mac` 或 `bash Unity/build.sh win`。输出位于 `output/unity/mac/Frontline.app` 和 `output/unity/win/Frontline.exe`。Windows 运行时保留同目录的依赖文件。只有实际完成打包和运行检查的平台才计入验收。
