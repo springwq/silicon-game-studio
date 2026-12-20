@@ -1,0 +1,2014 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>硅基游戏社 · Silicon Game Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #110f26;
+      --line: #504d78;
+      --bg: #242341;
+      --light: #fff5df;
+      --gold: #ffda74;
+      --dim: #c4c1dc;
+      --mint: #73e8b6;
+      --hud: clamp(60px, 8vh, 82px);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        600 16px/1.5 system-ui,
+        "PingFang SC",
+        "Microsoft Yahei",
+        sans-serif;
+      color: var(--light);
+      background: var(--ink);
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button:hover:enabled {
+      filter: brightness(1.15);
+    }
+    button:active:enabled {
+      transform: translateY(2px);
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: 22px;
+    }
+    small,
+    .muted {
+      color: var(--dim);
+      font-size: 14px;
+    }
+    b,
+    strong {
+      font-weight: 800;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .flex,
+    header,
+    nav,
+    .button,
+    .icon,
+    .tabs,
+    header div,
+    header span,
+    .line,
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .line {
+      justify-content: space-between;
+    }
+    .icon canvas {
+      width: 1.6em;
+      height: 1.6em;
+      flex: none;
+    }
+    .icon {
+      justify-content: center;
+    }
+    header,
+    nav {
+      position: relative;
+      z-index: 1;
+      background: #21203c;
+      box-shadow:
+        inset 0 -4px #111029,
+        inset 0 -6px #434064,
+        inset 0 3px #464363;
+      user-select: none;
+    }
+    header {
+      height: var(--hud);
+      padding: 0 2.3vw;
+      gap: clamp(14px, 3vw, 55px);
+    }
+    h1 {
+      font-size: clamp(18px, 1.7vw, 29px);
+      letter-spacing: 0.055em;
+      text-shadow: 0 3px #100e25;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    h1 canvas {
+      width: 1.95em !important;
+      height: 1.95em !important;
+    }
+    header .resource {
+      font:
+        800 clamp(17px, 1.46vw, 26px) ui-monospace,
+        Consolas,
+        monospace;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px var(--ink);
+      gap: clamp(15px, 2.4vw, 45px);
+      border-left: 2px solid var(--line);
+      padding-left: 3vw;
+    }
+    header .time {
+      margin-left: auto;
+      font-size: clamp(13px, 1.18vw, 18px);
+      letter-spacing: 0.02em;
+    }
+    #money {
+      color: var(--gold);
+    }
+    header button,
+    .close {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--ink);
+      box-shadow:
+        inset 0 2px #656386,
+        inset 0 -3px #25223e;
+      background: #3a395d;
+      border-radius: 7px;
+    }
+    #room {
+      height: calc(100svh - var(--hud) - 88px);
+      min-height: 485px;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: #533958;
+    }
+    #office {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    .staff {
+      position: absolute;
+      width: 20%;
+      height: 30%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: end;
+    }
+    .staff:active:enabled {
+      transform: translate(-50%, -49%);
+    }
+    .staff:hover span {
+      border-color: var(--gold);
+    }
+    .staff span {
+      white-space: nowrap;
+      padding: 3px 11px;
+      border: 2px solid #131025;
+      border-radius: 6px;
+      background: #211d39f5;
+      box-shadow:
+        inset 0 2px #565074,
+        0 3px #1b142966;
+      font-size: clamp(12px, 1vw, 17px);
+    }
+    .staff b {
+      color: var(--color);
+      margin-right: 6px;
+    }
+    #bubble {
+      position: absolute;
+      left: 16%;
+      bottom: 67%;
+      color: #302039;
+      background: #fff4d4;
+      border: 3px solid var(--ink);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: clamp(13px, 1.14vw, 19px);
+      font-weight: 800;
+      box-shadow:
+        inset 0 -4px #eca988,
+        0 4px #23193261;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #bubble:before,
+    #bubble:after {
+      content: "";
+      position: absolute;
+      bottom: -15px;
+      left: 12px;
+      width: 0;
+      height: 0;
+      border: 7px solid transparent;
+      border-top: 9px solid var(--ink);
+      border-left-color: var(--ink);
+    }
+    #bubble:after {
+      bottom: -9px;
+      left: 15px;
+      border-width: 5px;
+      border-left-color: #eca988;
+      border-top-color: #eca988;
+    }
+    .panel,
+    dialog {
+      background: var(--bg);
+      border: 3px solid #100e26;
+      box-shadow:
+        inset 0 0 0 2px #666189,
+        inset 0 -6px #343153,
+        0 6px #110c24,
+        0 13px 0 #190e3238;
+      border-radius: 12px;
+      color: var(--light);
+    }
+    #project {
+      position: absolute;
+      right: 2.3%;
+      top: 49%;
+      transform: translateY(-50%);
+      width: clamp(276px, 25.3%, 440px);
+      padding: 0 clamp(14px, 1.3vw, 24px) clamp(16px, 1.6vw, 25px);
+      font-size: clamp(14px, 1.1vw, 18px);
+    }
+    #project > canvas + div,
+    #project > div + div {
+      margin-top: clamp(9px, 1.65vh, 20px);
+    }
+    #project .linehead {
+      height: clamp(44px, 6.7vh, 66px);
+      font-size: 1.14em;
+    }
+    .lights {
+      display: flex;
+      gap: 5px;
+    }
+    .lights i {
+      width: 6px;
+      height: 6px;
+      background: #70678f;
+      box-shadow: 0 2px #130f27;
+    }
+    #cover {
+      width: 100%;
+      aspect-ratio: 2.1;
+      border: 3px solid var(--ink);
+      border-radius: 6px;
+    }
+    #project h2 {
+      font-size: clamp(19px, 1.62vw, 28px);
+      letter-spacing: 0.03em;
+    }
+    .tag {
+      font-size: 0.84em;
+      background: #1e4141;
+      color: var(--mint);
+      box-shadow: 0 0 0 1px #477567;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .info {
+      color: var(--dim);
+      font-size: 0.93em;
+    }
+    .info b {
+      color: var(--light);
+    }
+    #project .meter {
+      height: 12px;
+      background: #14102a;
+      border: 2px solid var(--ink);
+      display: flex;
+      gap: 2px;
+      margin-top: 7px;
+    }
+    .meter i {
+      flex: 1;
+      background: var(--mint);
+      box-shadow: inset 0 -2px #32b598;
+    }
+    .button {
+      border: 2px solid var(--ink);
+      background: #45436c;
+      border-radius: 7px;
+      box-shadow:
+        inset 0 2px #6f6d92,
+        inset 0 -4px #302d52,
+        0 2px #141127;
+      justify-content: center;
+      padding: 10px 16px;
+      font-weight: 800;
+      min-height: 44px;
+    }
+    .primary,
+    .selected {
+      color: #382236;
+      background: #ffcf60;
+      box-shadow:
+        inset 0 3px #ffe7a2,
+        inset 0 -5px #da803b,
+        0 2px #130e24;
+    }
+    #project .button {
+      width: 100%;
+      margin-top: clamp(12px, 2.5vh, 28px);
+      font-size: 1.17em;
+      letter-spacing: 0.06em;
+    }
+    nav {
+      height: 88px;
+      justify-content: center;
+      gap: 1.1vw;
+      background: #1d1b35;
+      border-top: 4px solid var(--ink);
+      box-shadow: inset 0 3px #534e74;
+    }
+    nav button {
+      height: 58px;
+      min-width: clamp(118px, 13.6vw, 225px);
+      font-size: clamp(15px, 1.26vw, 20px);
+      letter-spacing: 0.06em;
+    }
+    nav .icon canvas {
+      width: 2em;
+      height: 2em;
+    }
+    dialog {
+      width: min(510px, 94vw);
+      padding: 24px;
+      max-height: 94svh;
+    }
+    dialog::backdrop {
+      background: #100e26ad;
+    }
+    dialog .line:first-child {
+      margin-bottom: 16px;
+    }
+    dialog h2 {
+      color: var(--gold);
+    }
+    dialog .button {
+      flex: 1;
+    }
+    dialog p {
+      margin: 10px 0;
+    }
+    #options button,
+    .block {
+      display: block;
+      border: 2px solid #55537b;
+      background: #302f51;
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--light);
+      text-align: left;
+      width: 100%;
+      margin-top: 10px;
+    }
+    #options button[aria-pressed="true"] {
+      border-color: var(--gold);
+      background: #493947;
+    }
+    #options b,
+    .block b {
+      color: var(--gold);
+    }
+    #options small,
+    .block small {
+      display: block;
+      margin-top: 3px;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      color: var(--dim);
+    }
+    input {
+      margin: 6px 0 14px;
+      width: 100%;
+      background: #17152f;
+      border: 2px solid #56557e;
+      border-radius: 6px;
+      padding: 11px;
+    }
+    #events {
+      list-style: none;
+      padding: 0;
+      color: var(--dim);
+      font-size: 14px;
+    }
+    #events li {
+      margin: 8px 0;
+    }
+    #events b {
+      color: var(--mint);
+      margin-right: 8px;
+    }
+    progress {
+      width: 100%;
+      accent-color: var(--mint);
+    }
+    #error {
+      color: #ff9288;
+    }
+    #arcade {
+      width: min(725px, 95vw, 108vh);
+      padding: 16px 20px;
+    }
+    #arcade .line {
+      margin-bottom: 8px;
+    }
+    #game {
+      width: 100%;
+      border: 2px solid #65628a;
+      border-radius: 5px;
+    }
+    #hint,
+    #guide {
+      font-size: 14px;
+      color: var(--dim);
+      margin: 8px 0;
+    }
+    #guide {
+      color: var(--gold);
+    }
+    .controls {
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .controls button {
+      touch-action: none;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .pulse-ready {
+      color: var(--gold);
+    }
+    #versus {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    #versus .block {
+      margin: 0;
+    }
+    #toast {
+      position: absolute;
+      bottom: 4%;
+      left: 36%;
+      transform: translateX(-50%);
+      padding: 9px 20px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--gold);
+    }
+    @media (max-height: 720px) and (min-width: 901px) {
+      #project {
+        width: min(26%, 310px);
+      }
+      #project .button {
+        margin-top: 12px;
+        padding: 6px;
+      }
+      #project > div + div {
+        margin-top: 9px;
+      }
+      #project .linehead {
+        height: 42px;
+      }
+      nav {
+        height: 72px;
+      }
+      nav button {
+        height: 51px;
+      }
+      #room {
+        height: calc(100svh - var(--hud) - 72px);
+        min-height: 430px;
+      }
+    }
+    @media (max-width: 1000px) and (min-width: 901px) {
+      #project {
+        right: 1%;
+        width: 27%;
+      }
+      header {
+        gap: 18px;
+      }
+    }
+    @media (max-width: 900px) {
+      #room {
+        min-height: calc(100svh - var(--hud) - 74px);
+        height: auto;
+        overflow: visible;
+        padding-top: 75vw;
+        padding-bottom: 16px;
+        background: #15142d;
+      }
+      #office {
+        height: 75vw;
+        width: 138%;
+      }
+      body {
+        overflow-x: hidden;
+      }
+      #floor {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 75vw;
+        overflow: hidden;
+      }
+      #crew {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 138%;
+      }
+      #project {
+        width: 94%;
+        transform: none;
+        position: relative;
+        top: auto;
+        right: auto;
+        margin: 10px auto 0;
+        padding: 10px 14px 16px;
+        display: grid;
+        grid-template-columns: 38% 1fr;
+        column-gap: 15px;
+        align-items: center;
+      }
+      #project .linehead {
+        height: auto;
+        grid-column: 1/-1;
+        margin-bottom: 10px;
+      }
+      #project #cover {
+        grid-row: 2/5;
+        align-self: stretch;
+        height: 100%;
+        object-fit: cover;
+      }
+      #project > div + div {
+        margin-top: 6px;
+      }
+      #project .button {
+        grid-column: 1/-1;
+        margin-top: 12px;
+        padding: 8px;
+      }
+      #project .meter {
+        height: 9px;
+      }
+      #project h2 {
+        font-size: 16px;
+      }
+      header {
+        padding: 0 12px;
+        gap: 10px;
+      }
+      header .time {
+        display: none;
+      }
+      header .resource {
+        font-size: 14px;
+        border: 0;
+        gap: 10px;
+        padding: 0;
+        margin-left: auto;
+      }
+      header span.icon {
+        gap: 4px;
+      }
+      header h1.icon {
+        gap: 4px;
+        font-size: 16px;
+      }
+      header button {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+      }
+      nav {
+        position: sticky;
+        bottom: 0;
+        gap: 1vw;
+        height: 74px;
+        padding: 0 6px;
+      }
+      nav .button {
+        padding: 4px;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+        flex: 1;
+        font-size: 12px;
+      }
+      .staff span {
+        padding: 1px 5px;
+        font-size: 10px;
+        border-width: 1px;
+      }
+      .staff b {
+        margin-right: 3px;
+      }
+      #bubble {
+        font-size: 11px;
+        padding: 4px 7px;
+        border-width: 2px;
+      }
+      dialog {
+        padding: 16px;
+      }
+      #arcade {
+        padding: 12px;
+      }
+      .controls .button {
+        padding: 8px 10px;
+      }
+      #versus .block {
+        padding: 8px;
+      }
+      .time {
+        display: none;
+      }
+    }
+    @media (max-width: 380px) {
+      header {
+        gap: 4px;
+        padding: 0 5px;
+      }
+      header .resource {
+        font-size: 12px;
+        gap: 4px;
+      }
+      header h1.icon {
+        font-size: 14px;
+      }
+      header button {
+        width: 28px;
+        height: 28px;
+      }
+    }
+  </style>
+  <header>
+    <h1 class="icon" data-art="cat">硅基游戏社</h1>
+    <div class="resource">
+      <span class="icon" data-art="coin" title="工作室资金" id="money"><b>12,800</b></span
+      ><span class="icon" data-art="heart" title="粉丝" id="fans"><b>236</b></span>
+    </div>
+    <div class="time icon" data-art="sun"><span id="date">第 1 年　4 月 12 日</span></div>
+    <button class="icon" data-art="sound" id="sound" aria-label="音效" aria-pressed="true"></button
+    ><button class="icon" data-art="gear" aria-label="设置" id="settings"></button>
+  </header>
+  <main id="room">
+    <div id="floor">
+      <canvas id="office" width="480" height="270" aria-label="日落时的像素游戏工作室"></canvas>
+      <div id="crew"></div>
+    </div>
+    <aside class="panel" id="project">
+      <div class="line linehead">
+        <span class="icon" data-art="folder">当前项目</span
+        ><span class="lights"><i></i><i></i><i></i></span>
+      </div>
+      <canvas id="cover" width="168" height="80" aria-label="星际幸存者封面"></canvas>
+      <div class="line">
+        <h2>星际幸存者</h2>
+        <span class="tag" id="state">待试玩</span>
+      </div>
+      <div class="info">
+        <div class="line"><span>主策划</span><b id="leader"></b></div>
+        <div class="line" style="margin-top: 6px"><span>核心机制</span><b id="rule"></b></div>
+      </div>
+      <div>
+        <div class="line info">
+          <span>研发进度</span><strong style="color: var(--mint)" id="percent">100%</strong>
+        </div>
+        <div class="meter"></div>
+      </div>
+      <button class="button primary icon" id="launch" data-art="play">试玩游戏</button>
+    </aside>
+    <div id="toast" role="status" hidden></div>
+  </main>
+  <nav aria-label="工作室菜单">
+    <button class="button icon selected" id="home" data-art="home">工作室</button>
+    <button class="button icon" id="staff" data-art="people">员工</button>
+    <button class="button icon" id="hire" data-art="hire">招聘</button>
+    <button class="button icon" id="new" data-art="idea">立项</button>
+    <button class="button icon" id="library" data-art="cart">作品库</button>
+  </nav>
+  <dialog id="modal">
+    <div class="line">
+      <h2 id="heading"></h2>
+      <button class="close" aria-label="关闭">✕</button>
+    </div>
+    <section id="form">
+      <div class="line">
+        <span>选择主策划</span><small>项目预算 <b id="budget">100</b> 点</small>
+      </div>
+      <div id="options">
+        <button id="safe"><b>澄 · 稳健派</b>　60 点<small>三格护盾，撞上陨石时消耗一格。</small></button>
+        <button id="bold">
+          <b>焰 · 冒险派</b>　60 点<small>一格船体，擦边集能，满三格后可释放脉冲。</small>
+        </button>
+      </div>
+      <label for="idea">立项创意 · 飞船生存模板</label
+      ><input id="idea" value="驾驶飞船在陨石带生存 60 秒" maxlength="100" />
+      <p id="error" role="alert"></p>
+      <button class="button primary" id="build" style="width: 100%">立项研发</button>
+    </section>
+    <section id="progressView">
+      <progress max="4" id="progress" aria-label="研发进度"></progress>
+      <ol id="events" aria-live="polite"></ol>
+    </section>
+    <section id="more"></section>
+  </dialog>
+  <dialog id="arcade">
+    <div class="line">
+      <h2>星际幸存者</h2>
+      <button class="close" aria-label="返回工作室">✕</button>
+    </div>
+    <div class="line"><span id="mode"></span><span id="health"></span><span id="elapsed"></span></div>
+    <canvas id="game" width="620" height="340" aria-label="飞船生存关卡"></canvas>
+    <p id="hint"></p>
+    <p id="guide"></p>
+    <div id="start" class="controls">
+      <button class="button primary" id="play">开始试玩 · 60 秒</button
+      ><button id="quick" class="button">15 秒快演</button>
+    </div>
+    <div id="touch" class="controls" hidden>
+      <button class="button" data-key="ArrowLeft" aria-label="左移">←</button
+      ><button class="button" data-key="ArrowRight" aria-label="右移">→</button
+      ><button class="button" id="pulse" data-key=" " aria-label="释放脉冲" disabled>脉冲</button
+      ><button class="button" id="abort">取消本局</button>
+    </div>
+    <section id="result" hidden>
+      <p id="summary"></p>
+      <div id="versus">
+        <div class="block"><b>护盾版 · 澄</b><small id="last-safe"></small></div>
+        <div class="block"><b>反击版 · 焰</b><small id="last-bold"></small></div>
+      </div>
+      <div class="controls">
+        <button class="button primary" id="publish">模拟发行</button
+        ><button class="button" id="compare">换策划</button
+        ><button class="button" id="again">再来一局</button>
+      </div>
+    </section>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (s) => document.getElementById(s);
+    const candidates = {
+      safe: { name: "澄", mode: "护盾版", armor: 3, pulse: false, description: "三格护盾，靠走位躲避" },
+      bold: {
+        name: "焰",
+        mode: "反击版",
+        armor: 1,
+        pulse: true,
+        description: "一格船体，擦过陨石集能，三格能量触发脉冲",
+      },
+    };
+    function plan(req) {
+      if (!req.idea.trim()) throw Error("请先输入立项创意");
+      if (!candidates[req.planner] || req.budget < 60) throw Error("预算不足或尚未选策划");
+      const c = candidates[req.planner];
+      return {
+        idea: req.idea.trim(),
+        planner: req.planner,
+        team: [req.planner, "engineering", "art", "qa"],
+        seconds: 60,
+        seed: 1701,
+        armor: c.armor,
+        pulse: c.pulse,
+        palette: req.planner === "safe" ? "#96e9ff" : "#ffc16c",
+        mode: c.mode,
+      };
+    }
+    function validate(spec) {
+      if (
+        spec.seconds !== 60 ||
+        spec.armor < 1 ||
+        !Number.isInteger(spec.seed) ||
+        (spec.pulse && spec.armor !== 1)
+      )
+        throw Error("关卡规则校验失败");
+      return spec;
+    }
+    function settle(won, seconds) {
+      return Math.floor(seconds) * 3 + (won ? 150 : 0);
+    }
+    const cv = $("game"),
+      ctx = cv.getContext("2d"),
+      W = cv.width,
+      H = cv.height,
+      keys = new Set();
+    function log(role, text) {
+      const li = document.createElement("li"),
+        b = document.createElement("b");
+      b.textContent = role;
+      li.append(b, document.createTextNode(text));
+      $("events").append(li);
+    }
+    function pause(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+    function rng(seed) {
+      return () => {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+    function newRun(config, duration) {
+      return {
+        config,
+        duration,
+        random: rng(config.seed),
+        x: W / 2,
+        y: H - 47,
+        hp: config.armor,
+        energy: 0,
+        rocks: [],
+        time: 0,
+        spawnAt: 0.2,
+        last: null,
+        flash: 0,
+        invulnerable: 0,
+      };
+    }
+    function spawn(g) {
+      const r = 14 + g.random() * 12;
+      const slot = g.random();
+      g.rocks.push({
+        x: 25 + slot * (W - 50),
+        y: -r,
+        r,
+        speed: 136 + g.random() * 95,
+        scored: false,
+        hit: false,
+      });
+    }
+    // Seed 1701 allows three near misses before the first pulse at this position.
+    const demoLine = 196;
+    function firePulse() {
+      if (phase !== "playing" || !game.config.pulse || game.energy < 3) return;
+      game.rocks = [];
+      game.energy = 0;
+      game.flash = 0.24;
+      game.pulses = (game.pulses || 0) + 1;
+      beep(370);
+      hud(game);
+    }
+    function step(g, dt, controls) {
+      g.time += dt;
+      g.flash = Math.max(0, g.flash - dt);
+      g.invulnerable = Math.max(0, g.invulnerable - dt);
+      while (g.time >= g.spawnAt) {
+        spawn(g);
+        g.spawnAt += 0.55;
+      }
+      const dx =
+        (controls.has("ArrowRight") || controls.has("d") ? 1 : 0) -
+        (controls.has("ArrowLeft") || controls.has("a") ? 1 : 0);
+      g.x = Math.max(18, Math.min(W - 18, g.x + dx * 285 * dt));
+      if (g.duration === 15 && g.time < 2 && !dx && Math.abs(g.x - demoLine) <= 18) {
+        g.x = demoLine;
+      }
+      for (const r of g.rocks) {
+        r.y += r.speed * dt;
+        const dx = Math.abs(r.x - g.x),
+          dy = Math.abs(r.y - g.y);
+        const impact = Math.hypot(dx, dy) < r.r + 11;
+        if (impact && !r.hit) {
+          r.hit = true;
+          if (!g.invulnerable) {
+            g.hp--;
+            g.invulnerable = 1;
+          }
+        }
+        if (
+          !impact &&
+          g.config.pulse &&
+          !r.hit &&
+          !r.scored &&
+          dy < 12 &&
+          dx < r.r + 36 &&
+          dx > r.r + 11
+        ) {
+          r.scored = true;
+          g.near = (g.near || 0) + 1;
+          g.energy = Math.min(3, g.energy + 1);
+        }
+      }
+      g.rocks = g.rocks.filter((r) => r.y < H + 40 && !r.hit);
+      return g.hp <= 0 ? "lost" : g.time >= g.duration ? "won" : "playing";
+    }
+    // A 480 × 270 pixel room. Cache the scenery and animate only the working layer.
+    const room = $("office"),
+      scene = room.getContext("2d");
+    const background = document.createElement("canvas");
+    background.width = 480;
+    background.height = 270;
+    let p = background.getContext("2d");
+    const ink = "#1b1435",
+      cream = "#fff3ce",
+      wood = "#b96652";
+    function box(x, y, w, h, c) {
+      p.fillStyle = c;
+      p.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+    function edge(x, y, w, h, c, b = ink) {
+      box(x - 1, y - 1, w + 2, h + 2, b);
+      box(x, y, w, h, c);
+    }
+    function dot(x, y, r, c) {
+      for (let j = -r; j <= r; j++) {
+        let a = Math.round(Math.sqrt(r * r - j * j));
+        box(x - a, y + j, 2 * a + 1, 1, c);
+      }
+    }
+    function oval(x, y, w, h, c) {
+      for (let j = -h; j <= h; j++) {
+        let a = Math.round(w * Math.sqrt(1 - (j * j) / (h * h)));
+        box(x - a, y + j, 2 * a + 1, 1, c);
+      }
+    }
+    function glow(x, y, r, c) {
+      let g = p.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, c);
+      g.addColorStop(1, c.slice(0, 7) + "00");
+      box(x - r, y - r, 2 * r, 2 * r, g);
+    }
+    function sky(w, h, colors) {
+      const g = p.createLinearGradient(0, 0, 0, h);
+      colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
+      box(0, 0, w, h, g);
+    }
+    function stamp(x, y, rows, pal, s = 1) {
+      rows.split("/").forEach((row, j) =>
+        [...row].forEach((a, i) => {
+          if (pal[a]) box(x + i * s, y + j * s, s, s, pal[a]);
+        }),
+      );
+    }
+    const icons = {
+      cat: "..aa..........aa/..aba........aba/..abbaaaaaaaabba/..abbbbbbbbbbbba/.abbbbbbbbbbbbbba/.abccccccccccccba/.abccddccccddccba/.abccddccccddccba/.abccddccccddccba/.abccccccccccccba/..abbbbbbbbbbbba/...aabbbbbbbbbaa/.....aaaaaaaaa",
+      coin: ".....aaaaaa/...aabbbbbbaa/..abdddddddcba/.abddbbbbbbbcba/.abdbbeeeebbcba/abdbbeedddebbcba/abdbbeedddebbcba/abdbbeedddebbcba/abdbbeedddebbcba/abdbbeedddebbcba/.abdbbeeeebbcba/.abdbbbbbbbbcba/..abccccccccba/...aabbbbbbaa/.....aaaaaa",
+      heart:
+        "................ /..aaaa....aaaa/.abbbba..abbbba/abddbbbaabbbbbba/abddebbbbbbbbbba/abdebbbbbbbbbcca/abbbbbbbbbbbbcca/abbbbbbbbbbbccca/.abbbbbbbbbccca/..abbbbbbbccca/...abbbbbccca/....abbbccca/.....abccca/......acca/.......aa",
+      sun: ".......bb/...b...bb...b/....b......b/......aaaa/.....abbbba/....abddddba/...abddddddba/bb.abddddddba.bb/bb.abddddddba.bb/...abddddddba/....abddddba/.....abbbba/......aaaa/....b......b/...b...bb...b/.......bb",
+      sound:
+        "............/........a/.......ba...b/......bba....b/.....bbba.b...b/.aaabbbba..b..b/.abbbbbba..b..b/.abbbbbba..b..b/.abbbbbba..b..b/.aaabbbba..b..b/.....bbba.b...b/......bba....b/.......ba...b/........a",
+      mute: "./........a/.......ba/......bba/.....bbba/.aaabbbba.b...b/.abbbbbba..b.b/.abbbbbba...b/.abbbbbba..b.b/.aaabbbba.b...b/.....bbba/......bba/.......ba/........a",
+      gear: "....../......bbbb/..bb..bbbb..bb/.bbbbbbbbbbbbbb/..bbbbbbbbbbbb/...bbbbccbbbb/..bbbccccccbbb/.bbbbcc..ccbbbb/.bbbbcc..ccbbbb/..bbbccccccbbb/...bbbbccbbbb/..bbbbbbbbbbbb/.bbbbbbbbbbbbbb/..bb..bbbb..bb/......bbbb",
+      folder:
+        "././.aaaaaa/abbbbbba/abbbbbbbaaaaaa/abcccccccccccba/abdddddddddddba/abaaaaaaaaaaaaa/aabbbbbbbbbbbbba/aabdddddddddddba/aabbbbbbbbbbbbba/aabbbbbbbbbbbbba/aabbbbbbbbbbbbba/aaccccccccccccca/..aaaaaaaaaaaaa",
+      play: "./...aa/...aaaa/...aaaaaa/...aaaaaaaa/...aaaaaaaaaa/...aaaaaaaaaaaa/...aaaaaaaaaaaa/...aaaaaaaaaa/...aaaaaaaa/...aaaaaa/...aaaa/...aa",
+      home: ".......aa/......abba/.....abbbba.aa/....abbbbbbaaa/...abbbbbbbbba/..abbbddddbbba/.abbbddddddbbba/abbcddddddddcbba/aaacdddeedddcaaa/..acdddeedddca/..acddddddddca/..acddaaaaddca/..acddaeeaddca/..acddaeeaddca/..acccaeeaccca/..aaaaaaaaaaaa",
+      people:
+        "..../....aaaa/...abbbba.aaa/..abbbbbbaeeea/..abbbccbaeeea/..abcccccaddda/..acacacadadada/..acccccadddda/...acccca.aaa/...aaaaaaeeeeeaa/..addbbddaeeeeea/.adddbbdddaeeeea/.addddddddaeeeca/.acddddddcaeeeca/.aaaaaaaaaaaaaa",
+      hire: "...aaaaaa/..abbbbbba/..abbbbbba/.aaaaaaaaaaa/.addddddddda/.addcccdddda/.addcccdddda/.addddddddda/.adbbbbddaaaaa/.addddddaeeeeea/.adbbbaeedddeeea/.addddaeeddddeea/.addddaeedddeeea/.aaaaaaeeeeeeea/.......aaaaaaa",
+      idea: ".....aaaaaa/....abddddba/...abddddddba/..abddbbbbbbba/..abdbbbbbbbba/..abbbbbbbbbba/..abbbccccbbba/..abbbcbccbbba/...abbbccbbba/....abbccbba/.....abccba/.....aaaaaa/.....aeeeee/.....aaaaaa/......aeea/.......aa",
+      cart: ".aaaaaaaaaaaaaa/.abbbbbbbbbbbba/.abaddddddddaba/.abaccccccccaba/.abaccccccccaba/.abaaccddccaaba/.abaccccccccaba/.abaaaaaaaaaaba/.abbbbbbbbbbbba/.abbbbbaabbbbba/.abbbbabbabbbba/.abbbaabbaabbba/.abbbbbbbbbbbba/..abaaaaaaaaaba/..acccccccccca/..aaaaaaaaaaaa",
+    };
+    const palettes = {
+      cat: ["#201833", "#ffc553", "#312945", "#fff3a0"],
+      heart: [ink, "#ff6981", "#c63863", "#fff1ce", "#ffabb1"],
+      sound: [ink, "#dddafa"],
+      mute: [ink, "#dddafa"],
+      gear: [ink, "#dddafa", "#9896ca"],
+      sun: ["#ffb047", "#ffe089", "#ffbc56", "#ffcf60"],
+      home: [ink, "#ff705a", "#b75144", "#ffefb2", "#6b99b9"],
+      people: [ink, "#58c9ed", "#ffdbb1", "#457cc5", "#ef8dbd"],
+      hire: [ink, "#dc9260", "#735684", "#fff4cd", "#55ce9a"],
+      idea: [ink, "#ffcc47", "#d97a3f", "#fff1af", "#9fadd0"],
+      cart: [ink, "#a687ed", "#6852ad", "#7aeee0"],
+    };
+    function icon(el, id) {
+      let old = p;
+      let c = el.querySelector("canvas");
+      if (!c) {
+        c = document.createElement("canvas");
+        c.width = c.height = 18;
+        el.prepend(c);
+      }
+      p = c.getContext("2d");
+      p.clearRect(0, 0, 18, 18);
+      let [a, b, d, e, f] = palettes[id] || [ink, "#ffcc4b", "#d47b36", "#fff39c", "#ec9c31"];
+      stamp(1, 1, icons[id], { a, b, c: d, d: e, e: f });
+      p = old;
+    }
+    document.querySelectorAll("[data-art]").forEach((el) => icon(el, el.dataset.art));
+    function sparkle(x, y, c) {
+      box(x - 1, y, 3, 1, c);
+      box(x, y - 1, 1, 3, c);
+    }
+    function ship(x, y, s = 1, c = "#63e6f6") {
+      stamp(
+        x - 9 * s,
+        y - 11 * s,
+        ".........a/........ada/........ada/.......addda/.......addda/......addddda/......adbbbea/.....adbcccbea/.....adbcccbea/..a..adbcccbea..a/..a.addebbbedda.a/..aadddddeeddddaa/.adddddeeceeddddda/.adddeeeeaceeeddda/adddeeeaa.aaeeeddda/addeaaabb.bbbaaeeda/aeaa..abb.bba..aaea/aa....aaaaaaa....aa/......efffffe/......fffffff/.......fdedf/.......fdedf/........fef/........fff/.........f",
+        { a: ink, b: "#424483", c, d: "#fff7d4", e: "#fa7757", f: "#ffb63d" },
+        s,
+      );
+    }
+    const cosmos = document.createElement("canvas");
+    function cover() {
+      p = $("cover").getContext("2d");
+      const r = rng(814);
+      sky(168, 80, ["#0e1237", "#3b256d", "#af5183", "#ff977b"]);
+      for (let i = 0; i < 180; i++)
+        box(r() * 168, r() * 80, r() < 0.85 ? 1 : 2, 1, r() < 0.6 ? "#fbd0c4" : "#b299d7");
+      for (let i = 0; i < 25; i++) box(r() * 168, 30 + r() * 48, r() * 45, 1, "#ff958847");
+      glow(48, 39, 48, "#ff879a88");
+      dot(48, 40, 29, "#ffeba4");
+      dot(48, 41, 28, "#ff9667");
+      p.save();
+      p.beginPath();
+      p.arc(48, 41, 28, 0, 7);
+      p.clip();
+      for (let i = 0; i < 65; i++)
+        box(12 + r() * 54, 14 + r() * 44, 5 + r() * 36, 1 + r() * 3, r() < 0.4 ? "#f57365" : "#ffba72");
+      dot(40, 52, 31, "#b64b76");
+      dot(36, 56, 31, "#653576");
+      dot(33, 61, 32, "#39295f");
+      p.restore();
+      for (let i = 0; i < 120; i++) box(1 + i, 51 - i * 0.23, 2, 1, i < 65 ? "#ffb98b" : "#ffeb94");
+      for (let i = 0; i < 7; i++) sparkle(r() * 167, r() * 68, cream);
+      [
+        [4, 10, 6],
+        [149, 10, 4],
+        [130, 50, 3],
+        [146, 65, 6],
+        [164, 56, 12],
+        [16, 66, 9],
+        [32, 77, 13],
+        [72, 69, 4],
+        [88, 21, 2],
+      ].forEach(([x, y, n]) => {
+        dot(x, y, n, "#ff9676");
+        dot(x - 1, y + 1, n, "#3a295d");
+        dot(x - 2, y + 2, Math.floor(n * 0.8), ink);
+      });
+      p.save();
+      cosmos.width = 168;
+      cosmos.height = 80;
+      cosmos.getContext("2d").drawImage($("cover"), 0, 0);
+      p.translate(101, 39);
+      p.rotate(0.64);
+      glow(1, 25, 24, "#ff9058af");
+      ship(0, 0, 2);
+      p.restore();
+      p = background.getContext("2d");
+    }
+    function pot(x, y, big = 1) {
+      p.save();
+      p.translate(x, y);
+      p.scale(big, big);
+      stamp(
+        -8,
+        -21,
+        "...g....e../...eg..ee...g/.g..eg.eg..eg/.eg.eggg..eg/..eg.geg.geg/...eggggge./gg..gggeggg...g/.eggg.geg..egg/...gggeggeg/..g..gegggeggg/.g..gggegg..e/...gg.gegg/......ggg/.aaaaaaaaaaaaa/.abbbbbbbbbbba/.accccccccccda/..abbbbbbbbda/..abbbbbbbbda/..abbbbbbccda/..accccccccda/...aaaaaaaaa",
+        { g: "#23655d", e: "#62b565", a: ink, b: "#f5ae77", c: "#c36658", d: "#813f53" },
+      );
+      p.restore();
+    }
+    function lamp(x, h) {
+      box(x, 0, 2, h, ink);
+      edge(x - 3, h - 4, 8, 5, "#63415e");
+      for (let i = 0; i < 6; i++) box(x - i - 4, h + i, 10 + i * 2, 1, i === 5 ? ink : "#302641");
+      box(x - 8, h + 6, 18, 2, "#ffc16d");
+      box(x - 5, h + 6, 12, 3, cream);
+      glow(x, h + 10, 27, "#ffae4d8a");
+    }
+    function shelves(x, y) {
+      edge(x, y, 38, 64, "#733b48");
+      box(x, y, 38, 2, "#e79058");
+      let r = rng(513);
+      for (let a = 0; a < 4; a++) {
+        let yy = y + 4 + a * 15;
+        edge(x + 2, yy, 34, 12, "#322041");
+        box(x + 2, yy + 13, 34, 1, "#db7856");
+        for (let i = 4; i < 33; i += 4) {
+          let h = 6 + Math.floor(r() * 6);
+          box(
+            x + i,
+            yy + 12 - h,
+            3,
+            h,
+            ["#a4465b", "#6a76ac", "#4a9194", "#db8855", "#efa664"][Math.floor(r() * 5)],
+          );
+          box(x + i, yy + 14 - h, 3, 1, "#ffdfa08a");
+        }
+      }
+      pot(x + 29, y);
+      edge(x + 4, y - 10, 14, 9, "#4d496f");
+      box(x + 6, y - 8, 10, 5, "#f99069");
+      box(x + 9, y - 7, 4, 3, cream);
+    }
+    function paintRoom() {
+      const r = rng(1509);
+      sky(480, 89, ["#6449a7", "#dc699e", "#ff9974", "#ffdc92"]);
+      glow(159, 53, 70, "#ffb44faf");
+      dot(159, 53, 16, "#ffda83");
+      dot(159, 53, 14, "#fff4a8");
+      for (let i = 0; i < 85; i++) {
+        let x = r() * 480,
+          y = 7 + r() * 52;
+        box(x, y, 1, 1, cream);
+      }
+      for (let i = 0; i < 30; i++) {
+        let x = Math.floor(r() * 490) - 25,
+          y = Math.floor(r() * 52) + 7;
+        for (let a = 0; a < 6; a++) {
+          let u = r() * 30;
+          box(
+            x + u,
+            y + Math.round(u / 18) - (a % 3),
+            3 + r() * 22,
+            1 + r() * 2,
+            a % 3 === 0 ? "#ffbb9e99" : "#ff998d99",
+          );
+        }
+      }
+      for (let j = 0; j < 3; j++) {
+        let x = -3;
+        while (x < 480) {
+          const w = 6 + Math.floor(r() * 16),
+            h = 6 + Math.floor(r() * 29),
+            y = 65 + j * 12 - h + (Math.abs(x - 159) < 40 ? 13 : 0);
+          const wall = ["#ae547d", "#704276", "#403560"][j];
+          box(x, y, w, 102 - y, wall);
+          box(x + w - 2, y, 2, 102 - y, "#33295744");
+          box(x + 2, y - 3, w / 2, 3, wall);
+          box(x, y, 1, 102 - y, "#ffac8980");
+          if (r() < 0.35) {
+            box(x + 4, y - 13, 1, 12, wall);
+            box(x + 4, y - 14, 1, 1, "#ffdc95");
+          }
+          for (let f = y + 3; f < 94; f += 4)
+            for (let k = x + 2; k < x + w - 2; k += 4)
+              if (r() < 0.65) box(k, f, 2, 2, r() < 0.42 ? "#ffc877" : "#fa9d9c66");
+          x += w + 2;
+        }
+      }
+      for (let i = 0; i < 480; i += 62) {
+        box(i, 0, 5, 101, ink);
+        box(i + 1, 0, 2, 101, "#503059");
+        box(i + 5, 0, 1, 101, "#ffbe8399");
+        for (let j = 1; j < 54; j++) box(i + 5 + j, 28 - j, 3, 53, "#fffff00b");
+      }
+      box(0, 26, 480, 3, "#332346");
+      box(0, 29, 480, 1, "#dd7865");
+      box(0, 85, 480, 26, "#643a56");
+      box(0, 86, 480, 7, "#271936");
+      box(0, 86, 480, 2, "#fb945e");
+      box(0, 88, 480, 2, "#a55750");
+      for (let x = 0; x < 480; x += 16) {
+        box(x, 93, 1, 15, "#33203d");
+        box(x + 1, 93, 1, 15, "#9f5055");
+      }
+      box(0, 104, 480, 6, ink);
+      box(0, 105, 480, 3, "#824354");
+      for (let j = 0; j < 17; j++) {
+        let y = 110 + j * 10;
+        box(0, y, 480, 10, "#6f3949");
+        for (let x = -(j * 29) % 67; x < 480; x += 67) {
+          box(x, y, 66, 9, ["#ae5e50", "#bb6951", "#c17556", "#b46554", "#a85751"][Math.floor(r() * 5)]);
+          box(x, y, 66, 1, "#ffb46b78");
+          for (let i = 0; i < 11; i++)
+            box(x + r() * 52, y + 2 + r() * 6, 2 + r() * 12, 1, r() < 0.5 ? "#ffb37849" : "#6d294434");
+          box(x + 2, y + 4, 1, 1, "#763947");
+        }
+      }
+      box(0, 110, 480, 3, "#32152c66");
+      for (let i = 0; i < 96; i++) {
+        let d = Math.round(i / 2);
+        box(60 - d, 110 + i, 58, 1, "#ffcc6730");
+        box(127 - d, 110 + i, 55, 1, "#ffde7833");
+        box(191 - d, 110 + i, 55, 1, "#ffcc6728");
+      }
+      box(0, 0, 480, 8, "#2e203e");
+      box(0, 6, 480, 2, ink);
+      box(0, 8, 480, 1, "#bc5f56");
+      for (let x of [0, 309, 435]) {
+        edge(x, 0, 26, 106, "#58304d");
+        for (let j = 0; j < 11; j++) {
+          box(x + 1, j * 10, 24, 1, "#402342");
+          box(x + (j % 2 ? 9 : 19), j * 10, 1, 10, "#402342");
+        }
+        box(x + 1, 0, 2, 106, "#9e5456");
+      }
+      lamp(64, 13);
+      lamp(250, 13);
+      lamp(412, 13);
+      for (let x of [8, 28, 98, 192, 288, 326, 379, 465]) {
+        for (let i = 0; i < 5; i++) {
+          let X = x + i * 3,
+            h = 5 + r() * 22;
+          box(X, 0, 1, h, "#26384a");
+          for (let j = 0; j < h; j += 4) {
+            box(X - 2, j, 3, 4, "#21575a");
+            box(X, j + 2, 3, 3, "#438965");
+            box(X - 2, j, 2, 1, "#75a95b");
+          }
+        }
+      }
+      edge(311, 33, 22, 27, cream);
+      box(313, 35, 18, 23, "#41326a");
+      dot(322, 43, 6, "#fb6b54");
+      box(313, 49, 18, 9, "#287790");
+      box(316, 54, 12, 1, cream);
+      shelves(2, 52);
+      shelves(316, 66);
+      pot(34, 137, 2);
+      pot(304, 113, 2);
+      pot(197, 87);
+      pot(107, 87);
+      edge(141, 80, 27, 6, "#9e4b57");
+      box(145, 77, 21, 3, "#e4a963");
+      box(142, 79, 19, 2, "#f6cf88");
+      for (let x of [128, 265]) {
+        edge(x, 72, 10, 14, "#513053");
+        dot(x + 5, 79, 3, "#efb677");
+      }
+      pot(136, 112);
+      edge(7, 155, 33, 55, "#3d335b");
+      edge(9, 156, 29, 10, "#bd4d69");
+      box(11, 158, 25, 5, "#f9a672");
+      edge(10, 169, 27, 22, "#3c7591");
+      for (let j = 0; j < 2; j++)
+        for (let i = 0; i < 5; i++) {
+          box(
+            12 + i * 5,
+            171 + j * 10,
+            3,
+            7,
+            ["#f38052", "#ffcb67", "#68b6cd", "#d55565", "#b894e2"][i],
+          );
+          box(12 + i * 5, 173 + j * 10, 3, 2, cream);
+        }
+      box(11, 192, 25, 1, "#8d7397");
+      edge(11, 199, 17, 6, ink);
+      box(32, 195, 4, 3, "#83e899");
+      pot(324, 197, 2);
+      for (let x of [47, 223, 389]) {
+        edge(x, 245, 77, 30, "#6b3e59");
+        edge(x + 2, 244, 72, 12, "#b45d66");
+        box(x + 3, 245, 70, 2, "#e58568");
+        for (let i = 0; i < 3; i++) edge(x + 2 + i * 24, 258, 22, 10, "#8d4c62");
+        edge(x - 4, 251, 8, 20, "#633451");
+        edge(x + 71, 251, 8, 20, "#633451");
+      }
+      pot(22, 269, 3);
+      pot(449, 268, 3);
+      edge(145, 252, 56, 18, "#502c46");
+      box(145, 252, 56, 3, "#df835c");
+      box(145, 255, 56, 9, "#a85851");
+      pot(155, 255);
+      edge(168, 249, 15, 9, "#d99d71");
+      box(170, 250, 11, 6, "#ffe4a6");
+      edge(188, 249, 5, 6, "#fc9767");
+      box(0, 258, 480, 16, "#24133833");
+    }
+    const workers = [
+      {
+        name: "澄",
+        job: "策划",
+        x: 94,
+        y: 124,
+        hair: "#538ee3",
+        shine: "#83dff9",
+        coat: "#5680cc",
+        task: "规划护盾和生存规则",
+      },
+      {
+        name: "小林",
+        job: "程序",
+        x: 235,
+        y: 124,
+        hair: "#52427b",
+        shine: "#9574c6",
+        coat: "#4a9d9a",
+        task: "实现飞船移动和陨石波次",
+      },
+      {
+        name: "米粒",
+        job: "美术",
+        x: 94,
+        y: 205,
+        hair: "#e16b5c",
+        shine: "#ffb77a",
+        coat: "#df5a73",
+        task: "绘制飞船与星球",
+      },
+      {
+        name: "阿布",
+        job: "测试",
+        x: 235,
+        y: 205,
+        hair: "#4c8667",
+        shine: "#88e4ac",
+        coat: "#ed9c4a",
+        task: "检查护盾和脉冲能量",
+      },
+    ];
+    function avatar(w, x, y, t, id) {
+      const bob = Math.floor(t / 6 + id) % 2,
+        blink = (t + id * 17) % 43 < 2;
+      p.save();
+      p.translate(x, y + bob);
+      const dark = "#38213f",
+        skin = "#ffce96",
+        shade = "#ca7258",
+        hair = w.hair,
+        hi = w.shine;
+      edge(-12, -20, 24, 28, "#3c2f56");
+      box(-11, -19, 22, 3, "#766196");
+      if (id === 2) {
+        dot(-12, -24, 7, ink);
+        dot(-12, -24, 6, hair);
+        box(-15, -29, 5, 2, hi);
+        box(-10, -28, 4, 4, "#ffda6c");
+      }
+      edge(-9, -9, 18, 13, w.coat);
+      box(-3, -9, 6, 10, cream);
+      stamp(
+        -12,
+        -30,
+        ".......aaaaaaa/....aaabbbbbbbbaa/...abbdddddbbbbbba/..abdddbbbbbddbbbba/.abdbbbbbbbbbbbbbbaa/.abbbbbbbbbbbbbbbbbba/abbbbbbbbbbbbbbbbbbbba/abbbbbbbbbbbbbbbbbbbba/abbbbbbbbbbbbbbbbbbbba/abbbbbbbbbbbbbbbbbbbba/abbbbbbbffbbbfbbffbbba/abbbbbbfefbbbfbbfffbba/abbbbbbfefebfffbffffba/abbbbfffffffffffffffa/abbbffffffffffffffffa/afeabfffffffffffffffa/afeabfffffffffffffffa/.aeabfffffffffffffffa/..aabffffffffffffffa/..abbeefffffffffffea/...abbeeeeeeeeeeeea/.....aaaaaaaaaaaaa",
+        { a: ink, b: hair, d: hi, f: skin, e: shade },
+      );
+      for (let eye of [-2, 6]) {
+        box(eye, -16, 2, blink ? 1 : 4, ink);
+        if (!blink) box(eye, -16, 1, 1, cream);
+        box(eye - 2, -12, 3, 1, "#fa886b");
+      }
+      box(2, -11, 2, 1, dark);
+      if (id === 1) {
+        for (let i of [-5, 4]) {
+          box(i, -17, 7, 1, ink);
+          box(i, -12, 7, 1, ink);
+          box(i, -17, 1, 5, ink);
+          box(i + 6, -17, 1, 5, ink);
+        }
+        box(1, -16, 3, 1, ink);
+      }
+      if (id === 3) {
+        edge(-12, -25, 23, 4, "#47875c");
+        edge(-6, -22, 21, 2, "#99d964");
+        box(4, -26, 3, 3, "#fff1af");
+      }
+      if (id === 0 || id === 1) {
+        box(-11, -26, 2, 10, ink);
+        box(-10, -28, 2, 6, ink);
+        box(-8, -30, 3, 3, ink);
+        box(-6, -31, 13, 2, ink);
+        edge(-13, -18, 6, 9, dark);
+        box(-12, -17, 4, 7, hi);
+        box(-11, -15, 2, 3, cream);
+      }
+      p.restore();
+    }
+    function desk(w, id, t) {
+      const { x, y } = w;
+      p.save();
+      p.translate(x, y);
+      oval(0, 17, 54, 9, "#52243b88");
+      box(-43, 10, 85, 9, "#4a223dd6");
+      edge(-41, 5, 8, 14, "#743d48");
+      edge(33, 5, 8, 14, "#743d48");
+      edge(-40, 6, 80, 5, "#93484a");
+      edge(-34, 9, 19, 12, "#6f3c4b");
+      for (let j = 0; j < 2; j++) {
+        box(-33, 10 + j * 5, 17, 4, "#bb654e");
+        box(-27, 11 + j * 5, 6, 1, "#ffbe6d");
+      }
+      edge(22, 6, 10, 15, "#322840");
+      box(24, 10, 6, 1, "#725676");
+      box(24, 17, 2, 1, w.shine);
+      avatar(w, -9, -2, t, id);
+      edge(-45, -2, 90, 10, "#d88055");
+      box(-45, -2, 90, 2, "#ffc777");
+      box(-45, 6, 90, 2, "#9a4850");
+      edge(-15, 0, 23, 4, "#564a68");
+      for (let i = 0; i < 8; i++) box(-14 + i * 2, 1, 1, 1, "#c49792");
+      for (let i = 0; i < 2; i++) edge(-14 + i * 10, -2 + ((t + i) % 2), 6, 3, "#ffc187");
+      edge(12, -4, 13, 7, "#514369");
+      box(16, -8, 5, 10, "#383051");
+      box(12, 2, 13, 1, "#9285a3");
+      edge(5, -21, 27, 17, "#29203e");
+      box(5, -21, 27, 1, "#897597");
+      box(7, -19, 23, 12, "#243254");
+      box(8, -19, 21, 1, "#494677");
+      if (id === 2) {
+        box(8, -18, 21, 11, "#6a506b");
+        dot(18, -13, 5, "#ff996d");
+        dot(16, -12, 4, "#d3646e");
+        box(9, -9, 19, 1, "#e68c95");
+      } else if (id === 3) {
+        sparkle(10, -14, cream);
+        sparkle(21, -17, cream);
+        box(17, -14, 2, 5, w.shine);
+        box(15, -11, 6, 2, w.shine);
+        box(17, -9, 2, 2, "#fe794c");
+      } else
+        for (let j = 0; j < 5; j++)
+          box(
+            9 + (j % 2) * 3,
+            -18 + j * 2,
+            4 + ((j * 3 + Math.floor(t / 4)) % 10),
+            1,
+            [w.shine, "#ffd989", "#e789b2"][j % 3],
+          );
+      box(28, -5, 2, 1, "#8be0b4");
+      glow(13, -13, 19, w.shine + "35");
+      if (id === 1 || id === 2) pot(-31, 3);
+      else {
+        edge(-36, -3, 14, 6, "#594878");
+        box(-36, -2, 14, 2, cream);
+        edge(-34, -6, 13, 3, "#cf5b56");
+        box(-33, -5, 11, 1, "#ffe9aa");
+      }
+      edge(35, -4, 6, 7, id % 2 ? "#f6e2b8" : "#53a7a6");
+      box(36, -4, 4, 1, "#783d46");
+      box(41, -3, 2, 4, cream);
+      box(38 + (t % 2), -8 - (t % 4), 1, 3, "#fff4c485");
+      p.restore();
+    }
+    function animate(t) {
+      p = scene;
+      scene.drawImage(background, 0, 0);
+      for (let i = 0; i < 15; i++) {
+        const x = (i * 83 + Math.floor(t * 0.35)) % 468,
+          y = 12 + ((i * 17 + Math.floor(t * 0.18)) % 173);
+        if ((t + i) % 9 < 3) box(x, y, 1, 1, "#ffeaa4cc");
+      }
+      workers.forEach((w, i) => desk(w, i, t));
+    }
+    function seats() {
+      $("crew").replaceChildren();
+      workers.forEach((w, i) => {
+        let button = document.createElement("button");
+        button.className = "staff";
+        button.style.cssText =
+          "--color:" + w.shine + ";left:" + w.x / 4.8 + "%;top:" + (w.y - 7) / 2.7 + "%";
+        button.innerHTML = "<span><b>" + w.job + "</b>" + w.name + "</span>";
+        button.onclick = () => inspect(i);
+        $("crew").append(button);
+      });
+      const bubble = document.createElement("div");
+      bubble.id = "bubble";
+      bubble.textContent = "老板，能玩了！";
+      $("crew").append(bubble);
+    }
+    function hud(g) {
+      const ready = phase === "playing" && g.config.pulse && g.energy === 3;
+      $("pulse").disabled = !ready;
+      $("pulse").classList.toggle("pulse-ready", ready);
+      $("pulse").textContent = ready ? "脉冲就绪" : "脉冲";
+      if (phase === "playing" && g.config.pulse)
+        $("hint").textContent = ready
+          ? "能量满了！按空格或点「脉冲就绪」。"
+          : g.pulses
+            ? "已释放 " + g.pulses + " 次脉冲，继续躲避。"
+            : "贴近陨石攒能，满 3 格触发脉冲。";
+      $("elapsed").textContent = Math.min(g.duration, Math.floor(g.time)) + " / " + g.duration + "s";
+      $("health").textContent = g.config.pulse
+        ? "船体 " + Math.max(0, g.hp) + " · 能量 " + g.energy + "/3"
+        : "护盾 " + Math.max(0, g.hp);
+    }
+    const storageKey = "silicon.studio.demo.v1";
+    const data = {
+      idea: $("idea").value,
+      planner: "safe",
+      results: {},
+      archive: [],
+      money: 12800,
+      fans: 236,
+      days: 0,
+      published: false,
+      sound: true,
+      motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    };
+    let persistent = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (
+        saved &&
+        [saved, ...(Array.isArray(saved.archive) ? saved.archive : [])].every(
+          (entry) =>
+            ["safe", "bold"].includes(entry?.planner) &&
+            typeof entry.idea === "string" &&
+            entry.idea.trim(),
+        ) &&
+        Array.isArray(saved.archive) &&
+        saved.results &&
+        typeof saved.results === "object" &&
+        [saved.days, saved.money, saved.fans].every(Number.isFinite)
+      ) {
+        for (const key of Object.keys(data)) {
+          if (typeof saved[key] === typeof data[key]) data[key] = saved[key];
+        }
+      }
+    } catch {
+      persistent = false;
+    }
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        persistent = true;
+      } catch {
+        persistent = false;
+        toast("无法写入存档，本次进度仅在页面内保留。");
+      }
+    }
+    let spec = validate(plan({ idea: data.idea, planner: data.planner, budget: 100 }));
+    let picked,
+      game,
+      frame,
+      phase = "ready",
+      soundContext,
+      timer;
+    function beep(hz = 510) {
+      if (!data.sound || !window.AudioContext) return;
+      soundContext ??= new AudioContext();
+      if (soundContext.state === "suspended") soundContext.resume();
+      const osc = soundContext.createOscillator(),
+        gain = soundContext.createGain();
+      osc.frequency.value = hz;
+      osc.type = "triangle";
+      gain.gain.value = 0.065;
+      gain.gain.exponentialRampToValueAtTime(0.0001, soundContext.currentTime + 0.14);
+      osc.connect(gain).connect(soundContext.destination);
+      osc.start();
+      osc.stop(soundContext.currentTime + 0.15);
+    }
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (e.target.closest("button") && !e.target.closest("#sound")) beep();
+      },
+      true,
+    );
+    function toast(note) {
+      clearTimeout(timer);
+      $("toast").textContent = note;
+      $("toast").hidden = false;
+      timer = setTimeout(() => ($("toast").hidden = true), 2400);
+    }
+    function show(title, screen = "more") {
+      $("heading").textContent = title;
+      for (let key of ["form", "progressView", "more"]) $(key).hidden = key !== screen;
+      $("more").replaceChildren();
+      if (!$("modal").open) $("modal").showModal();
+      $("modal").scrollTop = 0;
+    }
+    function item(title, detail) {
+      const result = document.createElement("div");
+      result.className = "block";
+      let text = document.createElement("b"),
+        sub = document.createElement("small");
+      text.textContent = title;
+      sub.textContent = detail;
+      result.append(text, sub);
+      $("more").append(result);
+      return result;
+    }
+    function action(label, fn) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.className = "button";
+      b.style.cssText = "width:100%;margin-top:12px";
+      b.onclick = fn;
+      $("more").append(b);
+    }
+    function inspect(index) {
+      show(index == null ? "工作室成员" : "员工档案");
+      workers.forEach((w, i) => {
+        if (index == null || i === index) item(w.name + " · " + w.job, w.task);
+      });
+      action("招聘主策划", () => project(true));
+    }
+    function project(hire = false, next = data.planner) {
+      show(hire ? "招聘主策划" : "新项目立项", "form");
+      $("idea").value = data.idea;
+      $("error").textContent = "";
+      $("build").textContent = "立项研发";
+      choose(next);
+    }
+    function choose(key) {
+      picked = key;
+      for (let id of ["safe", "bold"]) $(id).setAttribute("aria-pressed", String(key === id));
+      $("budget").textContent = "100（预留 60）";
+    }
+    function paintStats() {
+      $("money").querySelector("b").textContent = data.money.toLocaleString("en-US");
+      $("fans").querySelector("b").textContent = data.fans.toLocaleString("en-US");
+      let date = new Date(2026, 3, 12 + data.days);
+      $("date").textContent =
+        "第 " +
+        (date.getFullYear() - 2025) +
+        " 年　" +
+        (date.getMonth() + 1) +
+        " 月 " +
+        date.getDate() +
+        " 日";
+      $("state").textContent = data.published ? "已发行" : "待试玩";
+      $("leader").textContent = data.planner === "safe" ? "澄 · 稳健派" : "焰 · 冒险派";
+      $("rule").textContent = spec.pulse ? "擦边脉冲" : "三格护盾";
+      Object.assign(
+        workers[0],
+        spec.pulse
+          ? {
+              name: "焰",
+              hair: "#dc5546",
+              shine: "#ffae54",
+              coat: "#d25147",
+              task: "设计擦边集能与脉冲反击",
+            }
+          : {
+              name: "澄",
+              hair: "#538ee3",
+              shine: "#83dff9",
+              coat: "#5680cc",
+              task: "规划护盾和生存规则",
+            },
+      );
+      seats();
+      animate(0);
+      soundIcon();
+      if (data.published) $("bubble").textContent = "发行成功啦！";
+    }
+    function soundIcon() {
+      icon($("sound"), data.sound ? "sound" : "mute");
+      $("sound").setAttribute("aria-pressed", String(data.sound));
+    }
+    function progress(step) {
+      $("progress").value = step;
+      $("percent").textContent = 25 * step + "%";
+      document.querySelector(".meter").innerHTML = "<i></i>".repeat(20);
+      document.querySelectorAll(".meter i").forEach((bar, i) => {
+        if (i >= step * 5) bar.style.visibility = "hidden";
+      });
+    }
+    async function build() {
+      if (phase === "build") return;
+      let planned;
+      try {
+        planned = plan({ idea: $("idea").value, planner: picked, budget: 100 });
+      } catch (error) {
+        $("error").textContent = error.message;
+        $("build").textContent = "重试";
+        $("idea").focus();
+        return;
+      }
+      phase = "build";
+      show("研发动态", "progressView");
+      $("modal").querySelector(".close").disabled = true;
+      $("state").textContent = "研发中";
+      $("events").replaceChildren();
+      try {
+        const c = candidates[picked];
+        log("策划 · " + c.name, c.description);
+        progress(1);
+        await pause(480);
+        const built = { ...planned };
+        log("程序", "配置" + built.mode + "，复用相同的陨石波次");
+        progress(2);
+        await pause(480);
+        log("美术", built.pulse ? "装配橙色脉冲引擎" : "装配蓝色护盾");
+        progress(3);
+        await pause(480);
+        spec = validate(built);
+        log("测试", "已核对 60 秒目标、护盾数和关卡种子");
+        progress(4);
+        await pause(480);
+        if (data.idea !== spec.idea) data.results = {};
+        Object.assign(data, { idea: spec.idea, planner: spec.planner, published: false });
+        $("modal").close();
+        save();
+        beep(880);
+      } catch (error) {
+        project(false, picked);
+        $("error").textContent = error.message;
+        $("build").textContent = "重试";
+      } finally {
+        phase = "ready";
+        progress(4);
+        paintStats();
+        $("modal").querySelector(".close").disabled = false;
+      }
+    }
+    function library() {
+      show("作品库");
+      if (!data.archive.length) item("还没有发行作品", "打开「试玩游戏」，完成一局后选择「模拟发行」。");
+      data.archive
+        .slice()
+        .reverse()
+        .forEach((a, i) => {
+          item(
+            "星际幸存者 · " + candidates[a.planner].mode + "　#" + (data.archive.length - i),
+            a.idea + " ｜ " + a.record + " ｜ 收益 +" + a.revenue,
+          );
+          action("重玩这一版", () => {
+            $("modal").close();
+            preview(a);
+          });
+        });
+    }
+    function settings() {
+      show("工作室设置");
+      item(
+        "本地进度",
+        persistent
+          ? "进度保存在当前浏览器中，移动文件或切换浏览器后可能无法读取。"
+          : "当前浏览器无法保存进度。",
+      );
+      action(data.motion ? "关闭办公室动画" : "开启办公室动画", () => {
+        data.motion = !data.motion;
+        save();
+        settings();
+      });
+      action(data.sound ? "关闭音效" : "开启音效", () => {
+        $("sound").click();
+        settings();
+      });
+    }
+    $("settings").onclick = settings;
+    $("sound").onclick = () => {
+      data.sound = !data.sound;
+      soundIcon();
+      save();
+      beep();
+    };
+    $("home").onclick = () => {
+      show("工作室概况");
+      item(
+        "硅基游戏社",
+        "成员 4 人 · 已发行 " + data.archive.length + " 款 · 粉丝 " + data.fans + " 人",
+      );
+      item("当前创意", data.idea);
+      item("项目预算", "每次立项有 100 点，主策划消耗 60 点。工作室资金按每点收益 10 金币结算。");
+      action("查看作品库", library);
+    };
+    $("staff").onclick = () => inspect();
+    $("hire").onclick = () => project(true, data.planner === "safe" ? "bold" : "safe");
+    $("new").onclick = () => project();
+    $("library").onclick = library;
+    $("safe").onclick = () => choose("safe");
+    $("bold").onclick = () => choose("bold");
+    $("build").onclick = build;
+    $("modal").querySelector(".close").onclick = () => $("modal").close();
+    $("modal").oncancel = (e) => {
+      if (phase === "build") e.preventDefault();
+    };
+    $("launch").onclick = () => preview();
+    let replay = false,
+      record,
+      revenue;
+    function preview(saved) {
+      replay = !!saved;
+      spec = validate(
+        plan({ idea: saved?.idea ?? data.idea, planner: saved?.planner ?? data.planner, budget: 100 }),
+      );
+      if (!$("arcade").open) $("arcade").showModal();
+      phase = "ready";
+      keys.clear();
+      $("mode").textContent = spec.mode + " · " + candidates[spec.planner].name;
+      $("health").textContent = spec.pulse ? "能量 0/3" : "护盾 3";
+      $("elapsed").textContent = "0 / 60s";
+      $("hint").textContent =
+        "← → 或 A/D 移动。" +
+        (spec.pulse
+          ? "擦边集能，满三格时用空格或脉冲按钮清屏。"
+          : "护盾可抵挡撞击，避开陨石直到倒计时结束。");
+      $("guide").textContent = "快演提示：起飞后向左约 0.4 秒，停在参考线附近。";
+      $("start").hidden = false;
+      $("touch").hidden = true;
+      $("result").hidden = true;
+      $("guide").hidden = false;
+      $("hint").hidden = false;
+      draw(null);
+    }
+    function quit() {
+      cancelAnimationFrame(frame);
+      keys.clear();
+      phase = "ready";
+      game = null;
+      spec = validate(plan({ idea: data.idea, planner: data.planner, budget: 100 }));
+      $("arcade").close();
+    }
+    $("arcade").querySelector(".close").onclick = quit;
+    $("arcade").oncancel = (e) => {
+      e.preventDefault();
+      quit();
+    };
+    $("abort").onclick = () => {
+      cancelAnimationFrame(frame);
+      keys.clear();
+      phase = "ready";
+      game = null;
+      preview(replay ? spec : null);
+      $("hint").textContent = "本局已取消，未写入成绩。";
+    };
+    function draw(g) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cosmos, 0, 0, W, H);
+      ctx.fillStyle = "#100c31ba";
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 100; i++) {
+        ctx.fillStyle = i % 6 === 0 ? "#efdbef" : "#635e97";
+        ctx.fillRect(
+          (i * 199) % W,
+          (i * 137 + (g?.time || 0) * ((i % 3) + 1) * 8) % H,
+          i % 6 === 0 ? 3 : 2,
+          2,
+        );
+      }
+      if (!g) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage($("cover"), 0, 0, W, H);
+        return;
+      }
+      if (g.duration === 15 && g.time < 2) {
+        ctx.fillStyle = "#8e97d1";
+        ctx.fillRect(demoLine, H - 72, 2, 54);
+        ctx.textAlign = "center";
+        ctx.font = "14px system-ui";
+        ctx.fillText("快演参考线", demoLine, H - 76);
+      }
+      let old = p;
+      p = ctx;
+      for (const rock of g.rocks) {
+        let { x, y, r } = rock;
+        r = Math.round(r);
+        dot(x, y, r, rock.scored ? "#ffdd75" : "#f5a183");
+        dot(x + 1, y + 3, r - 1, "#965473");
+        dot(x + 4, y + 5, r - 4, "#573a65");
+        dot(x - 4, y - 4, 4, "#533555");
+        dot(x + 6, y + 2, 3, "#392e51");
+      }
+      if (!g.invulnerable || Math.floor(g.time * 10) % 2)
+        ship(Math.round(g.x), Math.round(g.y), 1.3, spec.palette);
+      p = old;
+      if (!spec.pulse && g.hp > 1) {
+        ctx.strokeStyle = "#72ecff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (g.flash) {
+        ctx.fillStyle = "rgba(255,203,115,.35)";
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+    function play(duration) {
+      if (phase !== "ready") return;
+      game = newRun(spec, duration);
+      phase = "playing";
+      keys.clear();
+      $("touch").hidden = false;
+      $("pulse").hidden = !spec.pulse;
+      $("start").hidden = true;
+      $("guide").hidden = true;
+      $("hint").textContent = "← → 或 A/D 移动，避开陨石。";
+      hud(game);
+      draw(game);
+      frame = requestAnimationFrame(tick);
+    }
+    function tick(now) {
+      if (phase !== "playing") return;
+      game.acc = (game.acc || 0) + (game.last === null ? 0 : Math.min(0.1, (now - game.last) / 1000));
+      game.last = now;
+      let outcome = "playing";
+      const hp = game.hp,
+        energy = game.energy;
+      while (game.acc >= 1 / 60 && outcome === "playing") {
+        outcome = step(game, 1 / 60, keys);
+        game.acc -= 1 / 60;
+      }
+      if (game.hp < hp) beep(145);
+      else if (game.energy !== energy) beep(game.energy ? 740 : 370);
+      draw(game);
+      hud(game);
+      if (outcome === "playing") frame = requestAnimationFrame(tick);
+      else finish(outcome === "won");
+    }
+    function finish(won) {
+      phase = "done";
+      keys.clear();
+      hud(game);
+      beep(won ? 920 : 110);
+      const seconds = Math.min(game.duration, game.time);
+      revenue = settle(won, seconds);
+      record = (won ? "通关" : "坠毁") + " · " + seconds.toFixed(1) + "/" + game.duration + " 秒";
+      const detail = spec.pulse
+        ? "擦边 " + (game.near || 0) + " 次 · 脉冲 " + (game.pulses || 0) + " 次"
+        : "护盾 " + Math.max(0, game.hp) + "/3";
+      $("summary").textContent =
+        record + (!replay && !data.published ? " · 预计收益 " + revenue + " 点" : " · 重玩");
+      $("touch").hidden = true;
+      $("result").hidden = false;
+      $("hint").hidden = true;
+      $("publish").hidden = replay || data.published;
+      const results = replay ? {} : data.results;
+      results[spec.planner] = record + " · " + detail;
+      for (const k of ["safe", "bold"]) $("last-" + k).textContent = results[k] || "尚未试玩";
+      if (!replay) save();
+    }
+    $("publish").onclick = () => {
+      if (replay || data.published || phase !== "done") return;
+      data.archive.push({ idea: data.idea, planner: spec.planner, record, revenue });
+      data.money += revenue * 10;
+      data.fans += Math.floor(revenue / 10);
+      data.days++;
+      data.published = true;
+      quit();
+      paintStats();
+      toast("发行成功！资金 +" + revenue * 10 + "　粉丝 +" + Math.floor(revenue / 10));
+      save();
+    };
+    $("play").onclick = () => play(60);
+    $("quick").onclick = () => play(15);
+    $("again").onclick = () => preview(replay ? spec : null);
+    $("compare").onclick = () => {
+      const other = spec.planner === "safe" ? "bold" : "safe",
+        idea = spec.idea;
+      quit();
+      project(false, other);
+      $("idea").value = idea;
+    };
+    cover();
+    paintRoom();
+    paintStats();
+    progress(4);
+    let count = 0;
+    setInterval(() => {
+      if (data.motion && !document.hidden && !$("arcade").open) animate(++count);
+    }, 135);
+    const moveKeys = ["ArrowLeft", "ArrowRight", "a", "d", " "];
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (phase === "playing" && moveKeys.includes(k)) {
+        e.preventDefault();
+        if (k === " ") {
+          if (!e.repeat) firePulse();
+        } else keys.add(k);
+      }
+    });
+    window.addEventListener("keyup", (e) =>
+      keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key),
+    );
+    window.addEventListener("blur", () => keys.clear());
+    document.addEventListener("visibilitychange", () => {
+      if (game) game.last = null;
+      keys.clear();
+    });
+    document.querySelectorAll("[data-key]").forEach((b) => {
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (phase === "playing") {
+          if (b.dataset.key === " ") {
+            firePulse();
+          } else {
+            b.setPointerCapture(e.pointerId);
+            keys.add(b.dataset.key);
+          }
+        }
+      });
+      for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
+        b.addEventListener(ev, () => keys.delete(b.dataset.key));
+    });
+  </script>
+</html>
