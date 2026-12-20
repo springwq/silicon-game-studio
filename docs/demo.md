@@ -18,4 +18,4 @@
 - 双击 `night-market/index.html`，或解压交付包后双击其中唯一的 `index.html`。无需联网、安装或账号。
 - 单文件构建：`node night-market/build.mjs --single ./night-market-build`。生成的页面阻止网络连接，无外部脚本、样式及素材。
 - 自动化验收：在测试环境安装 Playwright 和 Chromium，运行 `node night-market/verify.cjs`。测试依赖不进入成品；默认使用本地文件。
-- 回放只存在内存中。不上传、不导出媒体、不接外部判读。刷新会清空本次比分和回放。
+- 回放只存在内存中。不上传、不导出媒体、不接外部判读。刷新会清空在途回合和回放；支持会话存储的浏览器会在当前标签页保留双人比分。
