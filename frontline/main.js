@@ -524,6 +524,7 @@ function overlay(dt,fade){
    g.fillStyle=a.flash>0?'#fff':c;g.fillRect(x-size/2,y-3,size*a.hp/a.max,3)
  }
  markers.finish()
+ view.skills.overlay(g,s,w,h)
  if(u){
    g.save();g.translate(w/2,h/2);g.lineWidth=2;g.shadowBlur=3;g.shadowColor='#000'
    g.fillStyle='white';g.fillRect(-1.5,-1.5,3,3)

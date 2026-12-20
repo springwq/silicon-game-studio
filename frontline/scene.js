@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {raster} from './raster.js'
 import {world} from './world.js'
+import {skillEffects} from './skills.js'
 import {defenses} from './defense.js'
 import {model} from './models.js'
 import {weapon,fitSight} from './gun.js'
@@ -55,6 +56,7 @@ export function visuals({canvas,context}){
  rim.position.set(3,1,1)
  hands.add(rim)
  const update=world(scene,rocks)
+ const skills=skillEffects(scene,!!context,reduced,project,exposed)
  const powerGrid=defenses(scene,!!context,reduced,[blue,red])
  const template=new Map(),guns=new Map(),pieces=new Map(),fx=[],poles=[],flags=[]
  const aim=new T.Raycaster(),ground=new T.Plane(v(0,1,0),0)
@@ -236,6 +238,7 @@ export function visuals({canvas,context}){
    }
  }
  function event(s,e){
+   skills.event(s,e)
    if(e.type==='shot'){
      const a=e.u
      const nozzle=(a===s.player?gun:pieces.get(a))?.getObjectByName('muzzle')
@@ -299,6 +302,7 @@ export function visuals({canvas,context}){
    if(state.menu)return 0
    if(previousMatch!==s){
      previousMatch=s
+     skills.clear()
      for(const a of fx)scene.remove(a.mesh)
      fx.length=0
      kick=fade=0
@@ -335,6 +339,7 @@ export function visuals({canvas,context}){
      if(isHidden(u))root.visible=root.visible&&Math.sin(t*12)>-.6
    }
    powerGrid(s,dt)
+   skills.draw(s)
    poles.forEach(({flag,inner,shard},i)=>{
      const owner=s.posts[i].owner
      flag.material=inner.material=shard.material=paint(owner<0?gold:owner?red:blue)
@@ -384,5 +389,5 @@ export function visuals({canvas,context}){
    }
    return fade
  }
- return {size,project,floor,trace,exposed,draw,event,camera}
+ return {size,project,floor,trace,exposed,draw,event,camera,skills}
 }
