@@ -63,7 +63,7 @@
     const prev=cat.x, oldY=cat.y;
     cat.x=clamp(cat.x+vx/norm*v*dt,31,W-31);
     cat.y=clamp(cat.y+vy/norm*v*dt,214,H-19);
-    if(Math.abs(vx)>1)cat.face=vx>=0?1:-1;
+    if(Math.abs(vx)>.01)cat.face=vx>=0?1:-1;
     cat.moving=Math.hypot(cat.x-prev,cat.y-oldY)>.12;
   }
   function stop() {keys.clear();target=null;cursor=null;manual=true;if(round&&phase==="play")R.stop(round.cats[round.player]);}
@@ -110,7 +110,18 @@
     c.beginPath();c.ellipse(x,y,r,r*.62,0,0,Math.PI*2);c.lineWidth=2;c.strokeStyle=color;c.stroke();if(fill){c.fillStyle=fill;c.fill()}
   }
   function privateOverlays(r){
-    const me=r.cats[r.player];ring(ctx,me.x,me.y+2,13,"#d8f69b","#c2f57824");
+    const me=r.cats[r.player];
+    ring(ctx,me.x,me.y+2,15,"#d8f69b","#c2f57824");
+    // Private pointer follows the feet, away from overlapping public labels.
+    const px=Math.round(me.x),py=Math.round(me.y)+12;
+    ctx.save();
+    for(let i=0;i<5;i++){
+      ctx.fillStyle="#14192f";ctx.fillRect(px-i-2,py+i-1,i*2+5,3);
+    }
+    for(let i=0;i<5;i++){
+      ctx.fillStyle="#d8f69b";ctx.fillRect(px-i-1,py+i,i*2+3,1);
+    }
+    ctx.restore();
     for(const s of r.targets){
       const p=(r.hold[s.id]||0)/hz, done=r.stamps.has(s.id);const k=done?"#d2ec87":"#ffe1a2";
       ctx.save();ctx.globalAlpha=.8;ring(ctx,s.x,s.y,24,k,done?"#a5e27b32":"#ffe19b12");ctx.restore();
@@ -175,6 +186,7 @@
     ["intro","handover","voting","audience-wait","audience-tools","locked-votes","result","replay-tools","bell-overlay"].forEach(id=>show(id,false));
     for(const id of ["app","clockbox","mission","sidebar","keybar","route-hint"])show(id,true);
     $("deck").classList.remove("public-view");show("scoreboard",mode==="party");renderScore();
+    $("aside-note").querySelector("h2").textContent=mode==="party"?"双人派对":"巡夜猫";
     $("witness-copy").textContent=mode==="party"?"潜入方独自操作。倒计时结束后，把屏幕交给巡夜方。":"不用投票。巡夜猫会看整段动作；要混入猫群，不要只追求速度。";
     $("witness-chip").textContent=mode==="party"?"◉ 两人轮换 · 不联网":"◉ 单人练习 · 不联网";
     $("identity").replaceChildren(document.createTextNode(mode==="party"?roleName(round.runner)+"，你的猫 ":"你的猫 "),Object.assign(document.createElement("strong"),{textContent:number(player)}));
@@ -186,6 +198,8 @@
     const n=document.createElement("b"),name=document.createElement("span"),progress=document.createElement("span");n.textContent="03";name.textContent="离开盖章圈";progress.textContent="回到街上 →";exit.append(n,name,progress);
     $("missions").replaceChildren(...rows,exit);
     canvas.setAttribute("aria-label","夜市地图；点击地面移动，或用方向键和 WASD");
+    if($("board").getBoundingClientRect().bottom>innerHeight||$("board").getBoundingClientRect().top<0)
+      $("board").scrollIntoView({block:"center",behavior:"instant"});
     label("潜入中 · 私人视角");sfx("start");canvas.focus({preventScroll:true});announce("第 "+number(player)+" 号是你；两个目标摊位已显示。");mainFrame(performance.now());
   }
   function renderWatch() {
@@ -273,7 +287,7 @@
     let reason=filled?(r.escaped?"两枚印章到手，已回到街上。":"两枚印章到手，但你还在最后的盖章圈里。"):"两个指定摊位都须各停满 1 秒。";
     reason+=caught?" 巡夜方锁定了真人编号。":" 巡夜方没有猜中你的编号。";
     if(r.mode==="party")reason+=" 玩家 "+roleName(won?r.runner:1-r.runner)+" 得 1 分。";
-    else if(local?.confidence==="low")reason+=" 这次动作线索较弱，可以换条路线再试。";
+    else if(clear&&local?.confidence==="low")reason+=won?" 你把意图藏得很好。":" 只有一点破绽，下次试试跟队绕行。";
     $("outcome-explanation").textContent=reason;
     $("retry").textContent=r.mode==="party"?"换边再战 · "+roleName(1-r.runner)+" 潜入 ↻":"马上再试 ↻";
     const evidence=[...verdict.evidence,...r.stampTimes];
