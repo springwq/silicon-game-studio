@@ -1,16 +1,20 @@
 {
   "name": "silicon-game-studio",
-  "productName": "Silicon Game Studio",
+  "productName": "Midnight Echo",
   "version": "0.1.0",
   "private": true,
-  "description": "An offline pixel-art game studio simulation",
+  "description": "An offline time-loop puzzle above Kuala Lumpur",
   "author": "Silicon Game Studio",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
     "package:mac": "electron-builder --mac dmg --publish never",
     "package:win": "electron-builder --win nsis --x64 --publish never",
-    "smoke": "node desktop/smoke.cjs"
+    "smoke": "node desktop/smoke.cjs",
+    "prepare:game": "node night-market/build.mjs --single desktop/game",
+    "prestart": "npm run prepare:game",
+    "prepackage:mac": "npm run prepare:game",
+    "prepackage:win": "npm run prepare:game"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -18,14 +22,14 @@
     "playwright": "1.66.1"
   },
   "build": {
-    "appId": "com.springwq.silicongamestudio",
+    "appId": "com.springwq.midnightecho",
     "files": [
       "desktop/main.cjs",
-      "demo/index.html"
+      "desktop/game/index.html"
     ],
-    "artifactName": "Silicon-Game-Studio-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Midnight-Echo-${version}-${os}-${arch}.${ext}",
     "mac": {
-      "category": "public.app-category.simulation-games",
+      "category": "public.app-category.puzzle-games",
       "identity": "-"
     },
     "nsis": {

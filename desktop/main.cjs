@@ -1,14 +1,14 @@
 const { app, BrowserWindow, session } = require("electron");
 const path = require("node:path");
 
-function openStudio() {
+function openGame() {
   const window = new BrowserWindow({
     width: 1360,
     height: 860,
     minWidth: 960,
     minHeight: 660,
-    title: "硅基游戏社",
-    backgroundColor: "#211f3e",
+    title: "Midnight Echo",
+    backgroundColor: "#0b0c1c",
     autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: false,
@@ -18,7 +18,7 @@ function openStudio() {
   });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
-  window.loadFile(path.join(__dirname, "..", "demo", "index.html"));
+  window.loadFile(path.join(__dirname, "game", "index.html"));
 }
 
 app.whenReady().then(() => {
@@ -29,9 +29,9 @@ app.whenReady().then(() => {
     { urls: ["http://*/*", "https://*/*"] },
     (_details, reply) => reply({ cancel: true }),
   );
-  openStudio();
+  openGame();
   app.on("activate", () => {
-    if (!BrowserWindow.getAllWindows().length) openStudio();
+    if (!BrowserWindow.getAllWindows().length) openGame();
   });
 });
 app.on("window-all-closed", () => {
