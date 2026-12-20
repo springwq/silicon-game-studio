@@ -1,5 +1,7 @@
 import {match,building,tick,issue,purchase,live,ability,shoot,strike,reload,dist,clamp,dir,spec,slide,rocks,slots,isHidden} from './rules.js'
 import {selectSurface,visuals,blue,red,gold} from './scene.js'
+import {unitMarkers} from './markers.js'
+import {portraits,heroFor} from './portraits.js'
 import {sound,mute,suspend} from './sound.js'
 
 const $=id=>document.getElementById(id)
@@ -13,6 +15,8 @@ const label={tank:['坦克','Tank'],assault:['飞隼','Kestrel'],engineer:['脉�
 const name=k=>label[k][+en]
 const powerName={tank:['超载','Overdrive'],drone:['速射','Rapid fire'],assault:['隐身','Cloak'],engineer:['群体修复','Repair'],heavy:['护盾','Shield']}
 const roster=['assault','engineer','heavy','tank','drone']
+const markers=unitMarkers($('markers'),roster.slice(0,3))
+const pins=portraits($('rts'),roster.slice(0,3))
 const items=['factory','tank','drone','guard','assault','engineer','heavy','barracks','tower']
 let s=match(),selected=[],held=new Set(),pointer,fire=false,air=false,clock=0,flash=0,hurt=0,tipTime=0,command,view
 const text=(k,str)=>{if($(k).textContent!==str)$(k).textContent=str}
@@ -120,7 +124,7 @@ function leave(dead=false){
 }
 $('roster').onclick=e=>{
  const k=e.target.closest('button')?.dataset.class
- const unit=army().find(a=>a.kind===k)
+ const unit=heroFor(s,k)
  if(unit){selected=[unit];swap()}
 }
 function buy(k){
@@ -228,7 +232,7 @@ function ui(){
    selected=selected.filter(live)
    const n=selected.length
    for(const button of $('roster').children){
-     const unit=army().find(v=>v.kind===button.dataset.class)
+     const unit=heroFor(s,button.dataset.class)
      button.disabled=!unit
      button.classList.toggle('lead',lead&&button.dataset.class==='assault')
      button.classList.toggle('picked',selected.includes(unit))
@@ -309,7 +313,7 @@ canvas.addEventListener('mousedown',e=>{
     if(e.button===0)strike(s,view.floor(x,y),true)
     air=false;note('');return
  }
- if(e.button===0)pointer={x,y,endX:x,endY:y,shift:e.shiftKey}
+ if(e.button===0)pointer={x,y,endX:x,endY:y,shift:e.shiftKey,hero:pins.hit(x,y)}
  if(e.button===2){
    const u=near(x,y)
    march(u||view.floor(x,y),u?.team?u:null)
@@ -319,7 +323,7 @@ window.addEventListener('mouseup',e=>{
  if(e.button===0)fire=false
  if(e.button===2)state.zoom=false
  if(e.button!==0||!pointer||!active())return
- const {x,y,shift}=pointer;pointer=null
+ const {x,y,shift,hero}=pointer;pointer=null
  if(Math.hypot(e.clientX-x,e.clientY-y)>7){
    select(army().filter(u=>{
      const p=view.project(u.x,u.h*.5,u.z)
@@ -327,13 +331,13 @@ window.addEventListener('mouseup',e=>{
    }))
    return
  }
- const u=near(x,y)
+ const u=hero||near(x,y)
  if(u&&!u.team){
    if(u.speed)select(shift?[...new Set([...selected,u])]:[u])
    else note(name(u.kind)+'  '+Math.ceil(u.hp)+' / '+u.max)
  }else march(u||view.floor(x,y),u||null)
 })
-canvas.addEventListener('dblclick',e=>{if(active()&&!s.player){const u=near(e.clientX,e.clientY);if(u&&!u.team&&u.speed){selected=[u];swap()}}})
+canvas.addEventListener('dblclick',e=>{if(active()&&!s.player){const u=pins.hit(e.clientX,e.clientY)||near(e.clientX,e.clientY);if(live(u)&&!u.team&&u.speed){selected=[u];swap()}}})
 window.addEventListener('mousemove',e=>{
  if(!active())return
  if(s.player){
@@ -426,7 +430,7 @@ function flank(u){
  return u.x<37.5&&u.z>=12?east:lane
 }
 function drawRoute(){
- const scout=army().find(a=>a.kind==='assault'),reactor=building(s,1,'power')
+ const scout=heroFor(s,'assault'),reactor=building(s,1,'power')
  if(!scout||!reactor)return
  const turn=flank(scout)
  const route=[scout,...(turn===east?[east]:[]),...(turn?[lane]:[]),reactor]
@@ -445,6 +449,7 @@ function drawRoute(){
    g.restore()
  }
  g.restore()
+ return points
 }
 const font='bold 13px Arial, sans-serif'
 function tag(x,y,msg,c){
@@ -455,17 +460,18 @@ function tag(x,y,msg,c){
 function overlay(dt,fade){
  const w=innerWidth,h=innerHeight,u=s.player
  g.clearRect(0,0,w,h)
- if(state.menu)return
+ if(state.menu){markers.finish();return}
  if(fade>0){
    g.fillStyle='rgba(103,218,255,'+(fade*.32)+')';g.fillRect(0,0,w,h)
-   if(fade>.06)return
+   if(fade>.06){pins.hide();markers.finish();return}
  }
  if(hurt>0){
    const vignette=g.createRadialGradient(w/2,h/2,h*.19,w/2,h/2,w*.56)
    vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'rgba(255,44,14,'+hurt*2+')')
    g.fillStyle=vignette;g.fillRect(0,0,w,h)
  }
- if(!u&&!s.blackout[1])drawRoute()
+ const route=!u&&!s.blackout[1]?drawRoute():null
+ const bars=u?null:[]
  mini.fillStyle='#111c24';mini.fillRect(0,0,300,400)
  mini.fillStyle='#444247';mini.fillRect(129,0,42,400)
  const mx=x=>150+x*3.33,mz=z=>200+z*3.125
@@ -492,8 +498,13 @@ function overlay(dt,fade){
    if(!pos.inside)continue
    let x=pos.x,y=pos.y
    if(u){
-     if(!a.team||dist(a,u)<2.6||a.kind==='power'||a.kind==='hq')continue
-     if(a.speed&&dist(a,u)>28)continue
+     if(!a.speed&&(!a.team||a.kind==='power'||a.kind==='hq'))continue
+     const range=dist(a,u)
+     if(a.team&&(range<2.6||isHidden(a)))continue
+     if(a.speed&&range>28)continue
+     if(!view.exposed(s,a))continue
+     if(a.speed)markers.show(s,a,x,y)
+     if(!a.team)continue
    }
    if(!u&&chosen){
      const feet=view.project(a.x,.07,a.z)
@@ -508,9 +519,11 @@ function overlay(dt,fade){
      tag(x,y-10,a.kind==='tower'?tr('离线','OFF'):name(a.kind)+(u?' '+Math.round(dist(a,u))+'m':''),c)
    }
    const size=a.speed?23:50
+   if(!u)bars.push({unit:a,x,y,width:size})
    g.fillStyle='#15161add';g.fillRect(x-size/2-1,y-4,size+2,5)
    g.fillStyle=a.flash>0?'#fff':c;g.fillRect(x-size/2,y-3,size*a.hp/a.max,3)
  }
+ markers.finish()
  if(u){
    g.save();g.translate(w/2,h/2);g.lineWidth=2;g.shadowBlur=3;g.shadowColor='#000'
    g.fillStyle='white';g.fillRect(-1.5,-1.5,3,3)
@@ -532,6 +545,7 @@ function overlay(dt,fade){
       text('bearing',(heading<-.1?'◀ ':'')+title+'  '+Math.round(dist(goal,u))+'m'+(heading>.1?' ▶':''))
    }
  }else{
+   pins.draw(g,s,bars,route,selected,dt)
    const top=view.floor(0,0),end=view.floor(w,h)
    mini.strokeStyle='#ffffffab';mini.lineWidth=4
    mini.strokeRect(mx(top.x),mz(top.z),mx(end.x)-mx(top.x),mz(end.z)-mz(top.z))
