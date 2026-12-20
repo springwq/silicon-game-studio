@@ -60,11 +60,6 @@ jobs:
           path: output/proof/pointer/*.png
           if-no-files-found: warn
           retention-days: 7
-      - name: Verify Windows compatibility mode without WebGL
-        if: runner.os == 'Windows'
-        run: npm run smoke
-        env:
-          CPU_RENDER: '1'
       - name: Fetch the pinned Windows upgrade baseline while retained
         if: runner.os == 'Windows'
         shell: bash
@@ -90,6 +85,11 @@ jobs:
           path: output/installed
           if-no-files-found: warn
           retention-days: 7
+      - name: Verify Windows compatibility mode without WebGL
+        if: runner.os == 'Windows'
+        run: npm run smoke
+        env:
+          CPU_RENDER: '1'
       - name: Check pointer capture in a bracketed install path on Mac
         if: matrix.target == 'macOS-arm64'
         shell: bash

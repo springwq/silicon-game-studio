@@ -35,8 +35,33 @@ async function run(page,launch,full=false){
  await snap('orders')
  await page.keyboard.press('Tab')
  await page.locator('#helmet').waitFor()
- await page.keyboard.press('q')
- await page.waitForFunction(()=>document.querySelector('#aim').innerText.includes('Cloak'))
+ // Capture the short-lived HUD text even if a slow runner stalls between inputs.
+ const cloak=page.locator('#aim')
+ const seen=await cloak.evaluateHandle(el=>{
+   const signal={active:false}
+   signal.observer=new MutationObserver(()=>{
+     if(el.innerText.includes('Cloak'))signal.active=true
+   })
+   signal.observer.observe(el,{childList:true,characterData:true,subtree:true})
+   return signal
+ })
+ try{
+   await page.keyboard.press('q')
+   await page.waitForFunction(signal=>signal.active,seen,{polling:100})
+ }catch(error){
+   console.error('Missing cloak feedback',await page.evaluate(()=>({
+     focused:document.hasFocus(),locked:document.pointerLockElement?.id,
+     paused:!document.querySelector('#veil').hidden,
+     unit:document.querySelector('#helmet').innerText,
+     skills:document.querySelector('#skills').innerText,
+     clock:document.querySelector('#clock').innerText
+   })))
+   await snap('cloak-error')
+   throw error
+ }finally{
+   await seen.evaluate(signal=>signal.observer.disconnect())
+   await seen.dispose()
+ }
  await page.keyboard.down('w')
  await page.keyboard.down('Enter')
  await page.waitForFunction(()=>document.querySelector('#rounds b')?.innerText<32)
