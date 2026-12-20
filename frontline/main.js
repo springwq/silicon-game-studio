@@ -537,7 +537,7 @@ function overlay(dt,fade){
       text('bearing',(heading<-.1?'◀ ':'')+title+'  '+Math.round(dist(goal,u))+'m'+(heading>.1?' ▶':''))
    }
  }else{
-   pins.draw(g,s,bars,route,selected)
+   pins.draw(g,s,bars,route,selected,dt)
    const top=view.floor(0,0),end=view.floor(w,h)
    mini.strokeStyle='#ffffffab';mini.lineWidth=4
    mini.strokeRect(mx(top.x),mz(top.z),mx(end.x)-mx(top.x),mz(end.z)-mz(top.z))

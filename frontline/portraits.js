@@ -35,32 +35,61 @@ export function portraits(parent,kinds){
  function hide(){
    for(const {el} of pins)el.hidden=true
  }
- function draw(g,s,bars,route,selected){
+ function draw(g,s,bars,route,selected,dt){
    const placed=[]
    for(const pin of pins){
-     const {el,kind}=pin
-     const unit=heroFor(s,kind)
+     const unit=heroFor(s,pin.kind)
      const bar=unit&&bars.find(b=>b.unit===unit)
-     if(!bar){el.hidden=true;continue}
-     let best=Infinity
-     for(const [dx,dy] of offsets){
-       const x=Math.round(bar.x+dx),y=Math.round(bar.y+dy)
-       if(placed.some(p=>Math.hypot(x-p.x,y-p.y)<30))continue
-       let score=Math.hypot(dx,dy)
-       if(x<15||y<15||x>innerWidth-15||y>innerHeight-15)score+=500
-       if(bars.some(b=>Math.abs(b.y-y)<18&&Math.abs(b.x-x)<b.width/2+15))score+=200
-       // Keep the gold route clear even where it turns north.
-       if(route?.some((b,i)=>{
-         if(!i)return false
-         const a=route[i-1],vx=b.x-a.x,vy=b.y-a.y
-         const t=Math.max(0,Math.min(1,((x-a.x)*vx+(y-a.y)*vy)/(vx*vx+vy*vy||1)))
-         return Math.hypot(x-a.x-t*vx,y-a.y-t*vy)<18
-       }))score+=100
-       if(score<best){pin.x=x;pin.y=y;best=score}
-       if(score===21)break
+     if(!bar){pin.el.hidden=true;continue}
+     const fresh=pin.unit!==unit||pin.el.hidden
+     pin.cooldown=fresh?0:Math.max(0,pin.cooldown-dt)
+     if(!pin.cooldown){
+       // Keep a usable slot even if a slightly closer one becomes available.
+       let best=Infinity,slot
+       for(const offset of offsets){
+         const [dx,dy]=offset,x=bar.x+dx,y=bar.y+dy
+         let penalty=0
+         if(x<15||y<15||x>innerWidth-15||y>innerHeight-15)penalty+=500
+         if(placed.some(p=>Math.hypot(x-p.x,y-p.y)<30))penalty+=300
+         if(bars.some(b=>Math.abs(b.y-y)<18&&Math.abs(b.x-x)<b.width/2+15))penalty+=200
+         if(route?.some((b,i)=>{
+           if(!i)return false
+           const a=route[i-1],vx=b.x-a.x,vy=b.y-a.y
+           const t=Math.max(0,Math.min(1,((x-a.x)*vx+(y-a.y)*vy)/(vx*vx+vy*vy||1)))
+           return Math.hypot(x-a.x-t*vx,y-a.y-t*vy)<18
+         }))penalty+=100
+         const score=penalty+Math.hypot(dx,dy)-(!fresh&&pin.slot===offset?60:0)
+         if(score<best){slot=offset;best=score}
+       }
+       if(!fresh&&slot!==pin.slot)pin.cooldown=.5
+       pin.slot=slot
      }
-     placed.push(pin)
+     // Interpolate relative to the unit, so panning never leaves pins behind.
+     const [dx,dy]=pin.slot
+     const t=fresh?1:Math.min(1,dt*140/(Math.hypot(dx-pin.dx,dy-pin.dy)||1))
+     pin.x=bar.x+(fresh?dx:pin.dx+(dx-pin.dx)*t)
+     pin.y=bar.y+(fresh?dy:pin.dy+(dy-pin.dy)*t)
+     pin.bar=bar
      pin.unit=unit
+     placed.push(pin)
+   }
+   // Share collision correction across both portraits while paths cross.
+   for(let pass=0;pass<6;pass++){
+     let separated=true
+     for(let i=0;i<placed.length;i++)for(let j=0;j<i;j++){
+       const a=placed[i],b=placed[j]
+       const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)
+       if(d>=29)continue
+       const push=(29-d)/2,x=d?dx/d*push:push,y=d?dy/d*push:0
+       a.x+=x;a.y+=y;b.x-=x;b.y-=y
+       separated=false
+     }
+     if(separated)break
+   }
+   for(const pin of placed){
+     const {bar,unit,el}=pin
+     pin.dx=pin.x-bar.x
+     pin.dy=pin.y-bar.y
      el.hidden=false
      el.classList.toggle('picked',selected.includes(unit))
      el.style.transform='translate('+(pin.x-13)+'px,'+(pin.y-13)+'px)'
