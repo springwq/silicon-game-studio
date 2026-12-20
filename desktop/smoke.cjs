@@ -17,6 +17,12 @@ const profile=mkdtempSync(path.join(require('node:os').tmpdir(),'frontline-smoke
      throw new Error('Unexpected desktop executable')
    }
    const page=await app.firstWindow()
+   if(process.env.GAME_SHORTCUT){
+     // Read the Unicode target in the installed client, without a console code page conversion.
+     const target=await app.evaluate(({shell},link)=>shell.readShortcutLink(link).target,process.env.GAME_SHORTCUT)
+     if(realpathSync(target)!==realpathSync(launched))throw new Error('Unexpected shortcut target: '+target)
+     console.log('PASS installed Start menu target',target)
+   }
    if(process.env.CI)await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(980,700))
    await run(page,async()=>{
      await page.reload({timeout:90000})

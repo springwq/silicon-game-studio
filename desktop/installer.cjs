@@ -23,11 +23,7 @@ async function run(){
    // NSIS /D must be last and unquoted, even for paths containing spaces.
    execFileSync(file,['/S','/currentuser','/D='+dest],{windowsVerbatimArguments:true,timeout:120000})
    for(const item of [game,installed,shortcut])assert.ok(fs.existsSync(item),'Missing '+item)
-   const target=execFileSync('pwsh',['-NoProfile','-NonInteractive','-Command',
-     '(New-Object -ComObject WScript.Shell).CreateShortcut($env:LINK_FILE).TargetPath'],
-     {env:{...process.env,LINK_FILE:shortcut},encoding:'utf8'}).trim()
-   assert.equal(path.relative(game,target),'','Incorrect Start menu target: '+target)
-   console.log('PASS install and Start menu target',path.basename(file),target)
+   console.log('PASS install and Start menu entry',path.basename(file),game)
  }
  if(fs.existsSync(baseline)){
    assert.equal(digest(baseline),'376be48b7048bb0f2754fbafbb08794d65880e6e4509527dd36a3a86709ca851')
@@ -42,7 +38,7 @@ async function run(){
  }
  console.log('PASS installed executable and game content match',version)
  execFileSync(process.execPath,[path.join(__dirname,'smoke.cjs')],{
-   stdio:'inherit',env:{...process.env,GAME_BINARY:game,EVIDENCE_DIR:'output/installed'}
+   stdio:'inherit',env:{...process.env,GAME_BINARY:game,GAME_SHORTCUT:shortcut,EVIDENCE_DIR:'output/installed'}
  })
  execFileSync(path.join(dest,'Uninstall Frontline.exe'),['/S','/currentuser'],{timeout:120000})
  // NSIS may finish removing the files from a child process.
