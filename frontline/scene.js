@@ -14,8 +14,31 @@ const cube=new T.BoxGeometry(1,1,1)
 const particle=new T.IcosahedronGeometry(1,0)
 const ring=new T.RingGeometry(.93,1,48).rotateX(-Math.PI/2)
 const shape=(geometry,material,parent)=>{const mesh=new T.Mesh(geometry,material);parent.add(mesh);return mesh}
-export function visuals(canvas){
- const context=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'})
+// A working WebGL context can still be emulated by a software driver. On
+// those devices our bounded rasterizer is much faster than emulating shaders.
+export function selectSurface(canvas){
+ const context=canvas.getContext('webgl2',{
+   antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true
+ })
+ if(!context){
+   canvas.dataset.reason='unavailable'
+   return {canvas,context:null}
+ }
+ const info=context.getExtension('WEBGL_debug_renderer_info')
+ const renderer=context.getParameter(info?.UNMASKED_RENDERER_WEBGL??context.RENDERER)
+ if(/swiftshader|llvmpipe|softpipe|microsoft basic render|\bwarp\b|software rasterizer/i.test(renderer)){
+   // A canvas that has acquired WebGL cannot also acquire 2D. Replace it
+   // before binding pointer, wheel and mouse handlers.
+   const replacement=canvas.cloneNode(false)
+   canvas.replaceWith(replacement)
+   context.getExtension('WEBGL_lose_context')?.loseContext()
+   replacement.dataset.reason='software'
+   return {canvas:replacement,context:null}
+ }
+ canvas.dataset.reason='accelerated'
+ return {canvas,context}
+}
+export function visuals({canvas,context}){
  const renderer=context?new T.WebGLRenderer({canvas,context,antialias:true}):raster(canvas)
  canvas.dataset.render=context?'webgl2':'cpu'
  renderer.shadowMap.enabled=true

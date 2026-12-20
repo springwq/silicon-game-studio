@@ -5,8 +5,10 @@ import sky from './art/sky.png'
 export function raster(canvas){
  const ctx=canvas.getContext('2d',{alpha:false}), bg=new Image()
  bg.src=sky
- let W,H,image,pixels,depth
+ let W,H,image,pixels,depth,background
  const matrix=new T.Matrix4(),view=new T.Matrix4(),normal=new T.Matrix3()
+ const frustum=new T.Frustum()
+ const out=new Float64Array(9)
  const textures=new WeakMap()
  const lut=Array.from({length:4096},(_,i)=>Math.min(255,Math.round(255*Math.pow(i/2048,1/2.2))))
  const ramp=v=>lut[Math.min(4095,Math.max(0,(v*2048)|0))]
@@ -29,30 +31,31 @@ export function raster(canvas){
        if(tex){
          const u=uv[2*i]*c+uv[2*j]*a+uv[2*k]*b
          const v=uv[2*i+1]*c+uv[2*j+1]*a+uv[2*k+1]*b
-         pixels[idx]=tex[((1-v)*1023|0)*768+(u*767|0)]
+         pixels[idx]=tex.data[((1-v)*(tex.h-1)|0)*tex.w+(u*(tex.w-1)|0)]
        }else pixels[idx]=tint
      }
    }
  }
  function draw(obj){
    if(!obj.isMesh||obj.material.isShaderMaterial||obj.material.visible===false)return
+   if(obj.frustumCulled&&!frustum.intersectsObject(obj))return
    const geo=obj.geometry,m=obj.material
-   const {position,color,normals,uv,pbr}=geo.attributes
+   const {position,color,uv,pbr}=geo.attributes
    const pos=position.array,n=geo.attributes.normal?.array,colors=color?.array,idx=geo.index?.array
    const len=idx?.length||position.count
    let tex
    if(m.map?.image?.getContext){
      if(!textures.has(m.map)){
-       const small=document.createElement('canvas');small.width=768;small.height=1024
-       const c=small.getContext('2d');c.drawImage(m.map.image,0,0,768,1024)
-       textures.set(m.map,new Uint32Array(c.getImageData(0,0,768,1024).data.buffer))
+       const w=Math.min(m.map.image.width,768),h=Math.min(m.map.image.height,1024)
+       const small=document.createElement('canvas');small.width=w;small.height=h
+       const c=small.getContext('2d');c.drawImage(m.map.image,0,0,w,h)
+       textures.set(m.map,{w,h,data:new Uint32Array(c.getImageData(0,0,w,h).data.buffer)})
      }
      tex=textures.get(m.map)
    }
    const f=matrix.multiplyMatrices(view,obj.matrixWorld).elements
    const mat=normal.getNormalMatrix(obj.matrixWorld).elements
    const nx=-mat[0]*.47+mat[1]*.8-mat[2]*.35,ny=-mat[3]*.47+mat[4]*.8-mat[5]*.35,nz=-mat[6]*.47+mat[7]*.8-mat[8]*.35
-   const out=[]
    for(let t=0;t<len;t+=3){
      const a=idx?idx[t]:t,b=idx?idx[t+1]:t+1,c=idx?idx[t+2]:t+2
      let clipped=false
@@ -73,6 +76,7 @@ export function raster(canvas){
  return {
    shadowMap:{},autoClear:true,setPixelRatio(){},
    setSize(w,h){
+     background=null
      W=canvas.width=Math.min(840,w);H=canvas.height=Math.round(W*h/w)
      image=ctx.createImageData(W,H);pixels=new Uint32Array(image.data.buffer);depth=new Float32Array(W*H)
    },
@@ -81,12 +85,16 @@ export function raster(canvas){
      if(this.autoClear){
        this.clearDepth()
        if(bg.naturalWidth){
-         ctx.drawImage(bg,0,0,W,H)
-         pixels.set(new Uint32Array(ctx.getImageData(0,0,W,H).data.buffer))
+         if(!background){
+           ctx.drawImage(bg,0,0,W,H)
+           background=new Uint32Array(ctx.getImageData(0,0,W,H).data.buffer)
+         }
+         pixels.set(background)
        }else pixels.fill(0xfff3be88)
      }
      camera.updateMatrixWorld();scene.updateMatrixWorld()
      view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+     frustum.setFromProjectionMatrix(view)
      scene.traverseVisible(draw)
      ctx.putImageData(image,0,0)
    }

@@ -16,7 +16,11 @@ async function run(page,launch,full=false){
  await page.locator('#start').waitFor()
  await page.waitForFunction(()=>!!document.querySelector('#operation').innerText||!document.querySelector('#fault').hidden,null,{polling:250})
  assert.equal(await page.innerText('#fault'),'')
- console.log('Renderer',await page.getAttribute('#view','data-render'))
+ const renderer=await page.getAttribute('#view','data-render')
+ const reason=await page.getAttribute('#view','data-reason')
+ console.log('Renderer',renderer,reason)
+ assert.ok(renderer==='webgl2'?reason==='accelerated':
+   renderer==='cpu'&&['unavailable','software'].includes(reason))
  assert.match(await page.title(),/FRONTLINE/)
  assert.equal(await page.evaluate(()=>typeof window.require),'undefined')
  await page.waitForTimeout(460)
