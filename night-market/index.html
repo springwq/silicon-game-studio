@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁在装 NPC？· 星灯夜市</title><meta name="theme-color" content="#10172a">
+<link rel="stylesheet" href="style.css">
+<script defer src="scene.js"></script><script defer src="behavior.js"></script><script defer src="game.js"></script>
+</head>
+<body>
+<main class="shell" id="app">
+ <header class="mast">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><span>星灯夜市 <small>STARLIGHT MARKET</small></span></div>
+  <div class="mast-right"><span class="live">● 本地离线</span><button id="sound" class="small" type="button" aria-pressed="true">♪ 声音开</button></div>
+ </header>
+ <section class="headline"><div><p class="kicker"><span>01</span> 潜入行动 / NIGHT SHIFT</p><h1>谁在装 <em>NPC</em>？</h1><p class="tagline">六只猫，一名真人。混进猫群，盖两个章，再悄悄离开。</p></div>
+ <div class="headline-chip"><strong>18<span>秒</span></strong><small>一局潜入</small></div></section>
+ <section id="scoreboard" class="scoreboard" aria-label="双人比分" hidden>
+  <div><span>玩家 A</span><strong id="score-a">0</strong></div><div><span>玩家 B</span><strong id="score-b">0</strong></div><span id="roles">A 潜入 · B 巡夜</span><small id="round-count">第 1 局</small>
+ </section>
+ <div class="deck" id="deck">
+  <section class="stage" aria-label="夜市舞台">
+   <div class="stage-top"><span><b class="signal"></b> 星灯广场 <small>· 06 号机位</small></span><span id="stage-tag">等待开局</span></div>
+   <div class="board" id="board">
+    <canvas id="market" width="640" height="400" tabindex="0" aria-label="夜市地图；点击地面移动，或用方向键和 WASD"></canvas>
+    <div id="intro" class="intro">
+     <p class="intro-eyebrow">✦ 灯亮了，别露馅 ✦</p><h2>夜市开张</h2><p>一个人藏，一个人猜。<br>谁会混过巡夜猫的眼睛？</p>
+     <button class="primary" id="start" type="button">双人同机派对 <span aria-hidden="true">→</span></button>
+     <button class="secondary" id="solo" type="button">单人 · 挑战巡夜猫</button>
+    </div>
+    <div id="bell-overlay" class="bell-overlay" hidden>♬ <span>钟响 · 留意猫群动作</span></div>
+   </div>
+   <div id="audience-tools" class="replay-tools" hidden>
+    <button id="audience-toggle" class="small" aria-pressed="true">Ⅱ 暂停回放</button>
+    <label class="scrub"><span class="sr-only">盲回放进度</span><progress id="audience-progress" max="18" value="0"></progress><output id="audience-time">00.0s</output></label>
+    <button id="audience-rate" class="small" aria-pressed="false">1× 速度</button>
+   </div>
+   <div id="replay-tools" class="replay-tools" hidden>
+    <button id="replay-play" class="small" aria-pressed="false">▶ 半速播放</button>
+    <label class="scrub"><span class="sr-only">回放秒数</span><input id="scrub" type="range" min="0" max="18" step="0.01" value="0"><output id="replay-time">00.00s</output></label>
+    <button id="trace" class="small" aria-pressed="true">轨迹开</button>
+    <button id="close-replay" class="small">回到结算</button>
+   </div>
+   <div class="keybar" id="keybar"><span><kbd>W A S D</kbd> <kbd>↑ ↓ ← →</kbd> 移动</span><span><kbd>空格</kbd> 停住</span><span>⌖ 点击地面也可以</span><button class="small stop" id="stop" type="button" disabled>■ 停住</button></div>
+  </section>
+  <aside class="sidebar" id="sidebar">
+   <section class="panel mission" id="mission" aria-label="本局任务">
+    <header class="panel-head"><span class="badge">✦</span><div><p>PRIVATE BRIEF</p><h2>潜入任务</h2></div></header>
+    <div id="brief" class="brief"><p id="identity" class="identity">开局后，只有潜入者知道自己的编号。</p><ol id="missions"><li><b>01</b> 在两个指定摊位各停 1 秒</li><li><b>02</b> 离开最后一个盖章圈</li><li><b>03</b> 顺着猫群节奏，不露馅</li></ol></div>
+    <p id="route-hint" class="route-hint" hidden>盖章圈边缘也有效。贴街走可绕开直线，亮灯时也能跟着猫群换向。</p>
+    <div id="clockbox" class="clockbox" hidden><span>剩余时间</span><strong id="countdown">18.0</strong><div class="meter" aria-hidden="true"><i id="meter"></i></div><small id="next-bell"></small></div>
+   </section>
+   <section id="aside-note" class="panel witness">
+    <header class="panel-head"><span class="badge badge-iris">◈</span><div><p>AFTER THE BELL</p><h2>双人派对</h2></div></header>
+    <p id="witness-copy">潜入者秘密完成任务，再遮屏交接。巡夜者只看原画回放，选中真人就抓到对方。</p>
+    <span class="mode-chip" id="witness-chip">◉ 同机轮换 · 全程离线</span>
+   </section>
+  </aside>
+ </div>
+ <section id="audience-wait" class="panel audience-wait" aria-labelledby="audience-title" hidden><p class="kicker">BLIND SCREENING / 巡夜盲看</p><h2 id="audience-title" tabindex="-1">看完回放，再猜谁是真人</h2><p id="audience-ready" role="status">正在放映。只有夜市公开画面和声音。</p></section>
+ <section id="voting" class="panel voting" aria-labelledby="vote-title" hidden>
+  <div class="voting-head"><div><p class="kicker">NIGHT WATCH / 锁定嫌疑猫</p><h2 id="vote-title" tabindex="-1">巡夜者，请锁定一只猫</h2></div><p>一次机会。猜中的话，巡夜方得分。</p></div>
+  <div id="votes" class="votes" role="group" aria-label="选择可疑猫咪编号">
+   <button data-id="01" aria-pressed="false">01</button><button data-id="02" aria-pressed="false">02</button><button data-id="03" aria-pressed="false">03</button><button data-id="04" aria-pressed="false">04</button><button data-id="05" aria-pressed="false">05</button><button data-id="06" aria-pressed="false">06</button>
+  </div>
+  <div class="vote-actions"><button id="reveal" class="primary" disabled>锁票并揭晓 →</button></div>
+ </section>
+ <section id="locked-votes" class="panel audience-wait" aria-labelledby="locked-title" hidden><p class="kicker">VOTE LOCKED / 答案封存</p><h2 id="locked-title" tabindex="-1">巡夜者已锁票</h2><p id="locked-summary" role="status"></p></section>
+ <section id="result" class="panel result" aria-labelledby="outcome" hidden>
+  <div class="result-top"><div><p class="kicker">CASE CLOSED / 夜市档案</p><h2 id="outcome" tabindex="-1">结算</h2><p id="outcome-explanation"></p></div><div class="vote-actions"><button id="retry" type="button" class="primary">换边再战 ↻</button><button id="back" type="button" class="small">返回选模式</button></div></div>
+  <div class="result-stats"><div><small>真人编号</small><strong id="real-id">—</strong></div><div><small id="detector-label">巡夜者选择</small><strong id="suspect-id">—</strong></div><div><small>任务印章</small><strong id="stamp-count">—</strong></div><div><small>离开盖章圈</small><strong id="exit-status">—</strong></div></div>
+  <div id="evidence" class="evidence" aria-label="可回放的关键时刻"></div>
+ </section>
+ <footer><span>✦ SILICON GAME STUDIO</span><span>原创像素场景 · 存于当前页面的游戏回放</span></footer>
+ <div id="announcer" class="sr-only" aria-live="polite"></div>
+</main>
+<section id="handover" class="handover" role="dialog" aria-modal="true" aria-labelledby="handover-title" hidden>
+ <div><p class="kicker">SCREEN HANDOVER / 遮屏交接</p><h2 id="handover-title" tabindex="-1">把屏幕交给另一位</h2>
+ <p id="handover-detail">私人任务和身份已遮蔽。接手后只能看到盲回放。</p>
+ <button class="primary" id="receive" type="button">我是巡夜者，开始盲看 →</button></div>
+</section>
+</body></html>
