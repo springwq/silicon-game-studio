@@ -67,3 +67,7 @@ Claude Desktop 提供首版模型、装甲和界面基础。Codex 接手云端�
 ### 特殊安装路径的指针锁定
 
 将打包后的应用复制到含空格、中文和方括号的目录，例如 `云端港 [演示]`。用 GAME_BINARY 指向复制出的可执行文件，运行 `CPU_RENDER=1 npm run smoke`。安装路径不能改变指针权限。主页面地址须与客户端许可的本地文件 URL 一致，接管、暂停、继续、切回指挥都应得到对应的锁定状态。若出现超时，检查日志中的原生窗口焦点、页面焦点和锁定对象。Apple Silicon CI 在这一特殊路径下用独立配置连续执行三次，任意一次失败都应中止。
+
+## 0.5.5 · 近身爆炸可见性
+
+运行 `npm run prepare:game && node frontline/combat.cjs`。标准难度接管堡垒，开盾冲入中路并迎击敌方步兵。默认动态效果下检查连续受击时的画面，准星、敌人和击杀环应保持可辨，受击红边与方位弧保留。再用 `REDUCED_MOTION=1 node frontline/combat.cjs`、`CPU_RENDER=1 node frontline/combat.cjs` 检查减少动态效果和兼容渲染。输出按模式区分，EVIDENCE_DIR 可指定其他目录。用 `node frontline/raid.cjs` 复查远处电厂爆炸与断电。

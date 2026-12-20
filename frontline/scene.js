@@ -74,9 +74,9 @@ export function visuals({canvas,context}){
  const ember=new T.SpriteMaterial({map:plume,color:0xff8024,opacity:.69,blending:T.AdditiveBlending,depthWrite:false})
  const smoke=new T.SpriteMaterial({map:plume,color:0x30314b,opacity:.63,transparent:true,depthWrite:false})
  const flare=new T.SpriteMaterial({map:plume,color:0xffcb67,blending:T.AdditiveBlending,depthWrite:false})
- const puff=(mat,point,r,life,vel)=>{
+ const puff=(mat,point,r,life,vel,clearance=0)=>{
    if(!context)return
-   const sprite=new T.Sprite(mat);sprite.position.copy(point);sprite.scale.setScalar(r);scene.add(sprite);add(sprite,life,vel)
+   const sprite=new T.Sprite(mat);sprite.position.copy(point);sprite.scale.setScalar(r);scene.add(sprite);add(sprite,life,vel,0,clearance)
  }
  const mats=new Map()
  function paint(color,alpha=1){
@@ -188,15 +188,17 @@ export function visuals({canvas,context}){
    }
    return {at:end,target,crit}
  }
- function add(mesh,life,vel,gravity=0){
-   fx.push({mesh,life,max:life,vel,gravity,scale:mesh.scale.clone()})
+ function add(mesh,life,vel,gravity=0,clearance=0){
+   fx.push({mesh,life,max:life,vel,gravity,clearance,scale:mesh.scale.clone()})
    if(fx.length>150)scene.remove(fx.shift().mesh)
  }
  function boom(p,r=1){
    const at=v(p.x,p.y??1.35,p.z)
+   // Keep an expanding cloud away from the visor even when a shell lands on us.
+   const clearance=Math.max(3,4*r)
    const burst=shape(particle,paint('#fff8c4'),scene);burst.position.copy(at);burst.scale.setScalar(.9*r)
-   add(burst,.19)
-   puff(flare,at,5.4*r,.38,v(0,1,0))
+   add(burst,.19,null,0,clearance)
+   puff(flare,at,5.4*r,.38,v(0,1,0),clearance)
    const wave=shape(ring,paint('#ffb658',.48),scene);wave.position.set(p.x,.24,p.z)
    wave.scale.setScalar(r*3.6);add(wave,.44)
    for(let i=0;i<(reduced?5:16);i++){
@@ -204,12 +206,12 @@ export function visuals({canvas,context}){
      const vel=v(Math.cos(d)*5,Math.random()*10,Math.sin(d)*5)
      if(i%2===0){
        const pt=at.clone().addScaledVector(vel,r*.075)
-       puff(smoke,pt,r*(1.7+Math.random()),1.5+Math.random()*.56,vel.clone().multiplyScalar(.52))
-       puff(ember,pt,2.3*r,.48+Math.random()*.57,vel.clone().multiplyScalar(.42))
+       puff(smoke,pt,r*(1.7+Math.random()),1.5+Math.random()*.56,vel.clone().multiplyScalar(.52),clearance)
+       puff(ember,pt,2.3*r,.48+Math.random()*.57,vel.clone().multiplyScalar(.42),clearance)
      }
      const m=shape(cube,paint(i%3?'#ffbd49':'#394556'),scene)
      m.position.copy(at);m.scale.set(.08*r,.064*r,.36*r);m.lookAt(at.clone().add(vel))
-     add(m,.32+Math.random()*.67,vel.multiplyScalar(1.35),21)
+     add(m,.32+Math.random()*.67,vel.multiplyScalar(1.35),21,clearance)
    }
  }
  function event(s,e){
@@ -331,9 +333,15 @@ export function visuals({canvas,context}){
      const a=fx[i];a.life-=dt
      if(a.life<=0||state.menu){scene.remove(a.mesh);fx.splice(i,1);continue}
      if(a.vel){a.vel.y-=a.gravity*dt;a.mesh.position.addScaledVector(a.vel,dt)}
-     if(a.mesh.geometry!==cube){
+     if(a.mesh.geometry!==cube||a.clearance){
        const f=a.life/a.max
-       a.mesh.scale.copy(a.scale).multiplyScalar(a.mesh.geometry===ring?1-f*f:Math.sqrt(f))
+       let scale=a.mesh.geometry===cube?1:a.mesh.geometry===ring?1-f*f:Math.sqrt(f)
+       if(s.player&&a.clearance){
+         const d=a.mesh.position.distanceTo(eye.position)
+         scale*=T.MathUtils.smoothstep(d,1.5,a.clearance)
+       }
+       a.mesh.visible=scale>0
+       a.mesh.scale.copy(a.scale).multiplyScalar(scale)
      }
    }
    if(fade>0&&context){

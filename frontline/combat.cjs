@@ -2,7 +2,8 @@
 const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs')
 const assert=require('node:assert/strict')
 const cpu=process.env.CPU_RENDER==='1'
-const dir=path.resolve(process.env.EVIDENCE_DIR||(cpu?'output/combat-cpu':'output/combat'))
+const reduced=process.env.REDUCED_MOTION==='1'
+const dir=path.resolve(process.env.EVIDENCE_DIR||'output/combat'+(cpu?'-cpu':'')+(reduced?'-reduced':''))
 async function duel(p){
  fs.mkdirSync(dir,{recursive:true})
  const errors=[]
@@ -16,7 +17,23 @@ async function duel(p){
  const cue=()=>p.getAttribute('#impact','data-cue',{timeout:1200})
  const directions=()=>p.locator('#threats path').evaluateAll(paths=>paths.map(el=>Math.round(el.transform.baseVal.getItem(0).angle)))
  const snap=async id=>{
-   await p.screenshot({path:path.join(dir,id+'.png')})
+   const frame=await p.screenshot({path:path.join(dir,id+'.png')})
+   if(id.startsWith('exchange-')){
+     // At this fixed angle, the road and defenders should stay dark even under tank fire.
+     const hot=await p.evaluate(async encoded=>{
+       const png=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
+       const img=await createImageBitmap(new Blob([png],{type:'image/png'}))
+       const ctx=new OffscreenCanvas(80,48).getContext('2d')
+       ctx.drawImage(img,img.width*.38,img.height*.375,img.width*.24,img.height*.25,0,0,80,48)
+       img.close()
+       const pixels=ctx.getImageData(0,0,80,48).data
+       let bright=0
+       for(let i=0;i<pixels.length;i+=4)if(pixels[i]>186)bright++
+       return bright/(80*48)
+     },frame.toString('base64'))
+     console.log(id,'bright red coverage',hot.toFixed(3))
+     assert.ok(hot<.80,'A close blast washed out the target in '+id)
+   }
    console.log(id,await p.innerText('#helmet'),await cue(),await directions())
  }
  const hold=async(k,n)=>{await p.keyboard.down(k);await tick(n);await p.keyboard.up(k)}
@@ -26,14 +43,22 @@ async function duel(p){
  const hero=p.locator('[data-class="heavy"]')
  await hero.click({force:true});await tick(550)
  assert.ok(await p.evaluate(()=>!!document.pointerLockElement))
- await hold('w',2750);await p.keyboard.press('q');await hold('w',1600);await hold('d',150)
+ await hold('w',2750);await p.keyboard.press('q');await p.keyboard.down('w')
+ for(let i=1;i<=32;i++){
+   await tick(50)
+   if(i%2===0&&i>=22)await snap('incoming-'+i)
+ }
+ await p.keyboard.up('w');await hold('d',150)
  await snap('front');assert.equal(await cue(),'')
  assert.ok((await directions()).some(a=>Math.abs(a)<10))
  await hold('Enter',50);await snap('hit');assert.equal(await cue(),'hit')
  await tick(200);assert.equal(await cue(),'')
  await hold('i',40);await tick(50);await hold('Enter',50);await snap('head')
  assert.equal(await cue(),'head')
- for(let i=0;i<17&&await cue()!=='kill';i++)await hold('Enter',100)
+ for(let i=0;i<17&&await cue()!=='kill';i++){
+   await hold('Enter',100)
+   await snap('exchange-'+i)
+ }
  await snap('kill');assert.equal(await cue(),'kill')
  await hold('Enter',200);assert.equal(await cue(),'kill')
  const box=await hero.boundingBox()
@@ -54,7 +79,7 @@ module.exports=duel
 if(require.main===module)(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_BIN,args:cpu?['--disable-webgl']:[]})
  try{
- const p=await b.newPage({viewport:{width:1280,height:720},offline:true,reducedMotion:'reduce'})
+ const p=await b.newPage({viewport:{width:1280,height:720},offline:true,reducedMotion:reduced?'reduce':'no-preference'})
  await p.goto(require('node:url').pathToFileURL(path.resolve('desktop/game/index.html')).href)
  await duel(p)
  }finally{await b.close()}
