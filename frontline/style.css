@@ -39,7 +39,6 @@ kbd{color:var(--blue);font:800 13px var(--mono);margin-right:6px}
 #shop small,#skills small{display:block;color:#ffd078;font:700 12px var(--mono);margin-top:5px}
 #shop .built small,#skills small.ready{color:var(--blue)}
 #orders{bottom:80px}#orders button:first-child{border-left:3px solid var(--blue)}
-#orders .advance{background:#08afd3;color:#06181f}
 #orders .target{background:#edac38;color:#17191a}
 #queue{bottom:128px;display:flex;gap:6px}
 #queue span{font-size:12px;padding:5px 10px;background:var(--bg);color:var(--blue)}
