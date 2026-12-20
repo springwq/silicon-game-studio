@@ -203,3 +203,13 @@ article .row button{height:56px;font-size:16px}
 }
 #bearing.action{background:var(--amber);color:#13203b;border:0;padding:6px 18px}
 #bearing.action::after{display:none}
+
+#feedback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:200px;height:200px;
+ pointer-events:none;filter:drop-shadow(0 1px 1.5px #0b1425)}
+#impact{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#impact>*{display:none}
+#impact[data-cue=hit] .hit{display:block;stroke:white;stroke-width:2.5}
+#impact[data-cue=head] .head{display:block;stroke:#ffad42}
+#impact[data-cue=kill] .kill{display:block;stroke:#ff413c;stroke-width:4}
+#impact circle{stroke-width:2}
+#threats{fill:#ff352f;stroke:#ffc4ad;stroke-width:1}
