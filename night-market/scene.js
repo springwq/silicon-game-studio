@@ -101,9 +101,31 @@
     floor(c,x-11,bodyY-37,22,11,"#191b31");floor(c,x-11,bodyY-37,22,1,"#9590b4");
     text(c,String(id).padStart(2,"0"),x,bodyY-31,10,"#fff3d9",900,"center","ui-monospace,monospace");
   }
-  function draw(c,frame,t=0) {
+  function lanternCue(c, event, t) {
+    const stall = stalls[event.stallIndex];
+    if (!stall) return;
+    const elapsed = t-event.at;
+    const presence = Math.max(0, Math.min(1,elapsed*4,(event.duration-elapsed)*3));
+    if (!presence) return;
+    c.save();
+    c.globalAlpha=presence;
+    const cone=c.createLinearGradient(stall.x,142,stall.x,302);
+    cone.addColorStop(0,"#ffdca746");cone.addColorStop(1,"#ffdca716");
+    poly(c,[[stall.x-9,145],[stall.x+9,145],[stall.x+72,302],[stall.x-72,302]],cone);
+    const path = (t*27)%18;
+    for(const sign of [-1,1])for(let k=0;k<5;k++){
+      const x=stall.x+sign*(20+(k*18-path+18)%90),y=278+k*3;
+      floor(c,x-4,y,8,2,"#e4bd8c80");floor(c,x-sign*5,y-2,3,6,"#f5cf9990");
+    }
+    floor(c,stall.x-28,126,56,15,"#2b2138");floor(c,stall.x-28,126,56,1,"#e4ad83");
+    text(c,"围看换灯",stall.x,135,10,"#ffe3ae",850);
+    lamp(c,stall.x,147,"#ffd08a");
+    c.restore();
+  }
+  function draw(c,frame,t=0,events=[]) {
     c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.drawImage(backdrop,0,0);
-    const pulse=Math.max(0,1-Math.min(Math.abs(t-5),Math.abs(t-11))*2);
+    const bell=events.filter(e=>e.kind==="bell").find(e=>t>=e.at&&t<e.at+e.duration);
+    const pulse=bell ? Math.max(0,1-(t-bell.at)/bell.duration) : 0;
     for(let x=47,i=0;x<615;x+=51,i++){
       const y=Math.round(43+26*Math.sin(i*.25));
       if(i>0){const px=x-51,py=Math.round(43+26*Math.sin((i-1)*.25));c.strokeStyle="#4b415f";c.lineWidth=1;c.beginPath();c.moveTo(px,py-8);c.quadraticCurveTo(px+26,Math.max(py,y)+1,x,y-8);c.stroke();}
@@ -114,9 +136,12 @@
       if(Math.sin(i*2+t*1.8)>0.37)star(c,x,y,1,["#d9a87f","#bb8bd1","#81c8b9"][i%3])
     }
     if(pulse>0){c.strokeStyle="rgba(247,192,139,"+(pulse*.55)+")";c.lineWidth=2;c.beginPath();c.ellipse(320,78,38+(1-pulse)*56,18+(1-pulse)*25,0,0,Math.PI*2);c.stroke();}
+    const lantern=events.find(e=>e.kind==="lantern"&&t>=e.at&&t<e.at+e.duration);
+    if(lantern)lanternCue(c,lantern,t);
     // Give every actor a stable public ID even when depth sorted.
     frame.cats.map((a,i)=>({a,id:i+1})).sort((a,b)=>a.a.y-b.a.y).forEach(({a,id})=>cat(c,a,id,t));
     c.restore();
   }
   window.NightMarketScene=Object.freeze({W,H,stalls,draw,seeded,star});
 })();
+

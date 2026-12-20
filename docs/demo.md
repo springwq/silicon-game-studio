@@ -1,31 +1,21 @@
-# 《谁在装 NPC？》演示与复验
+# 《谁在装 NPC？》离线派对
 
-[跟踪 Issue #1](https://github.com/springwq/silicon-game-studio/issues/1)。这是新的正式夜市入口；[旧经营模拟说明](legacy-studio-demo.md)和源码保留。
+[Issue #1](https://github.com/springwq/silicon-game-studio/issues/1) · [验收记录](night-market-acceptance.md) · [开发记录](night-market-dev-log.md)。[旧经营模拟](legacy-studio-demo.md)保留，但不是这次游戏。
 
-## 一分钟演示
+## 双人同机：夜市派对
 
-1. 双击 `night-market/index.html`，或打开私密试玩入口。开场灯笼亮起；六只编号猫中，游戏只向玩家显示自己的角色和两个目标。
-2. 点击摊位圈，或用方向键 / WASD 移动；空格或「停住」停止。两个指定摊位各停满一秒，第二章后离开最后一个圈，回到街面。第 5、11 秒会响钟，观察路人并跟着停。
-3. 18 秒到，屏幕切到无标记的盲片。让观众看完盲片，再选一个编号并锁票。此时才揭晓真人、观众猜测和判读结果。集齐、离圈，且没有被判中才能获胜。
-4. 点证据跳到对应秒数、半速回放和看轨迹。一键换只猫再来。
+1. A 拿设备做潜入者，B 先不看屏幕。18 秒内，在两个指定摊位各连续停满一秒，拿两章并离开最后一个盖章圈。点击、方向键或 WASD 移动；空格或「停住」停止。
+2. 看公共线索。钟响时别显得太整齐或太突兀。灯笼巡游经过摊位时，可跟队绕行、借人群遮掩，也能抄近路抢时间。没来得及离圈，任务仍失败。
+3. 计时结束自动遮屏。把设备交给 B，确认接手后才播无提示的内存回放。B 看完从 01–06 锁定一只。两章且已离圈、B 猜错，A 得分；否则 B 得分。
+4. 揭晓实际编号与命中情况，跳到关键时刻复盘。按「换边再战」，B 潜入、A 观察；比分随这台设备的本场对局延续。
 
-## 启动与构建
+## 单人：巡夜猫
 
-- 零安装：从离线 ZIP 解压，打开其中的 `index.html`（推荐桌面版 Chrome / Edge）。或在源码目录双击 `night-market/index.html`。
-- 单文件构建：`node night-market/build.mjs --single /path/to/output`，随后双击输出的 `index.html`。浏览器游戏不请求模型、不需要账号或密钥。
-- 用隔离的 HTTP 服务复验：`python3 -m http.server --bind 127.0.0.1 8000`，打开 `http://127.0.0.1:8000/night-market/`。
-- 模型适配器与故障测试（均不发真实请求）：`node --test night-market/verify-blind.cjs`。
-- 可选自动化复验：在临时 checkout 安装 Playwright 和 Chromium 后，运行 `node night-market/verify.cjs`。可指定 `APP_URL`、`CHROMIUM_BIN`、`PLAYWRIGHT_PACKAGE` 和 `EVIDENCE_DIR`；否则使用文件入口和默认 Chromium。
+选「单人挑战」直接开局。结束后由本地巡夜猫观察公开动作，不需要玩家给自己投票。看结算原因和关键时刻后可立即重试。本地巡夜不会读取任务卡或真实身份；它可能误判。
 
-## 判读与盲片
+## 启动
 
-- **本地规则**只是一种练习裁判，不是 Astra；根据公开可见的动作判断，不读取玩家身份或任务。默认不联网。
-- **外部导入**经当前盲片编号校验并标示来源未验证。文件名不编码玩家编号。可以导出约 18 秒的盲片、复制提示并导入判读；坏格式或跨局编号不会覆盖结果。
-- **真实 API 路径**是可选的本地服务端 CLI，不向网页放密钥。仅在已有授权、配置服务端 `OPENAI_API_KEY`、确认只发送游戏合成盲片时才用。先用 `node night-market/astra-review.cjs <盲片.mp4> --check` 验证媒体，不会上送。真实请求须显式使用 `--send-synthetic-only --clip-id <本局编号>`；若导出 WebM，先转成同规格 MP4。调用使用 Responses API 的 `gpt-6.3-astra` + `video_read`；失败不改判、不自动重试。浏览器界面不把人工粘贴当成真实 API。
-- 盲片专用画布只渲染公开的夜市与统一样式的猫编号。声音由合成钟声生成，不捕获屏幕、鼠标、麦克风、任务、身份、轨迹或私人 UI。轨迹只在揭晓后的复盘中画出。
-
-## 验收对照
-
-- 正例：两个任务各停满一秒，第二章后离圈，看完盲放，再锁票揭晓。
-- 反例：已集齐但仍站在最后的圈内不能赢；缺章不能赢；旧盲片编号拒收并保持本局原判。
-- 模型接入在模拟响应中覆盖限流、响应损坏、无可核对的抽帧，以及无授权不请求；不将模拟响应或外部导入称为真实模型验收。
+- 双击 `night-market/index.html`，或解压交付包后双击其中唯一的 `index.html`。无需联网、安装或账号。
+- 单文件构建：`node night-market/build.mjs --single ./night-market-build`。生成的页面阻止网络连接，无外部脚本、样式及素材。
+- 自动化验收：在测试环境安装 Playwright 和 Chromium，运行 `node night-market/verify.cjs`。测试依赖不进入成品；默认使用本地文件。
+- 回放只存在内存中。不上传、不导出媒体、不接外部判读。刷新会清空本次比分和回放。

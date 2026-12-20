@@ -1,10 +1,10 @@
 (() => {
   "use strict";
-  const S=window.NightMarketScene, B=window.NightMarketBlind;
-  if(!S)throw new Error("夜市场景未加载");
+  const S=window.NightMarketScene, R=window.NightMarketBehavior;
+  if(!S||!R)throw new Error("夜市场景或角色规则未加载");
   const {W,H,stalls}=S;
   const $=id=>document.getElementById(id);
-  const goalTime=18, hz=30, step=1/hz, speed=112, bellTimes=[5,11], bellLength=.95, stampRadius=27;
+  const goalTime=18, hz=30, step=1/hz, stampRadius=27;
   const canvas=$("market"), ctx=canvas.getContext("2d");
   const number=id=>String(id+1).padStart(2,"0");
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -19,8 +19,24 @@
   const testParams=new URLSearchParams(location.search);
   const demoSeed=testOrigin?testParams.get("seed"):null;
   let round=null, phase="lobby", priorPlayer=-1, counter=0, cursor=null, target=null, manual=false, sound=true, audio=null, loop=0;
-  let vote=null, verdict=null, local=null, replayAt=0, replaySpeed=0, replayWall=0, trace=true, clip=null, clipURL=null, exportTask=null, exportAbort=null;
+  let vote=null, verdict=null, local=null, replayAt=0, replaySpeed=0, replayWall=0, trace=true;
   let lastAnnounce=null, watchAt=0, watchRate=1, watchWall=0, watchPlaying=false, watchComplete=false;
+  const scoreKey="night-market-party-v1";
+  const party={scores:[0,0],runner:0,rounds:0};
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(scoreKey)||"null");
+    if(saved&&Array.isArray(saved.scores)&&saved.scores.length===2&&saved.scores.every(x=>Number.isInteger(x)&&x>=0)&&[0,1].includes(saved.runner)&&Number.isInteger(saved.rounds)&&saved.rounds>=0){
+      party.scores=saved.scores;party.runner=saved.runner;party.rounds=saved.rounds;
+    }
+  } catch {}
+  const roleName=index=>index===0?"A":"B";
+  function renderScore(){
+    $("score-a").textContent=String(party.scores[0]);$("score-b").textContent=String(party.scores[1]);
+    const runner=round?.mode==="party"?round.runner:party.runner;
+    $("roles").textContent=roleName(runner)+" 潜入 · "+roleName(1-runner)+" 巡夜";
+    $("round-count").textContent="第 "+(round?.partyRound||party.rounds+1)+" 局";
+  }
+  function saveScore(){try{sessionStorage.setItem(scoreKey,JSON.stringify(party))}catch{}}
   const voteButtons=Array.from($("votes").querySelectorAll("button"));
   const label=s=>{$("stage-tag").textContent=s};
   const announce=s=>{$("announcer").textContent=s};
@@ -32,14 +48,14 @@
   }
   function sfx(kind){
     if(!sound||!audio||audio.state!=="running")return;
-    const tunes={bell:[[660,0,.43],[880,.025,.33],[495,.12,.34]],stamp:[[523,0,.08],[659,.06,.1],[784,.12,.14]],start:[[392,0,.12],[523,.09,.22]],finish:[[392,0,.1],[294,.1,.15]]};
+    const tunes={lantern:[[520,0,.13],[698,.08,.18],[1047,.17,.22]],bell:[[660,0,.43],[880,.025,.33],[495,.12,.34]],stamp:[[523,0,.08],[659,.06,.1],[784,.12,.14]],start:[[392,0,.12],[523,.09,.22]],finish:[[392,0,.1],[294,.1,.15]]};
     for(const [f,offset,dur] of tunes[kind]){
       const t=audio.currentTime+offset,o=audio.createOscillator(),g=audio.createGain();o.type=kind==="bell"?"sine":"triangle";o.frequency.value=f;
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
       o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur+.01);
     }
   }
-  const bellsAt=t=>bellTimes.findIndex(b=>t>=b&&t<b+bellLength);
+  const activeEvent=(r,t)=>r.events.find(e=>t>=e.at&&t<e.at+e.duration);
   const sceneAt=(r,t)=>r.frames[Math.min(r.frames.length-1,Math.max(0,Math.floor(t/goalTime*r.frames.length)))];
   function move(cat,vx,vy,v,dt){
     const norm=Math.hypot(vx,vy);
@@ -50,35 +66,25 @@
     if(Math.abs(vx)>1)cat.face=vx>=0?1:-1;
     cat.moving=Math.hypot(cat.x-prev,cat.y-oldY)>.12;
   }
-  function wander(cat,t,rng){
-    if(bellTimes.some(b=>t>=b+cat.reaction&&t<b+bellLength+cat.reaction*.34)){cat.moving=false;return}
-    if(cat.pause>0){cat.pause-=step;cat.moving=false;return}
-    if(d(cat,cat.aim)<5){
-      const nearStall=stalls.some(s=>d(cat,s)<stampRadius);
-      cat.pause=(nearStall?0.94:rng()<.2?1.36:.35)+rng()*(nearStall?1.15:1.72);
-      if(nearStall||rng()<.28)cat.face*=-1;
-      const s=stalls[Math.floor(rng()*stalls.length)];
-      cat.aim=rng()<.47?{x:s.x+(rng()-.5)*33,y:s.y+(rng()-.5)*18}:{x:38+520*rng(),y:263+109*rng()};
-      cat.pace=49+rng()*63;
-      cat.moving=false;return;
-    }
-    move(cat,cat.aim.x-cat.x,cat.aim.y-cat.y,cat.pace,step);
-  }
-  function stop() {keys.clear();target=null;cursor=null;manual=true;}
+  function stop() {keys.clear();target=null;cursor=null;manual=true;if(round&&phase==="play")R.stop(round.cats[round.player]);}
   function stepRound(next){
-    const r=round;r.t=next;const bell=bellsAt(next);
-    if(bell>=0&&r.lastBell!==bell){r.lastBell=bell;sfx("bell");round.notice="钟响了，像路人一样停住";}
+    const r=round,prev=r.t;r.t=next;
+    for(const event of r.events)if(prev<event.at&&next>=event.at){
+      sfx(event.kind);
+      if(event.kind==="bell")r.notice="钟声响起；可以跟着猫群稍停。";
+      else if(event.kind==="lantern")r.notice=stalls[event.stallIndex].name+"亮灯；猫群开始换方向。";
+    }
     for(let i=0;i<r.cats.length;i++){
       const cat=r.cats[i];
-      if(i!==r.player||!manual){wander(cat,next,r.rng);continue}
+      if(i!==r.player||!manual){R.wander(cat,next,{step,stalls,events:r.events,move});continue}
       let dx=(keys.has("ArrowRight")||keys.has("KeyD")?1:0)-(keys.has("ArrowLeft")||keys.has("KeyA")?1:0);
       let dy=(keys.has("ArrowDown")||keys.has("KeyS")?1:0)-(keys.has("ArrowUp")||keys.has("KeyW")?1:0);
-      if(dx||dy){move(cat,dx,dy,speed,step);continue}
+      if(dx||dy){R.control(cat,dx,dy,step,move);continue}
       if(target){
-        const last=d(cat,target);
-        if(last<=speed*step+.1){cat.x=target.x;cat.y=target.y;cat.moving=last>.12;target=null;continue}
-        dx=target.x-cat.x;dy=target.y-cat.y;move(cat,dx,dy,speed,step);
-      } else cat.moving=false;
+        dx=target.x-cat.x;dy=target.y-cat.y;const last=d(cat,target);
+        R.control(cat,dx,dy,step,move,last);
+        if(d(cat,target)<.38)target=null;
+      }else R.control(cat,0,0,step,move);
     }
     const me=r.cats[r.player],still=!me.moving;
     for(const stall of r.targets){
@@ -86,13 +92,13 @@
       const n=manual&&still&&d(me,stall)<=stampRadius?(r.hold[stall.id]||0)+1:0;
       r.hold[stall.id]=n;
       if(n>=hz){
-        r.stamps.add(stall.id);sfx("stamp");
+        r.stamps.add(stall.id);r.stampTimes.push({second:next,reason:stall.name+"的印章在这里到手。"});sfx("stamp");
         if(r.stamps.size===r.targets.length){r.lastStamp=stall;r.notice="两枚印章到手！离开最后一个圈，回到街上。"}
         else r.notice=stall.name+" · 已盖章";
       }
     }
     if(r.lastStamp&&!r.escaped&&d(me,r.lastStamp)>stampRadius+12&&me.moving){
-      r.escaped=true;r.notice="已回到街上，继续混进猫群。";
+      r.escaped=true;r.exitTime=next;r.notice="已回到街上，继续混进猫群。";
     }
     r.frames.push(publicFrame(r.cats));
   }
@@ -120,10 +126,11 @@
     const r=round;
     $("countdown").textContent=(Math.max(0,goalTime-r.t)).toFixed(1);
     $("meter").style.transform="scaleX("+(1-r.t/goalTime)+")";
-    const currentB=bellsAt(r.t)>=0;
-    show("bell-overlay",currentB);
-    const nextBell=bellTimes.find(t=>t>r.t);
-    $("next-bell").textContent=currentB?"钟声响起":nextBell===undefined?"钟声结束 · 完成任务":("下一次钟声 · "+(nextBell-r.t).toFixed(1)+" 秒后");
+    const active=activeEvent(r,r.t);
+    show("bell-overlay",!!active);
+    if(active)$("bell-overlay").lastElementChild.textContent=active.kind==="bell"?"钟响 · 留意猫群停顿":stalls[active.stallIndex].name+"亮灯 · 猫群可能靠近";
+    const next=r.events.find(e=>e.at>r.t);
+    $("next-bell").textContent=active?(active.kind==="bell"?"钟声响起":"摊位亮灯"):!next?"混进猫群 · 等待闭市":((next.kind==="bell"?"钟声":"摊位亮灯")+" · "+(next.at-r.t).toFixed(1)+" 秒后");
     const rows=[...$("missions").children];
     for(const [i,s] of r.targets.entries()){
       const done=r.stamps.has(s.id);
@@ -140,7 +147,7 @@
     const r=round,elapsed=clamp((ms-r.start)/1000,0,goalTime);
     const ticks=Math.min(goalTime*hz,Math.floor(elapsed*hz+.0001));
     while(r.frames.length-1<ticks)stepRound(r.frames.length*step);
-    S.draw(ctx,r.frames.at(-1),elapsed);privateOverlays(r);renderMission();
+    S.draw(ctx,r.frames.at(-1),elapsed,r.events);privateOverlays(r);renderMission();
     if(elapsed>=goalTime){finish();return}
     loop=requestAnimationFrame(mainFrame);
   }
@@ -149,9 +156,9 @@
     if(globalThis.crypto?.getRandomValues)return crypto.getRandomValues(new Uint32Array(1))[0];
     return Math.floor(Math.random()*4294967296);
   }
-  function newRound() {
-    if(phase==="play")return;
-    cancelAnimationFrame(loop);resetClip();audioReady();
+  function newRound(mode="party") {
+    if(!["lobby","result","replay"].includes(phase))return;
+    cancelAnimationFrame(loop);audioReady();
     const seed=chooseSeed(),rng=S.seeded(seed);
     counter++;
     const player=priorPlayer<0?Math.floor(rng()*6):(priorPlayer+1+Math.floor(rng()*5))%6;
@@ -159,12 +166,18 @@
     const first=Math.floor(rng()*3),second=(first+1+Math.floor(rng()*2))%3;
     const shuffled=starts.map(x=>({...x}));
     for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
-    const cats=shuffled.map((p,i)=>({x:p.x+(rng()-.5)*20,y:p.y+(rng()-.5)*12,face:i%2?1:-1,moving:false,reaction:.035+rng()*.145,pause:.24+rng()*.35,pace:55+rng()*45,aim:{x:70+rng()*496,y:255+rng()*115}}));
-    round={seed,rng,player,lastStamp:null,escaped:false,clipId:null,targets:[stalls[first],stalls[second]],stamps:new Set(),hold:{},cats,frames:[publicFrame(cats)],start:performance.now(),t:0,lastBell:-1,notice:null};
+    const cats=R.beginCats(shuffled,seed);
+    round={seed,player,mode,runner:mode==="party"?party.runner:null,partyRound:mode==="party"?party.rounds+1:null,events:R.planEvents(seed),lastStamp:null,stampTimes:[],escaped:false,exitTime:null,targets:[stalls[first],stalls[second]],stamps:new Set(),hold:{},cats,frames:[publicFrame(cats)],start:performance.now(),t:0,notice:null,scored:false};
     phase="play";vote=null;verdict=null;local=null;manual=false;target=null;cursor=null;keys.clear();replaySpeed=0;trace=true;lastAnnounce=null;
-    voteButtons.forEach(btn=>btn.setAttribute("aria-pressed","false"));$("reveal").disabled=true;$("stop").disabled=false;$("external-result").value="";
-    ["intro","voting","audience-wait","audience-tools","locked-votes","result","lab","replay-tools","bell-overlay"].forEach(id=>show(id,false));show("clockbox",true);document.querySelector(".mission").hidden=false;
-    $("identity").replaceChildren(document.createTextNode("你的猫 "),Object.assign(document.createElement("strong"),{textContent:number(player)}));
+    for(const field of ["real-id","suspect-id","stamp-count","exit-status"])$(field).textContent="—";
+    $("locked-summary").textContent="";$("evidence").replaceChildren();
+    voteButtons.forEach(btn=>btn.setAttribute("aria-pressed","false"));$("reveal").disabled=true;$("stop").disabled=false;
+    ["intro","handover","voting","audience-wait","audience-tools","locked-votes","result","replay-tools","bell-overlay"].forEach(id=>show(id,false));
+    for(const id of ["app","clockbox","mission","sidebar","keybar","route-hint"])show(id,true);
+    $("deck").classList.remove("public-view");show("scoreboard",mode==="party");renderScore();
+    $("witness-copy").textContent=mode==="party"?"潜入方独自操作。倒计时结束后，把屏幕交给巡夜方。":"不用投票。巡夜猫会看整段动作；要混入猫群，不要只追求速度。";
+    $("witness-chip").textContent=mode==="party"?"◉ 两人轮换 · 不联网":"◉ 单人练习 · 不联网";
+    $("identity").replaceChildren(document.createTextNode(mode==="party"?roleName(round.runner)+"，你的猫 ":"你的猫 "),Object.assign(document.createElement("strong"),{textContent:number(player)}));
     const rows=round.targets.map((s,i)=>{
       const li=document.createElement("li"),n=document.createElement("b"),name=document.createElement("span"),progress=document.createElement("span");
       n.textContent="0"+(i+1);name.textContent=s.name;progress.textContent="未盖章";li.append(n,name,progress);return li;
@@ -172,37 +185,11 @@
     const exit=document.createElement("li");exit.id="leave-ring";exit.hidden=true;
     const n=document.createElement("b"),name=document.createElement("span"),progress=document.createElement("span");n.textContent="03";name.textContent="离开盖章圈";progress.textContent="回到街上 →";exit.append(n,name,progress);
     $("missions").replaceChildren(...rows,exit);
+    canvas.setAttribute("aria-label","夜市地图；点击地面移动，或用方向键和 WASD");
     label("潜入中 · 私人视角");sfx("start");canvas.focus({preventScroll:true});announce("第 "+number(player)+" 号是你；两个目标摊位已显示。");mainFrame(performance.now());
   }
-  // Local exercise: score visible travel and stop timings for all six. No player/mission data is read.
-  function localDetect(frames){
-    const catAt=(i,t)=>frames[Math.min(frames.length-1,Math.max(0,Math.round(t*hz)))].cats[i];
-    const out=Array.from({length:6},(_,i)=>{
-      let score=0;const evidence=[];
-      const record=(s,reason,w)=>{score+=w;evidence.push({second:Math.round(s*10)/10,reason,w})};
-      for(const b of bellTimes){
-        const delta=d(catAt(i,b+.08),catAt(i,b+.62));
-        if(delta>11)record(b+.5,"钟声响起后，"+number(i)+" 号仍有可见位移。",7+Math.min(12,delta/4));
-      }
-      let longest=0,start=0,stopAt=.2,fastest=0,fastAt=.2;
-      for(let f=1;f<frames.length;f++){
-        const a=frames[f-1].cats[i],b=frames[f].cats[i];
-        if(d(a,b)<.3){if(!start)start=f;const dur=(f-start)/hz;if(dur>longest){longest=dur;stopAt=(start+f)/2/hz}}
-        else start=0;
-      }
-      for(let t=.35;t<goalTime-.35;t+=.12){
-        const v=d(catAt(i,t-.2),catAt(i,t+.2));
-        if(v>fastest){fastest=v;fastAt=t}
-      }
-      if(longest>2.7)record(stopAt,number(i)+" 号在这段时间里长时间停在一处。",Math.min(12,longest));
-      if(fastest>43)record(fastAt,number(i)+" 号短时间走过的距离偏长。",1);
-      if(!evidence.length)record(stopAt,number(i)+" 号在此处停顿；本地规则未找到强异常。",0);
-      return {id:number(i),evidence:evidence.sort((a,b)=>b.w-a.w).slice(0,3).map(({second,reason})=>({second,reason})).sort((a,b)=>a.second-b.second),score};
-    });
-    return out.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0];
-  }
   function renderWatch() {
-    S.draw(ctx,sceneAt(round,watchAt),watchAt);
+    S.draw(ctx,sceneAt(round,watchAt),watchAt,round.events);
     $("audience-progress").value=watchAt;
     $("audience-time").textContent=watchAt.toFixed(2).padStart(5,"0")+"s";
   }
@@ -211,12 +198,12 @@
     const prev=watchAt;
     if(!document.hidden)watchAt=Math.min(goalTime,watchAt+clamp((ms-watchWall)/1000,0,.25)*watchRate);
     watchWall=ms;
-    if(bellTimes.some(t=>prev<t&&watchAt>=t))sfx("bell");
+    for(const event of round.events)if(prev<event.at&&watchAt>=event.at)sfx(event.kind);
     renderWatch();
     if(watchAt>=goalTime){
-      watchPlaying=false;watchComplete=true;phase="vote";$("audience-toggle").textContent="↻ 重播盲片";
+      watchPlaying=false;watchComplete=true;phase="vote";$("audience-toggle").textContent="↻ 重播回放";
       $("audience-toggle").setAttribute("aria-pressed","false");
-      label("盲看片结束 · 观众投票");
+      label("回放结束 · 巡夜者锁票");
       $("audience-ready").textContent="已看完全片，可以锁票或重播。";
       show("voting",true);show("audience-wait",false);focus($("vote-title"));return;
     }
@@ -227,51 +214,110 @@
     $("audience-toggle").setAttribute("aria-pressed","true");loop=requestAnimationFrame(watchTick);
   }
   function finish(){
-    phase="audience";$("stop").disabled=true;keys.clear();target=null;cursor=null;
-    show("bell-overlay",false);show("clockbox",false);
-    $("identity").textContent="";$("missions").replaceChildren();document.querySelector(".mission").hidden=true;
-    label("观众盲看 · 仅公开画面");local=localDetect(round.frames);verdict={...local,source:"local"};
-    for(const frame of round.frames){frame.cats.forEach(Object.freeze);Object.freeze(frame.cats);Object.freeze(frame)}
-    Object.freeze(round.frames);
-    round.clipId=B?.makeClipId?.()||null;
-    $("clip-id").textContent=round.clipId||"无法生成";
-    $("import-guide").textContent=round.clipId ? B.manualInstructions(round.clipId) : "当前浏览器无法生成盲片 ID。";
+    const r=round;
+    $("stop").disabled=true;keys.clear();target=null;cursor=null;
+    for(const id of ["bell-overlay","clockbox","mission","sidebar","keybar","route-hint"])show(id,false);
+    $("identity").textContent="";$("missions").replaceChildren();$("announcer").textContent="";
+    $("deck").classList.add("public-view");
+    for(const frame of r.frames){frame.cats.forEach(Object.freeze);Object.freeze(frame.cats);Object.freeze(frame)}
+    Object.freeze(r.frames);
+    if(r.mode==="solo"){
+      local=R.observe(r.frames,{hz,events:r.events,seed:r.seed,stalls});verdict={...local};
+      showResult();return;
+    }
+    phase="handover";canvas.setAttribute("aria-label","屏幕已遮住");
+    ctx.fillStyle="#080b13";ctx.fillRect(0,0,W,H);
+    show("app",false);show("handover",true);
+    $("handover-title").textContent="把屏幕交给玩家 "+roleName(1-r.runner);
+    $("receive").textContent="我是玩家 "+roleName(1-r.runner)+"，开始盲看 →";
+    focus($("handover-title"));
+  }
+  function receive(){
+    if(phase!=="handover")return;
+    phase="audience";audioReady();
+    show("handover",false);show("app",true);
+    canvas.setAttribute("aria-label","无提示的公开夜市回放");
+    label("巡夜盲看 · 仅公开画面");
     watchAt=0;watchRate=1;watchComplete=false;$("audience-rate").textContent="1× 速度";$("audience-rate").setAttribute("aria-pressed","false");
-    $("audience-ready").textContent="正在放映。画面和声音都只有夜市的公开线索。";
+    $("audience-ready").textContent="正在放映。只有夜市公开画面和声音。";
     show("audience-tools",true);show("audience-wait",true);renderWatch();focus($("audience-title"));startWatch();
   }
+  function partyEvidence(r,suspect){
+    const who=idOf(suspect);
+    let max=-1,best=.5;
+    for(const event of r.events){
+      const start=event.at+.1,end=Math.min(17.95,start+.7);
+      const pd=d(sceneAt(r,start).cats[who],sceneAt(r,end).cats[who]);
+      const td=d(sceneAt(r,start).cats[r.player],sceneAt(r,end).cats[r.player]);
+      const change=suspect===number(r.player)?pd:Math.abs(td-pd);
+      if(change>max){max=change;best=start+.28}
+    }
+    return [{second:Math.round(best*100)/100,reason:suspect===number(r.player)?("看看被锁定的 "+suspect+" 号在这一秒的动作。"):("对照巡夜方选中的 "+suspect+" 号与真人在这一秒的动作。")}];
+  }
+  function setScore(r,won){
+    if(r.mode!=="party"||r.scored)return;
+    r.scored=true;
+    party.scores[won?r.runner:1-r.runner]++;
+    party.rounds++;
+    party.runner=1-r.runner;
+    saveScore();renderScore();
+  }
   function updateVerdict(){
-    const r=round, matched=verdict.id===number(r.player), filled=r.stamps.size===r.targets.length, clear=filled&&r.escaped, caught=matched||vote===number(r.player);
-    $("real-id").textContent=number(r.player);$("vote-id").textContent=vote||"未投票";
-    $("suspect-id").textContent=verdict.id;
-    $("detector-label").textContent=verdict.source==="local"?"本地规则 · 嫌疑编号":"外部导入 · 来源未验证";
+    const r=round, caught=verdict.id===number(r.player), filled=r.stamps.size===r.targets.length, clear=filled&&r.escaped, won=clear&&!caught;
+    setScore(r,won);
+    $("real-id").textContent=number(r.player);$("suspect-id").textContent=verdict.id;
+    $("detector-label").textContent=r.mode==="party"?"巡夜者锁定":"巡夜猫锁定";
     $("stamp-count").textContent=r.stamps.size+" / "+r.targets.length;
-    $("outcome").textContent=clear&&!caught?"潜入成功！":!filled?"印章没集齐":!r.escaped?"还没离开盖章圈":"你被认出来了";
-    let reason=filled?(r.escaped?"两枚印章已集齐，已回到街上。":"两枚印章已集齐，但未离开最后的盖章圈。"):"需要在两个指定摊位各连续停满 1 秒。";
-    reason+=caught?"至少有一方猜中了你的编号。":"观众和侦探均未猜中你的编号。";
-    if(verdict.source!=="local")reason+=" 当前显示外部导入的结果，无法验证来源。";
+    $("exit-status").textContent=r.escaped?"已离开":"未离开";
+    $("outcome").textContent=won?"潜入成功！":!filled?"印章没集齐":!r.escaped?"还没离开盖章圈":"你被抓到了";
+    let reason=filled?(r.escaped?"两枚印章到手，已回到街上。":"两枚印章到手，但你还在最后的盖章圈里。"):"两个指定摊位都须各停满 1 秒。";
+    reason+=caught?" 巡夜方锁定了真人编号。":" 巡夜方没有猜中你的编号。";
+    if(r.mode==="party")reason+=" 玩家 "+roleName(won?r.runner:1-r.runner)+" 得 1 分。";
+    else if(local?.confidence==="low")reason+=" 这次动作线索较弱，可以换条路线再试。";
     $("outcome-explanation").textContent=reason;
-    $("evidence").replaceChildren(...verdict.evidence.map(({second,reason})=>{
+    $("retry").textContent=r.mode==="party"?"换边再战 · "+roleName(1-r.runner)+" 潜入 ↻":"马上再试 ↻";
+    const evidence=[...verdict.evidence,...r.stampTimes];
+    if(r.exitTime!==null)evidence.push({second:r.exitTime,reason:"离开最后一个盖章圈，回到街上。"});
+    const buttons=evidence.map(({second,reason})=>{
       const b=document.createElement("button"),t=document.createElement("time"),s=document.createElement("span");
       b.type="button";b.className="secondary";t.textContent="▶ "+second.toFixed(2)+"s";s.textContent=reason;b.append(t,s);
-      b.addEventListener("click",()=>beginReplay(second));return b;
-    }));
+      b.addEventListener("click",()=>beginReplay(Number(second.toFixed(2))));return b;
+    });
+    $("evidence").replaceChildren(...buttons);
+  }
+  function showResult(){
+    phase="result";for(const id of ["audience-tools","audience-wait","voting","locked-votes"])show(id,false);
+    label("身份已揭晓 · 夜市档案");show("result",true);
+    S.draw(ctx,sceneAt(round,goalTime),goalTime,round.events);
+    canvas.setAttribute("aria-label","夜市已闭市，可查看关键时刻回放");
+    updateVerdict();focus($("outcome"));
   }
   function reveal(){
-    if(phase!=="vote"||!watchComplete||watchPlaying)return;
+    if(phase!=="vote"||round.mode!=="party"||!watchComplete||watchPlaying||!vote)return;
     const r=round;
-    phase="locked";show("audience-tools",false);show("audience-wait",false);show("voting",false);show("locked-votes",true);
+    verdict={id:vote,evidence:partyEvidence(r,vote)};
+    phase="locked";for(const id of ["audience-tools","audience-wait","voting"])show(id,false);show("locked-votes",true);
     label("猜测已锁定 · 即将揭晓");
-    $("locked-summary").textContent="观众："+(vote||"未投票")+" · 本地规则："+verdict.id;
+    $("locked-summary").textContent="玩家 "+roleName(1-r.runner)+" 锁定 "+vote+" 号。";
     focus($("locked-title"));
-    setTimeout(()=>{
-      if(round!==r||phase!=="locked")return;
-      phase="result";show("locked-votes",false);show("result",true);show("lab",true);label("身份已揭晓 · 夜市档案");updateVerdict();focus($("outcome"));
-    },750);
+    setTimeout(()=>{if(round===r&&phase==="locked")showResult()},reduce?250:750);
+  }
+  function back(){
+    if(!["result","replay"].includes(phase))return;
+    stopReplay();phase="lobby";round=null;verdict=null;vote=null;watchPlaying=false;
+    for(const id of ["result","replay-tools","scoreboard"])show(id,false);
+    for(const id of ["intro","sidebar","mission","keybar"])show(id,true);
+    $("deck").classList.remove("public-view");
+    $("identity").textContent="开局后，只有潜入者知道自己的编号。";
+    const common=["在两个指定摊位各停 1 秒","离开最后一个盖章圈","顺着猫群节奏，不露馅"];
+    $("missions").replaceChildren(...common.map((line,i)=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent="0"+(i+1);li.append(b,document.createTextNode(line));return li;}));
+    $("witness-copy").textContent="潜入者秘密完成任务，再遮屏交接。巡夜者只看原画回放，选中真人就抓到对方。";
+    $("witness-chip").textContent="◉ 同机轮换 · 全程离线";
+    label("等待开局");renderLobby(0);focus($("start"));
   }
   function drawReplay() {
     const t=replayAt, r=round, frame=sceneAt(r,t);
-    S.draw(ctx,frame,t);
+    S.draw(ctx,frame,t,r.events);
     if(trace){
       const ids=[[r.player,"#d6ee87"],[idOf(verdict.id),"#ffaccc"]].filter(([id],i)=>!i||id!==r.player);
       for(const [id,k] of ids){
@@ -300,47 +346,6 @@
     $("trace").textContent=trace?"轨迹开":"轨迹关";$("trace").setAttribute("aria-pressed",String(trace));label("回放 · 绿圈真人 / 粉圈嫌疑");
     drawReplay();focus($("replay-play"));
   }
-  function resetClip(){
-    exportAbort?.abort();exportAbort=null;exportTask=null;
-    if(clipURL)URL.revokeObjectURL(clipURL);clip=null;clipURL=null;
-    $("blind-preview").removeAttribute("src");show("blind-preview",false);
-    $("export-blind").disabled=false;$("export-blind").textContent="导出 18 秒盲片";labStatus("");
-  }
-  function labStatus(s,error=false){$("lab-status").textContent=s;$("lab-status").classList.toggle("error",error)}
-  async function exportBlind(){
-    if(!round||!B||!B.supported()){labStatus("当前浏览器不支持盲片录制。请用新版 Chrome / Edge 打开同一个页面。",true);return}
-    if(clip){B.downloadClip(clip);return}
-    if(exportTask)return;
-    const r=round, ac=new AbortController();exportAbort=ac;
-    $("export-blind").disabled=true;labStatus("正在离线重新绘制 18 秒盲片，请让网页保持在前台。");
-    exportTask=B.exportClip({frames:r.frames,drawFrame:S.draw,duration:goalTime,width:W,height:H,signal:ac.signal,onProgress:p=>{if(round===r&&!ac.signal.aborted)$("export-blind").textContent="生成中 "+Math.round(p*100)+"%"}});
-    try{
-      const result=await exportTask;if(round!==r||ac.signal.aborted)return;clip=result;clipURL=URL.createObjectURL(result.blob);
-      $("blind-preview").src=clipURL;show("blind-preview",true);B.downloadClip(result);
-      $("export-blind").textContent="再次保存盲片";labStatus("已生成盲片。可下载后送外部 Astra；导入时须使用本局盲片 ID。");
-    }catch(e){
-      if(round!==r||ac.signal.aborted)return;
-      $("export-blind").textContent="重新导出盲片";labStatus("盲片未生成：" + (e.message||String(e)).replace(/[。！？.!?]+$/u,"")+"。比赛结果没有改变。",true);
-    }finally{if(round===r&&!ac.signal.aborted){exportTask=null;exportAbort=null;$("export-blind").disabled=false}}
-  }
-  async function copyPrompt(){
-    if(!B||!round?.clipId){labStatus("标准提示模块没有加载。",true);return}
-    const prompt=B.promptFor(round.clipId);
-    try{await navigator.clipboard.writeText(prompt);labStatus("已复制标准提示。导入前另加本局 clip_id。");}
-    catch{
-      const a=document.createElement("textarea");a.value=prompt;a.setAttribute("aria-label","标准提示");$("lab-status").before(a);a.focus();a.select();
-      try{if(document.execCommand("copy")){a.remove();labStatus("已复制标准提示。");return}}catch{}
-      a.readOnly=true;labStatus("无法访问剪贴板，请手动复制已选中的提示。");
-    }
-  }
-  function importResult(){
-    if(!round||!B||!verdict)return;
-    try{
-      const next=B.parseResult($("external-result").value,round.clipId);
-      verdict={...next,source:"import"};updateVerdict();if(phase==="replay")drawReplay();
-      labStatus("已展示人工提供的外部结果；本站不验证是否来自 Astra。");
-    }catch(e){labStatus("结果未导入：" + (e.message||String(e)).replace(/[。！？.!?]+$/u,"")+"。当前判断不变。",true)}
-  }
   canvas.addEventListener("pointerdown",e=>{
     if(phase!=="play"||e.button!==0)return;
     audioReady();const rect=canvas.getBoundingClientRect();const x=clamp((e.clientX-rect.left)*W/rect.width,31,W-31),y=clamp((e.clientY-rect.top)*H/rect.height,214,H-19);
@@ -354,38 +359,37 @@
   window.addEventListener("keyup",e=>keys.delete(e.code));
   window.addEventListener("blur",()=>{if(phase==="play")keys.clear()});
   voteButtons.forEach(b=>b.addEventListener("click",()=>{
+    if(phase!=="vote"||!watchComplete)return;
     vote=b.dataset.id;voteButtons.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("reveal").disabled=false;
   }));
   $("audience-toggle").addEventListener("click",()=>{
     if(!["audience","vote"].includes(phase))return;
     if(watchPlaying){watchPlaying=false;cancelAnimationFrame(loop);$("audience-toggle").textContent="▶ 继续盲看";$("audience-toggle").setAttribute("aria-pressed","false");return;}
-    if(watchAt>=goalTime){watchAt=0;phase="audience";show("voting",false);show("audience-wait",true);label("观众盲看 · 仅公开画面");$("audience-ready").textContent="正在重播原盲片。";}
+    if(watchAt>=goalTime){watchAt=0;phase="audience";show("voting",false);show("audience-wait",true);label("巡夜盲看 · 仅公开画面");$("audience-ready").textContent="正在重播原回放。";}
     audioReady();startWatch();
   });
   $("audience-rate").addEventListener("click",()=>{
     watchRate=watchRate===1?2:1;$("audience-rate").textContent=watchRate+"× 速度";$("audience-rate").setAttribute("aria-pressed",String(watchRate===2));
   });
-  $("copy-clip-id").addEventListener("click",async()=>{
-    if(!round?.clipId)return;
-    try{await navigator.clipboard.writeText(round.clipId);labStatus("已复制本局盲片 ID。");}
-    catch{const range=document.createRange();range.selectNodeContents($("clip-id"));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);labStatus("请手动复制已高亮的盲片 ID。");}
-  });
-  $("start").addEventListener("click",newRound);$("retry").addEventListener("click",()=>{newRound();canvas.scrollIntoView({block:"center",behavior:reduce?"instant":"smooth"});});
+  $("start").addEventListener("click",()=>newRound("party"));
+  $("solo").addEventListener("click",()=>newRound("solo"));
+  $("receive").addEventListener("click",receive);
+  $("back").addEventListener("click",back);
+  $("retry").addEventListener("click",()=>{if(!round)return;newRound(round.mode);canvas.scrollIntoView({block:"center",behavior:reduce?"instant":"smooth"});});
   $("stop").addEventListener("click",()=>{if(phase==="play"){stop();canvas.focus({preventScroll:true})}});
-  $("reveal").addEventListener("click",reveal);$("skip-vote").addEventListener("click",()=>{vote=null;reveal()});
+  $("reveal").addEventListener("click",reveal);
   $("sound").addEventListener("click",()=>{sound=!sound;if(sound)audioReady();$("sound").setAttribute("aria-pressed",String(sound));$("sound").textContent=sound?"♪ 声音开":"♪ 声音关";if(phase==="play")canvas.focus({preventScroll:true});});
   $("trace").addEventListener("click",()=>{trace=!trace;$("trace").setAttribute("aria-pressed",String(trace));$("trace").textContent=trace?"轨迹开":"轨迹关";drawReplay()});
-  $("close-replay").addEventListener("click",()=>{stopReplay();phase="result";show("replay-tools",false);label("身份已揭晓 · 夜市档案");S.draw(ctx,sceneAt(round,goalTime),goalTime);focus($("outcome"))});
+  $("close-replay").addEventListener("click",()=>{stopReplay();phase="result";show("replay-tools",false);label("身份已揭晓 · 夜市档案");S.draw(ctx,sceneAt(round,goalTime),goalTime,round.events);focus($("outcome"))});
   $("scrub").addEventListener("input",e=>{stopReplay();replayAt=Number(e.target.value);drawReplay()});
   $("replay-play").addEventListener("click",()=>{
     if(replaySpeed){stopReplay();return}
     if(replayAt>=goalTime)replayAt=0;replaySpeed=.5;replayWall=performance.now();
     $("replay-play").setAttribute("aria-pressed","true");$("replay-play").textContent="Ⅱ 暂停";loop=requestAnimationFrame(replayFrame);
   });
-  $("export-blind").addEventListener("click",exportBlind);$("copy-prompt").addEventListener("click",copyPrompt);$("import-result").addEventListener("click",importResult);
   if(testOrigin&&testParams.get("test")==="1")window.NightMarketTest=Object.freeze({snapshot:()=>round?({
-    phase,t:round.t,player:round.player,positions:round.cats.map(({x,y})=>({x,y})),
-    targets:round.targets.map(x=>({...x})),stamps:[...round.stamps],escaped:round.escaped,watchAt,watchComplete,clipId:round.clipId,local:local?structuredClone(local):null
+    phase,t:round.t,player:round.player,mode:round.mode,runner:round.runner,positions:round.cats.map(({x,y})=>({x,y})),
+    targets:round.targets.map(x=>({...x})),stamps:[...round.stamps],escaped:round.escaped,watchAt,watchComplete,replayAt,vote,events:round.events.map(x=>({...x})),verdict:verdict?structuredClone(verdict):null,session:structuredClone(party),local:local?structuredClone(local):null
   }):{phase}});
   renderLobby(0);
 })();
