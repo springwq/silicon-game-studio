@@ -1,6 +1,6 @@
 const rates = {
   rifle: 55, heavy: 90, tank: 280, grenade: 180, blast: 130,
-  hit: 42, kill: 110, hurt: 140, reload: 420, empty: 150,
+  hit: 42, head: 42, kill: 0, hurt: 140, reload: 420, empty: 150,
   select: 65, order: 90, ready: 220, capture: 500, blackout: 800,
   restore: 600, switch: 120, skill: 250, warning: 850,
   victory: 1800, defeat: 1800, start: 400
@@ -67,7 +67,7 @@ export function sound(cue, distance = 0) {
   const now = ctx.currentTime, w = weapons[cue];
   if (now - (last.get(cue) ?? -Infinity) < rates[cue] / 1000) return;
   const finale = cue === "victory" || cue === "defeat";
-  if (voices.size >= (w ? 11 : finale ? 16 : 14)) return;
+  if (voices.size >= (w ? 11 : finale || cue === "kill" ? 16 : 14)) return;
   last.set(cue, now);
 
   const meters = Math.max(0, Math.min(130, Number(distance) || 0));
@@ -131,6 +131,7 @@ export function sound(cue, distance = 0) {
 
   switch (cue) {
     case "hit": click(0, 4900, .58); tone(235, 0, .085, .22, 86); break;
+    case "head": click(0, 6900, .58); tone(1380, 0, .12, .24, 850); break;
     case "kill": click(0, 4100, .48); notes([740, 1110], .068, .22); break;
     case "hurt": layer("lowpass", 1250, 120, .32, 1.3); tone(155, 0, .31, .49, 42); break;
     case "reload": click(0, 1900); click(.13, 900, .55); click(.32, 3200, .5); click(.38, 1450); break;

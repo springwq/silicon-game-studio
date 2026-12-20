@@ -14,7 +14,7 @@ const name=k=>label[k][+en]
 const powerName={tank:['超载','Overdrive'],drone:['速射','Rapid fire'],assault:['隐身','Cloak'],engineer:['群体修复','Repair'],heavy:['护盾','Shield']}
 const roster=['assault','engineer','heavy','tank','drone']
 const items=['factory','tank','drone','guard','assault','engineer','heavy','barracks','tower']
-let s=match(),selected=[],held=new Set(),pointer,fire=false,air=false,clock=0,flash=0,hurt=0,hit=0,tipTime=0,command,view
+let s=match(),selected=[],held=new Set(),pointer,fire=false,air=false,clock=0,flash=0,hurt=0,tipTime=0,command,view
 const text=(k,str)=>{if($(k).textContent!==str)$(k).textContent=str}
 const html=(k,str)=>{if($(k).innerHTML!==str)$(k).innerHTML=str}
 function note(str,t=2.4){text('notice',str);tipTime=t}
@@ -53,6 +53,37 @@ function pointerOff(){
 function lock(){
  try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
+const threats=new Map()
+const impact=$('impact'),duration={hit:.15,head:.23,kill:.38}
+let impactTime=0
+function resetFeedback(){
+ impactTime=hurt=0
+ impact.dataset.cue=''
+ threats.clear()
+ $('threats').replaceChildren()
+}
+function incoming(u,attacker){
+ hurt=.38
+ if(!attacker)return
+ let arc=threats.get(attacker.id)
+ if(!arc){
+   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+   path.setAttribute('d','M-30 -66 Q0 -84 30 -66 Q0 -96 -30 -66')
+   $('threats').append(path)
+   arc={path};threats.set(attacker.id,arc)
+ }
+ // Store the bearing of the shot, even if its source is destroyed.
+ arc.angle=dir(u,attacker);arc.life=.9
+}
+function feedback(dt){
+ for(const [id,arc] of threats){
+   arc.life-=dt
+   if(arc.life<=0){arc.path.remove();threats.delete(id);continue}
+   const angle=(arc.angle-s.player.yaw)*180/Math.PI
+   arc.path.setAttribute('transform','rotate('+angle+')')
+   arc.path.style.opacity=Math.min(1,arc.life*6)
+ }
+}
 function swap(){
  if(!active())return
  if(s.player){leave();return}
@@ -69,6 +100,7 @@ function leave(dead=false){
  const u=s.player
  if(!u)return
  state.look.x=clamp(u.x,-16,16);state.look.z=clamp(u.z,-23,23)
+ resetFeedback()
  u.rise=u.vy=0;s.player=null;pointerOff();view.event(s,{type:'switch'});sound('switch')
  selected=dead?army().slice(0,1):[u]
  if(dead)note(tr('单位阵亡 · 已返回指挥视角','Unit lost · Back in command'))
@@ -117,7 +149,7 @@ function airMode(){
 function reset(menu=false){
  pointerOff()
  Object.assign(state,{menu,paused:false,look:{x:0,z:0,scale:66},pitch:0})
- s=match(state.hard);selected=army().slice(0,1);air=false;command=null;hit=hurt=flash=0
+ s=match(state.hard);selected=army().slice(0,1);air=false;command=null;hurt=flash=0;resetFeedback()
  $('veil').hidden=true;$('home').hidden=$('shade').hidden=!menu
  $('battle').hidden=$('pause').hidden=menu
  note('');language()
@@ -338,6 +370,7 @@ function move(dt){
  }
 }
 function events(){
+ let cue
  for(const e of s.events){
    const {type,u,value}=e
    view.event(s,e)
@@ -346,9 +379,12 @@ function events(){
      sound(u.kind==='tank'?'tank':u.kind==='assault'?'rifle':'heavy',d)
      if(u===s.player)flash=.055
    }else{
+     if(type==='hit'){
+       if(!cue||duration[value]>duration[cue])cue=value
+       continue
+     }
      sound(type,type==='blast'&&s.player?dist(u,s.player):0)
-     if(type==='hurt')hurt=.38
-     if(type==='hit')hit=.16
+     if(type==='hurt')incoming(u,e.v)
      if(type==='blackout')note(u.team?tr('护盾解除   /   G  总攻总部','Shields down   /   G  Assault HQ'):tr('我方停电 · 守住总部','Power lost · Defend HQ'),4)
      if(type==='ready')note(name(u.kind)+tr(' 已就绪',' ready'),1.6)
      if(type==='restore'&&u.team)s.assaultOrdered=false
@@ -356,6 +392,13 @@ function events(){
      if(type==='capture')note((u.owner?tr('敌方占领矿点','Red site secured'):tr('矿点已占领 +4/s','Site secured +4/s')))
      if(type==='warning')note(value==='power'?tr('3 秒后恢复供电','Power restored in 3s'):tr('敌军出动 · 第 '+s.wave+' 波','Incoming wave '+s.wave))
      if(type==='victory'||type==='defeat')dialog()
+   }
+ }
+ // Multiple victims of the same explosion share one confirmation.
+ if(cue&&s.player){
+   sound(cue)
+   if(!impact.dataset.cue||duration[cue]>=duration[impact.dataset.cue]){
+     impact.dataset.cue=cue;impactTime=duration[cue]
    }
  }
  s.events.length=0
@@ -458,7 +501,6 @@ function overlay(dt,fade){
    g.fillStyle='white';g.fillRect(-1.5,-1.5,3,3)
    for(let i=0;i<4;i++){
      g.fillRect(7+flash*105,-1,8,2)
-     if(hit){g.strokeStyle=gold;g.beginPath();g.moveTo(5,5);g.lineTo(12,12);g.stroke()}
      g.rotate(Math.PI/2)
    }
    g.restore()
@@ -496,11 +538,13 @@ function frame(now){
    clock+=dt
    if(active()){
      tipTime-=dt;if(tipTime<=0)text('notice','')
-     hit=Math.max(0,hit-dt);hurt=Math.max(0,hurt-dt);flash=Math.max(0,flash-dt)
+     if(impactTime>0&&(impactTime-=dt)<=0)impact.dataset.cue=''
+     hurt=Math.max(0,hurt-dt);flash=Math.max(0,flash-dt)
      for(let left=dt;left>0&&active();left-=1/40){
        const d=Math.min(left,1/40)
        move(d);tick(s,d);events()
      }
+     if(s.player)feedback(dt)
      if((hud-=dt)<=0){ui();hud=.1}
    }
    overlay(dt,view.draw(s,state,clock,dt))

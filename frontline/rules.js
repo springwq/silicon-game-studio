@@ -147,12 +147,12 @@ export function ability(s,u){
   }
   emit(s,'skill',u)
 }
-export function hurt(s,u,n,from){
+export function hurt(s,u,n,from,crit=false){
   if(!live(u)||from?.team===u.team||s.over!==null)return
   if(u.kind==='heavy'&&u.buff>0)n*=.22
   if(u.kind==='hq'&&!s.blackout[u.team])n*=.26
   u.hp=Math.max(0,u.hp-n);u.flash=.15
-  if(from===s.player)emit(s,'hit',u)
+  if(from&&from===s.player)emit(s,'hit',u,from,u.hp===0?'kill':crit?'head':'hit')
   if(u===s.player)emit(s,'hurt',u,from)
   if(u.team===1&&u.kind==='power'&&!s.alert){
     s.alert=s.t+(s.hard?1.5:4.5)
@@ -179,7 +179,7 @@ export function shoot(s,u,target,at,crit=false){
   emit(s,'shot',u,at)
   const power=u.power*(controlled?1.75:1)*(crit?1.7:1)
   if(controlled&&dist(u,at)>u.range*1.8)target=null
-  if(target)hurt(s,target,power,u)
+  if(target)hurt(s,target,power,u,crit)
   if(u.kind==='tank'&&(!controlled||dist(u,at)<=u.range*1.8)){
     for(const v of s.units)if(v!==target&&v.team!==u.team&&dist(at,v)<4)hurt(s,v,power*.4,u)
   }
