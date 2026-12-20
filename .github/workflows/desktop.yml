@@ -49,6 +49,16 @@ jobs:
       - run: ${{ matrix.command }}
       - name: Test the packaged game with its default renderer
         run: npm run smoke
+        env:
+          CHECK_MAC_ESCAPE: ${{ runner.os == 'macOS' && '1' || '0' }}
+      - name: Save pointer recovery evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Pointer-${{ matrix.target }}-${{ github.sha }}
+          path: output/proof/pointer/*.png
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify Windows compatibility mode without WebGL
         if: runner.os == 'Windows'
         run: npm run smoke

@@ -34,15 +34,17 @@ const profile=mkdtempSync(path.join(require('node:os').tmpdir(),'frontline-smoke
        throw error
      }
    }
+   await page.click('#pause')
+   await page.click('#menu')
+   await page.click('#start')
    await page.keyboard.press('Tab')
-   await checkLock(true)
-   await page.keyboard.press('p')
-   await checkLock(false)
-   await page.click('#resume')
-   await checkLock(true)
-   await page.keyboard.press('Tab')
-   await checkLock(false)
-   console.log('PASS pointer lock on takeover, pause, resume and return')
+   const systemEscape=process.platform==='darwin'&&process.env.CHECK_MAC_ESCAPE==='1'?()=>{
+     const result=require('node:child_process').execFileSync('/usr/bin/swift',
+       [path.join(__dirname,'escape.swift'),String(app.process().pid)],{encoding:'utf8',timeout:60000}).trim()
+     console.log(result)
+     return result==='Sent Mac system Escape'
+   }:null
+   await require('./unlock.cjs')(page,checkLock,systemEscape)
    if(process.env.CPU_RENDER){
      const renderer=await page.getAttribute('#view','data-render')
      if(renderer!=='cpu')throw new Error('Expected CPU compatibility mode, got '+renderer)

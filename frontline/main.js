@@ -46,12 +46,24 @@ function select(list){
  selected=list.filter(live)
  if(selected.length)sound('select')
 }
+// Only an acquired lock can be lost. Clear it before a deliberate release.
+let captured=false
+function syncLock(){
+ const wasCaptured=captured
+ captured=document.pointerLockElement===canvas
+ if(captured){
+   if(!active()||!s.player)pointerOff()
+ }else if(wasCaptured&&active()&&s.player)dialog()
+}
+document.addEventListener('pointerlockchange',syncLock)
 function pointerOff(){
+ captured=false
  if(document.pointerLockElement)document.exitPointerLock()
  fire=false;state.zoom=false;pointer=null;held.clear()
 }
 function lock(){
- try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
+ // Promise fulfillment can precede the queued change event by one frame.
+ try{canvas.requestPointerLock()?.then(syncLock,()=>{})}catch{}
 }
 const threats=new Map()
 const impact=$('impact'),duration={hit:.15,head:.23,kill:.38}
@@ -262,7 +274,10 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Tab'||e.code==='Space')e.preventDefault()
  if(e.repeat)return
  if(e.code==='Escape'||e.code==='KeyP'){
-   if(state.paused)resume();else if(active())dialog()
+   // The same Escape can arrive after pointerlockchange already paused us.
+   if(state.paused){
+     if(e.code==='KeyP'||!s.player)resume()
+   }else if(active())dialog()
    return
  }
  if(!active())return
