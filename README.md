@@ -7,3 +7,5 @@
 - [地图验证](docs/echo-levels.md)
 
 运行 `node night-market/build.mjs --single output/play`，双击生成的 `output/play/index.html`。仓库的 `demo/` 目录是早期的经营原型。
+
+[桌面包构建与离线验证](docs/desktop.md) · macOS Apple Silicon、Intel 和 Windows x64。
