@@ -18,7 +18,7 @@ async function duel(p){
  const directions=()=>p.locator('#threats path').evaluateAll(paths=>paths.map(el=>Math.round(el.transform.baseVal.getItem(0).angle)))
  const snap=async id=>{
    const frame=await p.screenshot({path:path.join(dir,id+'.png')})
-   if(id.startsWith('exchange-')){
+   if(id.startsWith('exchange-')||id.startsWith('loss-')){
      // At this fixed angle, the road and defenders should stay dark even under tank fire.
      const hot=await p.evaluate(async encoded=>{
        const png=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
@@ -72,6 +72,25 @@ async function duel(p){
  assert.equal(await cue(),'');assert.deepEqual(await directions(),[])
  await p.keyboard.press('Tab');await tick(100)
  assert.equal(await cue(),'')
+ // Use an independent run so the last mouse turn cannot alter the fatal approach.
+ await p.keyboard.press('p')
+ for(const id of ['menu','start']){
+   await p.locator('#'+id).click({force:true})
+   await tick(100)
+ }
+ await hero.click({force:true});await tick(550)
+ assert.ok(await p.isVisible('#helmet'))
+ await p.keyboard.down('w')
+ for(let i=0;i<500&&await p.isVisible('#helmet');i++)await tick(25)
+ await p.keyboard.up('w')
+ assert.ok(await p.isVisible('#take'))
+ assert.ok(await p.isHidden('#veil'))
+ for(let i=0;i<10;i++){
+   await snap('loss-'+i)
+   await tick(25)
+ }
+ await tick(300);await snap('overview')
+ assert.ok(await hero.isDisabled())
  assert.deepEqual(errors,[])
  console.log('PASS offline duel, impact priority, direction and view reset')
 }

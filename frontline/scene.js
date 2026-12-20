@@ -329,21 +329,6 @@ export function visuals({canvas,context}){
      shell.scale.setScalar(q.air?.7:.26)
      shell.position.set(q.air?q.at.x:q.at.x*(1-f)+q.from.x*f,q.air?f*56:2*f+6*Math.sin(Math.PI*f),q.air?q.at.z:q.at.z*(1-f)+q.from.z*f);flags.push(shell)
    }
-   for(let i=fx.length-1;i>=0;i--){
-     const a=fx[i];a.life-=dt
-     if(a.life<=0||state.menu){scene.remove(a.mesh);fx.splice(i,1);continue}
-     if(a.vel){a.vel.y-=a.gravity*dt;a.mesh.position.addScaledVector(a.vel,dt)}
-     if(a.mesh.geometry!==cube||a.clearance){
-       const f=a.life/a.max
-       let scale=a.mesh.geometry===cube?1:a.mesh.geometry===ring?1-f*f:Math.sqrt(f)
-       if(s.player&&a.clearance){
-         const d=a.mesh.position.distanceTo(eye.position)
-         scale*=T.MathUtils.smoothstep(d,1.5,a.clearance)
-       }
-       a.mesh.visible=scale>0
-       a.mesh.scale.copy(a.scale).multiplyScalar(scale)
-     }
-   }
    if(fade>0&&context){
      const f=fade/.47
      // Match the orthographic field width at altitude, then level into the visor.
@@ -353,6 +338,22 @@ export function visuals({canvas,context}){
      glide.fov=T.MathUtils.lerp(70,2*Math.atan(state.look.scale/151)*180/Math.PI,s.player?f:1-f)
      glide.updateProjectionMatrix();glide.updateMatrixWorld()
      cam=glide
+   }
+   for(let i=fx.length-1;i>=0;i--){
+     const a=fx[i];a.life-=dt
+     if(a.life<=0||state.menu){scene.remove(a.mesh);fx.splice(i,1);continue}
+     if(a.vel){a.vel.y-=a.gravity*dt;a.mesh.position.addScaledVector(a.vel,dt)}
+     if(a.mesh.geometry!==cube||a.clearance){
+       const f=a.life/a.max
+       let scale=a.mesh.geometry===cube?1:a.mesh.geometry===ring?1-f*f:Math.sqrt(f)
+       // The camera is still at the blast when control returns to command.
+       if(a.clearance){
+         const d=a.mesh.position.distanceTo(cam.position)
+         scale*=T.MathUtils.smoothstep(d,1.5,a.clearance)
+       }
+       a.mesh.visible=scale>0
+       a.mesh.scale.copy(a.scale).multiplyScalar(scale)
+     }
    }
    update?.(reduced?0:t,cam)
    renderer.autoClear=true;renderer.render(scene,cam)
