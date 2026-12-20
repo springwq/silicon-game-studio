@@ -95,9 +95,9 @@ kbd{display:inline-block;min-width:36px;margin-right:8px;font:700 13px var(--typ
 [data-buy=tank]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6h8l1 1.3h9v2.2h-9L14 11H5zM2 12h19l2 2.4H1zM1 15.6h22L20 21H4z'/%3E%3C/svg%3E")}
 [data-buy=drone]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 7a5 5 0 100 10A5 5 0 005 7zm0 2.4a2.6 2.6 0 110 5.2 2.6 2.6 0 010-5.2zM19 7a5 5 0 100 10 5 5 0 000-10zm0 2.4a2.6 2.6 0 110 5.2 2.6 2.6 0 010-5.2zM12 2l2 7v8l3 4h-3.5L12 19l-1.500 2H7l3-4V9z'/%3E%3C/svg%3E")}
 [data-buy=guard]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 6h9l2 3v4H8zM0 8h7v2.600H0zM10 14h6l1 3h3l1 4H5l1-4h3z'/%3E%3C/svg%3E")}
-[data-buy=assault]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1l7 4 1 8-3 3v4l-3 3h-4l-3-3v-4l-3-3 1-8zM7 10v2.600h3.600V18h2.800v-5.400H17V10z'/%3E%3C/svg%3E")}
-[data-buy=engineer]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 1a7 7 0 00-6 9.500L1 18.500 5.500 23l8-8A7 7 0 0022.600 6.400L18.400 10.500 14.600 9.400 13.500 5.600 17.600 1.500A7 7 0 0015 1z'/%3E%3C/svg%3E")}
-[data-buy=heavy]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1l10 3.500V12c0 5.500-4.500 9-10 11C6.500 21 2 17.500 2 12V4.500zm0 4v13.600c3.600-1.600 6.200-3.600 6.200-6.800V7.200z'/%3E%3C/svg%3E")}
+:is([data-buy=assault],.enemy[data-kind=assault]){--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1l7 4 1 8-3 3v4l-3 3h-4l-3-3v-4l-3-3 1-8zM7 10v2.600h3.600V18h2.800v-5.400H17V10z'/%3E%3C/svg%3E")}
+:is([data-buy=engineer],.enemy[data-kind=engineer]){--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 1a7 7 0 00-6 9.500L1 18.500 5.500 23l8-8A7 7 0 0022.600 6.400L18.400 10.500 14.600 9.400 13.500 5.600 17.600 1.500A7 7 0 0015 1z'/%3E%3C/svg%3E")}
+:is([data-buy=heavy],.enemy[data-kind=heavy]){--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1l10 3.500V12c0 5.500-4.500 9-10 11C6.500 21 2 17.500 2 12V4.500zm0 4v13.600c3.600-1.600 6.200-3.600 6.200-6.800V7.200z'/%3E%3C/svg%3E")}
 [data-buy=barracks]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 21V11l5-7h12l5 7v10h-6v-8H7v8z'/%3E%3C/svg%3E")}
 [data-buy=tower]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2h8l3 3v6H9zM0 3.500h8v2H0zM0 7.500h8v2H0zM10 12h7l4 11H6z'/%3E%3C/svg%3E")}
 
@@ -215,3 +215,10 @@ article .row button{height:56px;font-size:16px}
 #threats{fill:#ff352f;stroke:#ffc4ad;stroke-width:1}
 .hero-pin.face{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:2px solid #67ecff;box-shadow:0 0 0 1.5px #081a32,0 3px 5px #061327aa;background-color:#092446}
 .hero-pin.picked{box-shadow:0 0 0 1px #081a32,0 0 0 2px white,0 3px 5px #061327aa}
+/* Keep the ink crosshair, impact marks and incoming-fire arcs in front. */
+#markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.unit-mark{position:absolute;left:0;top:0;display:block;filter:drop-shadow(0 1px 1px #071320)}
+.unit-mark.enemy{width:20px;height:20px;background:#240e19e8;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.unit-mark.enemy:before{content:"";position:absolute;inset:2px;background:#ff5942;mask:var(--icon) center/contain no-repeat}
+.unit-mark.ally:not(.face){width:15px;height:10px;background:#54e6ff;clip-path:polygon(0 0,50% 46%,100% 0,100% 50%,50% 100%,0 50%)}
+.unit-mark.ally.face{width:20px;height:20px;border-radius:50%;border:2px solid #67ecff;box-shadow:0 0 0 1px #092141}
