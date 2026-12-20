@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   package:
@@ -57,6 +58,31 @@ jobs:
         with:
           name: Pointer-${{ matrix.target }}-${{ github.sha }}
           path: output/proof/pointer/*.png
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Fetch the pinned Windows upgrade baseline while retained
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name='Frontline-Windows-x64-780829042130b2bbe5bb438f658d2b8c28b5a391'
+          retained=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '[.artifacts[] | select(.id == 17379904003 and .expired == false)] | length')
+          if [[ "$retained" == 1 ]]; then
+            gh run download 50661490794 --name "$name" --dir "$RUNNER_TEMP/baseline"
+            test -s "$RUNNER_TEMP/baseline/Frontline-0.5.5-win-x64.exe"
+          fi
+      - name: Install, launch offline and uninstall the Windows client
+        if: runner.os == 'Windows'
+        env:
+          INSTALL_TEST_RUNNER: ${{ runner.environment }}
+        run: node desktop/installer.cjs
+      - name: Save installed client evidence
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Installed-Windows-x64-${{ github.sha }}
+          path: output/installed
           if-no-files-found: warn
           retention-days: 7
       - name: Verify Windows compatibility mode without WebGL
