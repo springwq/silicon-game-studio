@@ -1,6 +1,6 @@
 # 夜市游戏交付与验收
 
-2026-12-21 12:00（UTC+8）前提供候选成品，下午 Steven 直接试玩。Dot 负责实现、自测和修复，Codex 在独立目录验收，必要时补丁修复。Lunar 负责宣传、录屏和路演。按 [PRD](PRD.md) 和 [演示说明](demo.md) 执行。
+2026-12-21（UTC+8）10:30 前准备候选成品，11:40 前交付可玩文件，12:00 Steven 直接验收。Dot 负责实现、自测和修复，Codex 在独立目录验收，必要时补丁修复。Lunar 当晚到场，负责后续宣传、录屏和路演。中午验收独立进行。按 [PRD](PRD.md) 和 [演示说明](demo.md) 执行。
 
 [正式 PR #8](https://github.com/springwq/silicon-game-studio/pull/8) 使用 `feat/1-night-market-game`。保留旧经营分支和他人修改。不要将设计分支的单人原型或旧客户端打包成比赛版。
 
