@@ -54,6 +54,20 @@ jobs:
         run: npm run smoke
         env:
           CPU_RENDER: '1'
+      - name: Check pointer capture in a bracketed install path on Mac
+        if: matrix.target == 'macOS-arm64'
+        shell: bash
+        env:
+          CPU_RENDER: '1'
+        run: |
+          app="$RUNNER_TEMP/云端港 [演示]/Frontline.app"
+          mkdir -p "$(dirname "$app")"
+          ditto dist/mac-arm64/Frontline.app "$app"
+          export GAME_BINARY="$app/Contents/MacOS/Frontline"
+          for pass in 1 2 3; do
+            echo "Independent launch $pass"
+            npm run smoke
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Frontline-${{ matrix.target }}-${{ github.sha }}

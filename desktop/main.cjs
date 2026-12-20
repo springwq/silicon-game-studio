@@ -21,7 +21,8 @@ function openGame() {
   });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
-  window.loadFile(gameFile);
+  // loadFile serializes brackets differently from the exact URL used below.
+  window.loadURL(gameURL);
 }
 
 app.whenReady().then(() => {
