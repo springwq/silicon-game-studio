@@ -50,8 +50,27 @@ async function run(page,launch,full=false){
  await page.waitForFunction(()=>document.querySelector('[data-buy="factory"]').innerText.includes('✓'),null,{timeout:120000})
  await page.click('button[data-buy="tank"]')
  assert.match(await page.innerText('#queue'),/Tank/)
+ // The next combat event can replace a command notice before the next frame.
+ // Start observing before sending the actual mouse click, even on slow GPU runners.
+ const assault=await page.locator('#notice').evaluateHandle(el=>{
+   const signal={seen:false,last:el.innerText}
+   const observer=new MutationObserver(()=>{
+     signal.last=el.innerText
+     if(signal.last.includes('Assault')){
+       signal.seen=true
+       observer.disconnect()
+     }
+   })
+   observer.observe(el,{childList:true,subtree:true,characterData:true})
+   return signal
+ })
  await page.click('#rush')
- await page.waitForFunction(()=>document.querySelector('#notice').innerText.includes('Assault'))
+ try{
+   await page.waitForFunction(signal=>signal.seen,assault,{polling:100})
+ }catch(error){
+   console.error('Missed assault notice',await assault.jsonValue(),await page.innerText('#clock'))
+   throw error
+ }finally{await assault.dispose()}
  if(full){
    await page.keyboard.press('4');await page.keyboard.press('Tab')
    await page.waitForFunction(()=>document.querySelector('#helmet').innerText.includes('Tank'))
