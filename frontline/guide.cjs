@@ -16,6 +16,9 @@ async function guide(p){
  const hold=async(k,ms)=>{await p.keyboard.down(k);await step(ms);await p.keyboard.up(k)}
  const click=k=>p.locator(k).click({force:true,timeout:3000})
  const snap=async id=>{
+   // Wait for the compositor to present the resized canvas even when the game clock is paused.
+   await p.waitForTimeout(120)
+   await step(40)
    await p.screenshot({path:path.join(dir,id+'.png')})
    console.log(id,await p.innerText('#clock'),await p.innerText('#mission'),await p.innerText('#foe'))
  }
@@ -31,19 +34,29 @@ async function guide(p){
      await click('#language')
    }
  }
+ await click('#language')
+ for(const width of [960,1920]){
+   await p.setViewportSize({width,height:Math.max(600,width*9/16)})
+   await step(300);await click('#roster .lead');await step(800)
+   assert.match(await p.innerText('#mission'),/marker/)
+   await snap('fps-en'+width)
+   await key('Tab');await step(400)
+ }
+ await click('#language');await step(300)
  await click('#rush');assert.match(await p.innerText('#notice'),/护盾/)
  await key('g');assert.match(await p.innerText('#notice'),/护盾/)
+ await snap('shield')
  await click('#pause');await click('#menu')
  await p.setViewportSize({width:1280,height:720})
  await click('#start');await step(400);await click('#roster .lead');await step(650)
  const marker=()=>p.locator('#bearing').evaluate(el=>({
    offset:(el.getBoundingClientRect().left+el.offsetWidth/2)/innerWidth-.5,
-   label:el.innerText,meters:parseInt(el.innerText.match(/(\d+)m/)?.[1])
+   label:el.innerText
  }))
  async function face(){
    for(let n=0;n<5;n++){
      const {offset}=await marker()
-     if(Math.abs(offset)<.002)return
+     if(Math.abs(offset)<.006)return
      await hold(offset<0?'j':'l',Math.round(Math.abs(offset)*1000/(.22*1.8)))
      await step(40)
    }
@@ -62,9 +75,11 @@ async function guide(p){
  assert.match(await p.innerText('#mission'),/敌方停电/)
  await key('g');await step(300);await snap('order')
  assert.match(await p.innerText('#notice'),/已下令总攻/)
- assert.match(await p.innerText('#mission'),/Tab/)
+ assert.match((await marker()).label,/Tab/)
+ assert.doesNotMatch((await marker()).label,/总部|HQ|[0-9]+m/)
  await key('Tab');await step(600);await snap('return')
  assert.ok(await p.locator('#rush.breach').isVisible())
+ assert.ok(await p.locator('#roster [data-class="assault"]').isEnabled())
  for(let i=0;i<36&&await p.locator('#veil').isHidden();i++)await step(1000)
  await snap('finish')
  assert.match(await p.innerText('#title'),/行动成功/)

@@ -167,9 +167,8 @@ function ui(){
  $('mission').style.setProperty('--remaining',remaining/32*100+'%')
  $('rush').classList.toggle('breach',remaining>0)
  if(remaining){
-   const order=!s.assaultOrdered?tr('G 总攻','G Assault'):
-     u?tr('Tab 返回指挥','Tab to command'):tr('攻下总部','Destroy HQ')
-   goal=tr('03   敌方停电 ','03   Red offline ')+Math.ceil(remaining)+'s   /   '+order
+   goal=tr('03   敌方停电 ','03   Red offline ')+Math.ceil(remaining)+'s'
+   if(!u)goal+=s.assaultOrdered?tr('   /   攻下总部','   /   Destroy HQ'):tr('   /   G 总攻','   /   G Assault')
  }
  if(s.blackout[0])goal+=tr('  我方停电 ','  Blue offline ')+Math.ceil(s.blackout[0])+' s'
  text('mission',goal)
@@ -464,8 +463,12 @@ function overlay(dt,fade){
    }
    g.restore()
    const turn=u.kind==='assault'&&!s.blackout[1]?flank(u):null
-   const goal=turn||building(s,1,'power')||building(s,1,'hq')
-   if(goal){
+   const goal=turn||building(s,1,'power')
+   $('bearing').classList.toggle('action',!goal)
+   if(!goal){
+      $('bearing').style.left='50%'
+      text('bearing',s.assaultOrdered?tr('Tab  返回指挥','Tab  Command view'):tr('G  总攻总部','G  Assault HQ'))
+   }else{
       const a=dir(u,goal)-u.yaw,heading=Math.atan2(Math.sin(a),Math.cos(a))
       const title=turn===east?tr('右翼','Right flank'):turn===lane?tr('通道','East lane'):name(goal.kind)
       $('bearing').style.left=(50+clamp(heading,-1.15,1.15)*22)+'%'

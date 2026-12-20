@@ -201,3 +201,5 @@ article .row button{height:56px;font-size:16px}
  #keys{display:none}
  #roster{top:24%}
 }
+#bearing.action{background:var(--amber);color:#13203b;border:0;padding:6px 18px}
+#bearing.action::after{display:none}
