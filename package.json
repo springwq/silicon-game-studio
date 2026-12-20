@@ -1,7 +1,7 @@
 {
   "name": "silicon-game-studio",
   "productName": "Frontline",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "private": true,
   "description": "Frontline — an offline tactical shooter and commander game",
   "author": "Silicon Game Studio",

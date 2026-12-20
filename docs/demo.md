@@ -73,3 +73,9 @@ Claude Desktop 提供首版模型、装甲和界面基础。Codex 接手云端�
 ## 0.5.5 · 近身爆炸可见性
 
 运行 `npm run prepare:game && node frontline/combat.cjs`。标准难度接管堡垒，开盾冲入中路并迎击敌方步兵。默认动态效果下检查连续受击时的画面，准星、敌人和击杀环应保持可辨，受击红边与方位弧保留。再用 `REDUCED_MOTION=1 node frontline/combat.cjs`、`CPU_RENDER=1 node frontline/combat.cjs` 检查减少动态效果和兼容渲染。输出按模式区分，EVIDENCE_DIR 可指定其他目录。用 `node frontline/raid.cjs` 复查远处电厂爆炸与断电。
+
+## 失去鼠标锁定时暂停
+
+在桌面版按 Tab 接管，锁定后让系统释放指针。应只暂停一次，计时、移动和射击停止。点继续重新锁定。如果系统暂时拒绝锁定，仍可拖动或用 I/J/K/L 瞄准，再点击画面重试。第一人称用 Esc 暂停，按 P 或点击继续恢复。
+
+回归前检查以下失败情况。系统先释放再送达 Esc 导致意外继续，按键先到又重复暂停，失焦后仍在挨打，Tab 返回或阵亡误弹暂停，结算被覆盖，首次锁定被拒后无法游玩。运行 `npm run smoke`，检查外部释放后的计时、继续、P、Tab 和阵亡。Mac 的系统 Esc 检查只在具备投递权限的 CI 前台窗口执行。未获授权时记录跳过，保留本机前台实测项。
