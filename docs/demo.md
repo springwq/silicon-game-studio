@@ -1,3 +1,9 @@
+# 午夜回响 · Midnight Echo
+
+打开游戏，点亮 A 机关，按空格录下第一条路线。回到起点后点金色出口，上一轮的自己会沿原路跑来开门。第二关开始要用两条回声共同开门。可选目标是带走每关的星星。按 Z 重试当前路线，按 R 重开整关，点顶部「夜市派对」切换到原版游戏。中英文按钮仅切换回响模式。
+
+在项目根目录执行 `npm ci` 后使用 `npm start`。运行 `node night-market/build.mjs --single output/play` 可生成离线网页。桌面版验收从安装包启动，断网重载，检查首关通关和重开、语言切换、旧版入口。玩家无需联网、安装 Node 或提供任何密钥。
+
 # 《谁在装 NPC？》离线派对
 
 [Issue #1](https://github.com/springwq/silicon-game-studio/issues/1) · [验收记录](night-market-acceptance.md) · [开发记录](night-market-dev-log.md)。[旧经营模拟](legacy-studio-demo.md)保留，但不是这次游戏。

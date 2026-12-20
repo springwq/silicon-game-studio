@@ -65,6 +65,7 @@ async function newOfflineContext(browser, opts={}) {
   const page = await context.newPage();
   page.on("pageerror",e=>audit.pageErrors.push(String(e)));
   await page.goto(app.href);
+  await page.click("#partyLink");
   if (isFile) assert.equal(await page.evaluate(()=>navigator.onLine),false);
   return {page,context};
 }
@@ -127,7 +128,7 @@ async function handAndVote(p, guess) {
   try {
     audit.browser = browser.version();
     const {page:p,context} = await newOfflineContext(browser,{viewport:{width:1440,height:980}});
-    assert.match(await p.title(),/谁在装 NPC/);
+    assert.match(await p.title(),/Midnight Echo/);
     assert.equal(await p.locator("#start").isVisible(),true);
     assert.equal(await p.locator("#solo").isVisible(),true);
     await photo(p,"01-lobby.png");

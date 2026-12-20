@@ -297,6 +297,6 @@
     badges(c,actors);
     c.restore();
   }
-  window.NightMarketScene=Object.freeze({W,H,stalls,draw,seeded,star});
+  window.NightMarketScene=Object.freeze({W,H,stalls,draw,seeded,star,cat});
 })();
 

@@ -1,8 +1,9 @@
-# Silicon Game Studio · 硅基游戏社
+# Midnight Echo · 午夜回响
 
-从两张空桌开始，招聘、立项、按天推进研发，亲手试玩后发行作品。用收入培训员工、扩建办公室，开发下一款游戏。
+与九秒前的自己合作，穿过吉隆坡夜色里的机关门。四关单人时间谜题，另含一款六只猫的同机派对游戏。中英文主模式，完全离线。
 
-下载 [单文件原型](demo/index.html) 后双击离线运行。先聘请澄和小林，选择太空生存，研发三天，再点「15 秒快演」。
+- [玩法和现场演示](docs/demo.md)
+- [回声玩法及开发记录](docs/midnight-echo.md)
+- [地图验证](docs/echo-levels.md)
 
-- [开发方案、演示路线与验收](docs/demo.md)
-- [项目级开发技能及来源](.agents/skills/README.md)
+运行 `node night-market/build.mjs --single output/play`，双击生成的 `output/play/index.html`。仓库的 `demo/` 目录是早期的经营原型。

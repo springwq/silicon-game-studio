@@ -104,7 +104,7 @@
   }
   function renderLobby(t){
     S.draw(ctx,initial,t);
-    if(phase==="lobby"&&!reduce)loop=requestAnimationFrame(ms=>renderLobby(ms/1000%36));
+    if(phase==="lobby"&&!reduce&&!$("app").hidden)loop=requestAnimationFrame(ms=>renderLobby(ms/1000%36));
   }
   function ring(c,x,y,r,color,fill) {
     c.beginPath();c.ellipse(x,y,r,r*.62,0,0,Math.PI*2);c.lineWidth=2;c.strokeStyle=color;c.stroke();if(fill){c.fillStyle=fill;c.fill()}
@@ -241,7 +241,7 @@
     }
     phase="handover";canvas.setAttribute("aria-label","屏幕已遮住");
     ctx.fillStyle="#080b13";ctx.fillRect(0,0,W,H);
-    show("app",false);show("handover",true);
+    show("app",false);show("echoLink",false);show("handover",true);
     $("handover-title").textContent="把屏幕交给玩家 "+roleName(1-r.runner);
     $("receive").textContent="我是玩家 "+roleName(1-r.runner)+"，开始盲看 →";
     focus($("handover-title"));
@@ -300,7 +300,7 @@
     $("evidence").replaceChildren(...buttons);
   }
   function showResult(){
-    phase="result";for(const id of ["audience-tools","audience-wait","voting","locked-votes"])show(id,false);
+    phase="result";show("echoLink",true);for(const id of ["audience-tools","audience-wait","voting","locked-votes"])show(id,false);
     label("身份已揭晓 · 夜市档案");show("result",true);
     S.draw(ctx,sceneAt(round,goalTime),goalTime,round.events);
     canvas.setAttribute("aria-label","夜市已闭市，可查看关键时刻回放");
@@ -405,5 +405,12 @@
     phase,t:round.t,player:round.player,mode:round.mode,runner:round.runner,positions:round.cats.map(({x,y})=>({x,y})),
     targets:round.targets.map(x=>({...x})),stamps:[...round.stamps],escaped:round.escaped,watchAt,watchComplete,replayAt,vote,events:round.events.map(x=>({...x})),verdict:verdict?structuredClone(verdict):null,session:structuredClone(party),local:local?structuredClone(local):null
   }):{phase}});
+  $("partyLink").addEventListener("click",()=>{ $("echo").hidden=true; $("app").hidden=false; renderLobby(0); });
+  $("echoLink").addEventListener("click",()=>{
+    if(phase==="play") {cancelAnimationFrame(loop);phase="result";}
+    if(phase==="result"||phase==="replay")back();
+    if(phase!=="lobby")return;
+    cancelAnimationFrame(loop);$("app").hidden=true;$("echo").hidden=false;
+  });
   renderLobby(0);
 })();

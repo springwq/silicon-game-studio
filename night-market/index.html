@@ -2,15 +2,48 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>谁在装 NPC？· 星灯夜市</title><meta name="theme-color" content="#10172a">
+<title>Midnight Echo · 午夜回响</title><meta name="theme-color" content="#10172a">
 <link rel="stylesheet" href="style.css">
 <script defer src="scene.js"></script><script defer src="behavior.js"></script><script defer src="game.js"></script>
+<link rel="stylesheet" href="echo.css">
+<script defer src="levels.js"></script><script defer src="sky.js"></script><script defer src="echo.js"></script>
 </head>
 <body>
-<main class="shell" id="app">
+<section id="echo" aria-label="Midnight Echo">
+ <header class="e-top">
+  <div class="wordmark"><span class="e-icon" aria-hidden="true">◈</span> MIDNIGHT ECHO</div>
+  <nav><button id="partyLink">夜市派对</button><button id="language">EN</button><button id="audioToggle">♫</button></nav>
+ </header>
+ <div class="e-grid">
+  <div class="e-world">
+   <canvas id="echoBoard" width="720" height="552" tabindex="0" aria-label="午夜回响"></canvas>
+   <div id="notice" hidden></div>
+   <div id="ending" hidden><div>
+     <p id="award"></p><h2 id="endTitle"></h2><p id="summary"></p>
+     <button id="nextLevel" class="hot"></button><button id="redo"></button>
+   </div></div>
+  </div>
+  <aside id="console">
+   <div class="levelHeading"><span id="levelNumber">01</span><h1 id="levelName"></h1><span id="prize">☆</span></div>
+   <div id="stations"></div>
+   <p id="instruction" aria-live="polite"></p>
+   <div id="clockline"><span id="roundName"></span><strong id="ticks">9.00</strong></div>
+   <div id="tracks"></div>
+   <div class="e-actions">
+    <button id="record" class="hot"></button>
+    <div class="pair"><button id="undo"></button><button id="restart"></button></div>
+   </div>
+   <button id="helpEcho" aria-expanded="false"></button>
+   <p id="hint" hidden></p>
+  </aside>
+ </div>
+ <footer><span id="keysEcho"></span><span id="town">KUALA LUMPUR &nbsp; / &nbsp; 00:00</span></footer>
+</section>
+
+<main class="shell" id="app" hidden>
  <header class="mast">
   <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><span>星灯夜市 <small>STARLIGHT MARKET</small></span></div>
-  <div class="mast-right"><span class="live">● 本地离线</span><button id="sound" class="small" type="button" aria-pressed="true">♪ 声音开</button></div>
+  <div class="mast-right"><button id="echoLink">午夜回响</button><span class="live">● 本地离线</span><button id="sound" class="small" type="button" aria-pressed="true">♪ 声音开</button></div>
  </header>
  <section class="headline"><div><p class="kicker"><span>01</span> 潜入行动 / NIGHT SHIFT</p><h1>谁在装 <em>NPC</em>？</h1><p class="tagline">六只猫，一名真人。混进猫群，盖两个章，再悄悄离开。</p></div>
  <div class="headline-chip"><strong>18<span>秒</span></strong><small>一局潜入</small></div></section>
