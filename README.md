@@ -4,9 +4,9 @@
 
 ![飞隼和云端港](frontline/art/kestrel.png)
 
-- 双击打包好的 index.html，或启动对应平台的 Frontline 客户端。支持键盘鼠标、中英文、标准和精英难度。
-- 本地开发需要 Node.js 24，运行 `npm ci` 与 `npm start`。生成离线单文件用 `npm run prepare:game`。
-- macOS 执行 `npm run package:mac`，Windows 执行 `npm run package:win`。合并到 main 后通过 GitHub Actions 同时构建 macOS arm64、x64 和 Windows x64。演示版未做开发者发行签名和 Apple 公证。
+[安装 Frontline 客户端](docs/desktop.md) 后即可离线游玩。支持 macOS（Apple 芯片和 Intel）及 Windows x64，使用键盘鼠标，可切换中英文以及标准、精英难度。
+
+本地开发使用 Node.js 24。在仓库根目录运行 `npm ci` 和 `npm start`。合并到 main 后，GitHub Actions 自动构建两个 DMG 和一个 Windows 安装程序。
 
 [玩法、演示和复验](docs/demo.md) · [美术创作记录](docs/art-prompts.md) · [项目技能](.agents/skills/README.md)
 
