@@ -494,6 +494,7 @@ function overlay(dt,fade){
    if(u){
      if(!a.team||dist(a,u)<2.6||a.kind==='power'||a.kind==='hq')continue
      if(a.speed&&dist(a,u)>28)continue
+     if(!view.exposed(s,a))continue
    }
    if(!u&&chosen){
      const feet=view.project(a.x,.07,a.z)
