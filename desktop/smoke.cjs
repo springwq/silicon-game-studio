@@ -14,6 +14,10 @@ const profile=mkdtempSync(path.join(require('node:os').tmpdir(),'frontline-smoke
    const page=await app.firstWindow()
    if(process.env.CI)await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(980,700))
    await run(page,()=>page.reload({timeout:90000}))
+   if(process.env.CPU_RENDER){
+     const renderer=await page.getAttribute('#view','data-render')
+     if(renderer!=='cpu')throw new Error('Expected CPU compatibility mode, got '+renderer)
+   }
  }finally{
    await app?.close()
    rmSync(profile,{recursive:true,force:true,maxRetries:5})
