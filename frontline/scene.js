@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {raster} from './raster.js'
 import {world} from './world.js'
 import {model} from './models.js'
 import {weapon} from './gun.js'
@@ -13,7 +14,9 @@ const particle=new T.IcosahedronGeometry(1,0)
 const ring=new T.RingGeometry(.93,1,48).rotateX(-Math.PI/2)
 const shape=(geometry,material,parent)=>{const mesh=new T.Mesh(geometry,material);parent.add(mesh);return mesh}
 export function visuals(canvas){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+ const context=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'})
+ const renderer=context?new T.WebGLRenderer({canvas,context,antialias:true}):raster(canvas)
+ canvas.dataset.render=context?'webgl2':'cpu'
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
  const scene=new T.Scene(),overview=new T.OrthographicCamera(-70,70,48,-48,.08,500)
@@ -25,6 +28,22 @@ export function visuals(canvas){
  const template=new Map(),guns=new Map(),pieces=new Map(),fx=[],poles=[],flags=[]
  const aim=new T.Raycaster(),ground=new T.Plane(v(0,1,0),0)
  let cam=intro,gun,fade=0,kick=0,aspect=1
+ const glide=new T.PerspectiveCamera(65,1,.06,500)
+ const origin=v(),fromRotation=new T.Quaternion()
+ const haze=document.createElement('canvas')
+ haze.width=haze.height=128
+ const ctx=haze.getContext('2d')
+ const gradient=ctx.createRadialGradient(64,64,0,64,64,64)
+ for(const [stop,opacity] of [[0,1],[.23,.92],[.52,.48],[1,0]])gradient.addColorStop(stop,'rgba(255,255,255,'+opacity+')')
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
+ const plume=new T.CanvasTexture(haze)
+ const ember=new T.SpriteMaterial({map:plume,color:0xff8624,blending:T.AdditiveBlending,depthWrite:false})
+ const smoke=new T.SpriteMaterial({map:plume,color:0x30314b,opacity:.63,transparent:true,depthWrite:false})
+ const flare=new T.SpriteMaterial({map:plume,color:0xffcb67,blending:T.AdditiveBlending,depthWrite:false})
+ const puff=(mat,point,r,life,vel)=>{
+   if(!context)return
+   const sprite=new T.Sprite(mat);sprite.position.copy(point);sprite.scale.setScalar(r);scene.add(sprite);add(sprite,life,vel)
+ }
  const mats=new Map()
  function paint(color,alpha=1){
    const key=color+'-'+alpha
@@ -40,10 +59,6 @@ export function visuals(canvas){
    }
    return template.get(id).clone()
  }
- const poster=new T.Group();scene.add(poster)
- for(const [k,x,z,a] of [['tank',2,1,-2.47],['assault',.22,3.36,-2.9],['heavy',4.65,2.5,2.94],['drone',4.4,-2,2.9]]){
-   const unit=clone(k,0);unit.position.set(x,k==='drone'?4.4:0,z);unit.rotation.y=a;poster.add(unit)
- }
  for(const sign of [-1,1]){
    const pole=new T.Group();pole.position.set(22*sign,0,0);scene.add(pole)
    const flag=shape(ring,paint(gold),pole);flag.scale.setScalar(6);flag.position.y=.08
@@ -55,12 +70,12 @@ export function visuals(canvas){
    aspect=innerWidth/innerHeight
    renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
    renderer.setSize(innerWidth,innerHeight,false)
-   for(const c of [intro,eye,gunCam]){c.aspect=aspect;c.updateProjectionMatrix()}
+   for(const c of [intro,eye,gunCam,glide]){c.aspect=aspect;c.updateProjectionMatrix()}
  }
  size()
  function camera(s,state,time,dt){
    const u=s.player
-   poster.visible=state.menu
+
    if(state.menu){
      cam=intro
      const wave=reduced?0:Math.sin(time*.18)
@@ -76,8 +91,12 @@ export function visuals(canvas){
      cam.updateProjectionMatrix()
      if(!guns.has(u.kind))guns.set(u.kind,weapon(u.kind,0))
      if(gun!==guns.get(u.kind)){if(gun)hands.remove(gun);gun=guns.get(u.kind);hands.add(gun)}
-     gun.position.set(0,bob*.25-(u.reload?.15:0),kick*.065)
-     gun.rotation.set(kick*.075,0,u.reload?-.45:0)
+     const ads=state.zoom&&u.kind==='assault'
+     const drop=u.reload?Math.sin(Math.min(1,u.reload/1.55)*Math.PI):0
+     gun.position.lerp(v(ads?-.21:0,(ads?.06:0)+bob*.28-drop*.14,kick*.075),1-Math.exp(-dt*22))
+     const spin=gun.getObjectByName('spin')
+     if(spin&&u.fire)spin.rotation.z+=dt*13
+     gun.rotation.set(kick*.075,ads?-.117:0,-drop*.8)
    }else{
      cam=overview
      const {x,z,scale}=state.look
@@ -116,13 +135,23 @@ export function visuals(canvas){
    if(fx.length>150)scene.remove(fx.shift().mesh)
  }
  function boom(p,r=1){
-   const burst=shape(particle,paint('#ffe89a'),scene);burst.position.set(p.x,p.y??1,p.z);burst.scale.setScalar(1.7*r)
-   add(burst,.21)
-   for(let i=0;i<(reduced?5:18);i++){
-     const m=shape(particle,paint(['#ff9227','#ffdf75','#34323b','#56403b'][i%4]),scene)
-     m.position.copy(burst.position);m.scale.setScalar((i%4<2?.19:.75)*r)
-     const d=i%4<2?17:6
-     add(m,.48+Math.random()*.72,v((Math.random()-.5)*d,Math.random()*d,(Math.random()-.5)*d),d===17?24:0)
+   const at=v(p.x,p.y??1.35,p.z)
+   const burst=shape(particle,paint('#fff8c4'),scene);burst.position.copy(at);burst.scale.setScalar(.9*r)
+   add(burst,.19)
+   puff(flare,at,7.6*r,.41,v(0,1,0))
+   const wave=shape(ring,paint('#ffb658',.48),scene);wave.position.set(p.x,.24,p.z)
+   wave.scale.setScalar(r*3.6);add(wave,.44)
+   for(let i=0;i<(reduced?5:16);i++){
+     const d=Math.random()*Math.PI*2
+     const vel=v(Math.cos(d)*5,Math.random()*10,Math.sin(d)*5)
+     if(i%2===0){
+       const pt=at.clone().addScaledVector(vel,r*.075)
+       puff(smoke,pt,r*(1.7+Math.random()),1.5+Math.random()*.56,vel.clone().multiplyScalar(.52))
+       puff(ember,pt,3.1*r,.48+Math.random()*.57,vel.clone().multiplyScalar(.42))
+     }
+     const m=shape(cube,paint(i%3?'#ffbd49':'#394556'),scene)
+     m.position.copy(at);m.scale.set(.08*r,.064*r,.36*r);m.lookAt(at.clone().add(vel))
+     add(m,.32+Math.random()*.67,vel.multiplyScalar(1.35),21)
    }
  }
  function event(s,e){
@@ -137,6 +166,7 @@ export function visuals(canvas){
      const w=a.kind==='tank'?.13:a===s.player?.018:.056
      line.scale.set(w,w,start.distanceTo(end));add(line,.086)
      const flash=shape(particle,paint('#ffe898'),scene);flash.position.copy(start);flash.scale.setScalar(a===s.player?.069:.37);add(flash,.072)
+     puff(flare,start,a===s.player?.34:1.6,.095)
      if(a===s.player)kick=reduced?0:1
      if(a.kind==='tank')boom(end,.46)
      else{
@@ -144,9 +174,14 @@ export function visuals(canvas){
      }
    }
    if(e.type==='blast')boom(e.u,e.u.slot?2.7:e.u.speed?1:2)
-   if(e.type==='switch')fade=reduced?0:.32
+   if(e.type==='switch'){
+     fade=reduced?0:.47
+     origin.copy(cam.position)
+     fromRotation.copy(cam.quaternion)
+   }
  }
  function draw(s,state,t,dt){
+   if(state.menu)return 0
    camera(s,state,t,dt)
    kick=Math.max(0,kick-dt*7);fade=Math.max(0,fade-dt)
    for(const [u,root] of pieces)if(!live(u)||!s.units.includes(u)){scene.remove(root);pieces.delete(u)}
@@ -155,11 +190,17 @@ export function visuals(canvas){
      let root=pieces.get(u)
      if(!root){
        root=clone(u.kind,u.team);scene.add(root);pieces.set(u,root)
-       root.userData.parts=['legL','legR','turret'].map(n=>root.getObjectByName(n))
+       root.userData.parts=['legL','legR','turret','scarf'].map(n=>root.getObjectByName(n))
        root.userData.parts.forEach(p=>{if(p)p.userData.rest=p.rotation.x})
      }
-     const [l,r,turret]=root.userData.parts
-     const stride=Math.sin(u.walk*2.2)*.54
+     const [l,r,turret,scarf]=root.userData.parts
+     if(scarf){
+       scarf.rotation.y=.22*Math.sin(t*4+u.id)
+       scarf.rotation.x=.2*Math.sin(t*5+u.walk)
+     }
+     const moving=u.walk!==root.userData.lastWalk
+     root.userData.lastWalk=u.walk
+     const stride=moving?Math.sin(u.walk*2.2)*.62:.13
      if(l)l.rotation.x=l.userData.rest+stride
      if(r)r.rotation.x=r.userData.rest-stride
      root.visible=u!==s.player&&(!state.menu||Math.abs(u.z)>13)
@@ -189,11 +230,24 @@ export function visuals(canvas){
      const a=fx[i];a.life-=dt
      if(a.life<=0||state.menu){scene.remove(a.mesh);fx.splice(i,1);continue}
      if(a.vel){a.vel.y-=a.gravity*dt;a.mesh.position.addScaledVector(a.vel,dt)}
-     if(a.mesh.geometry!==cube)a.mesh.scale.copy(a.scale).multiplyScalar(Math.sqrt(a.life/a.max))
+     if(a.mesh.geometry!==cube){
+       const f=a.life/a.max
+       a.mesh.scale.copy(a.scale).multiplyScalar(a.mesh.geometry===ring?1-f*f:Math.sqrt(f))
+     }
+   }
+   if(fade>0&&context){
+     const f=fade/.47
+     // Match the orthographic field width at altitude, then level into the visor.
+     const travel=s.player?Math.pow(f,3):1-Math.pow(1-f,3)
+     glide.position.lerpVectors(cam.position,origin,travel)
+     glide.quaternion.slerpQuaternions(cam.quaternion,fromRotation,f*f*(3-2*f))
+     glide.fov=T.MathUtils.lerp(70,2*Math.atan(state.look.scale/151)*180/Math.PI,s.player?f:1-f)
+     glide.updateProjectionMatrix();glide.updateMatrixWorld()
+     cam=glide
    }
    update?.(reduced?0:t,cam)
    renderer.autoClear=true;renderer.render(scene,cam)
-   if(s.player&&!state.menu){
+   if(s.player&&!state.menu&&fade<.08){
      renderer.autoClear=false;renderer.clearDepth()
      renderer.render(hands,gunCam)
    }

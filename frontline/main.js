@@ -8,7 +8,7 @@ const state={menu:true,paused:false,hard:false,zoom:false,pitch:0,look:{x:0,z:0,
 let en=false,muted=false
 try{en=localStorage.frontlineLang==='en';muted=localStorage.frontlineSound==='off'}catch{}
 const tr=(a,b)=>en?b:a
-const label={tank:['坦克','Tank'],assault:['突击兵','Assault'],engineer:['工程师','Engineer'],heavy:['重装兵','Heavy'],drone:['无人机','Drone'],factory:['战车厂','Factory'],barracks:['兵营','Barracks'],tower:['炮塔','Turret'],guard:['副炮塔','Guard'],power:['电厂','Reactor'],hq:['总部','HQ']}
+const label={tank:['坦克','Tank'],assault:['飞隼','Kestrel'],engineer:['脉冲','Pulse'],heavy:['堡垒','Bulwark'],drone:['无人机','Drone'],factory:['战车厂','Factory'],barracks:['兵营','Barracks'],tower:['炮塔','Turret'],guard:['副炮塔','Guard'],power:['电厂','Reactor'],hq:['总部','HQ']}
 const name=k=>label[k][+en]
 const powerName={tank:['超载','Overdrive'],drone:['速射','Rapid fire'],assault:['隐身','Cloak'],engineer:['群体修复','Repair'],heavy:['护盾','Shield']}
 const roster=['assault','engineer','heavy','tank','drone']
@@ -29,12 +29,13 @@ const active=()=>!state.menu&&!state.paused&&s.over===null
 function language(){
  document.documentElement.lang=en?'en':'zh-CN'
  text('language',tr('EN','中文'));text('audio',muted?tr('静音','OFF'):tr('声音','SFX'))
- text('operation',tr('熔金峡谷  /  01','EMBER CANYON  /  01'))
+ text('operation',tr('云端港  /  01','SKYPORT  /  01'))
  text('subtitle',tr('前线指挥官','FIELD COMMAND'))
  html('brief',tr('俯瞰战场，指挥装甲集群。<br>接管一名士兵，亲手切断敌方电力。','Command your squad from above.<br>Take the shot that cuts their power.'))
  text('start',tr('进入战场','DEPLOY'));text('difficulty',state.hard?tr('难度 · 精英','ELITE'):tr('难度 · 标准','STANDARD'))
  text('hint',tr('Tab 切换视角　/　WASD 移动　/　Esc 暂停','Tab   Switch view     /     WASD   Move     /     Esc   Pause'))
  html('keys',tr('<kbd>左键</kbd> 选中 / 框选<br><kbd>右键</kbd> 移动 / 攻击<br><kbd>1–5</kbd> 选择兵种<br><kbd>WASD</kbd> 平移 · 滚轮缩放<br><kbd>Esc</kbd> 作战指南','<kbd>LMB</kbd> Select / drag<br><kbd>RMB</kbd> Move / attack<br><kbd>1–5</kbd> Unit type<br><kbd>WASD</kbd> Pan · Wheel zoom<br><kbd>Esc</kbd> Field manual'))
+ $('roster').innerHTML=roster.slice(0,3).map((k,i)=>'<button data-class="'+k+'" title="'+tr('接管 ','Control ')+name(k)+'"><span class="face" data-index="'+i+'"></span><strong>'+name(k)+'</strong><small>'+powerName[k][+en]+'</small><i><b></b></i></button>').join('')
  $('shop').innerHTML=items.map(k=>'<button data-buy="'+k+'">'+name(k)+'<small></small></button>').join('')
  $('orders').innerHTML='<button id="take"></button><button id="all">'+tr('全选','All')+'</button><button class="advance" id="rush">'+tr('总攻总部','Assault HQ')+'</button><button id="support"></button>'
  $('take').onclick=swap;$('all').onclick=()=>select(army());$('rush').onclick=rush;$('support').onclick=airMode
@@ -58,7 +59,7 @@ function swap(){
  if(!u){note(tr('等待援军','Waiting for reinforcements'));return}
  s.player=u;selected=[u];pointerOff();air=false
  state.pitch=-.045
- u.yaw=u.dest?dir(u,u.dest):0
+ u.yaw=u.dest?dir(u,u.dest):u.yaw
  u.path=[];u.focus=u.dest=null
  lock();view.event(s,{type:'switch'});sound('switch')
  ui()
@@ -71,6 +72,11 @@ function leave(dead=false){
  selected=dead?army().slice(0,1):[u]
  if(dead)note(tr('单位阵亡 · 已返回指挥视角','Unit lost · Back in command'))
  ui()
+}
+$('roster').onclick=e=>{
+ const k=e.target.closest('button')?.dataset.class
+ const unit=army().find(a=>a.kind===k)
+ if(unit){selected=[unit];swap()}
 }
 function buy(k){
  if(!active()||s.player)return
@@ -144,6 +150,7 @@ function ui(){
  if(s.blackout[0])goal+=tr('  我方停电 ','  Blue offline ')+Math.ceil(s.blackout[0])+' s'
  text('mission',goal)
  if(u){
+   $('helmet').dataset.index=roster.indexOf(u.kind)
    html('helmet',name(u.kind)+'　<b>'+Math.ceil(u.hp)+'</b> / '+u.max+bar(u.hp/u.max))
    html('rounds',u.reload?tr('换弹中 ','Reloading ')+u.reload.toFixed(1):'<b>'+u.ammo+'</b> / '+u.clip+'　 R')
    const skill=(k,label,cd)=>'<button data-skill="'+k+'"><kbd>'+k+'</kbd>'+label+'<small class="'+(cd?'':'ready')+'">'+(cd?Math.ceil(cd)+'s':tr('就绪','READY'))+'</small></button>'
@@ -153,6 +160,12 @@ function ui(){
  }else{
    selected=selected.filter(live)
    const n=selected.length
+   for(const button of $('roster').children){
+     const unit=army().find(v=>v.kind===button.dataset.class)
+     button.disabled=!unit
+     button.classList.toggle('picked',selected.includes(unit))
+     button.querySelector('b').style.width=(unit?100*unit.hp/unit.max:0)+'%'
+   }
    text('take','Tab  '+(n===1?name(selected[0].kind):tr('接管','Control'))+(n>1?' ×'+n:''))
    text('support',air?tr('选择目标','Mark target'):'F  '+tr('空袭','Strike')+(s.strike?' '+Math.ceil(s.strike)+'s':''))
    $('support').className=air?'target':''
@@ -333,7 +346,8 @@ function overlay(dt,fade){
  g.clearRect(0,0,w,h)
  if(state.menu)return
  if(fade>0){
-   g.fillStyle='rgba(103,218,255,'+(fade*.84)+')';g.fillRect(0,0,w,h)
+   g.fillStyle='rgba(103,218,255,'+(fade*.32)+')';g.fillRect(0,0,w,h)
+   if(fade>.06)return
  }
  if(hurt>0){
    const vignette=g.createRadialGradient(w/2,h/2,h*.19,w/2,h/2,w*.56)
@@ -366,7 +380,7 @@ function overlay(dt,fade){
    if(!pos.inside)continue
    let x=pos.x,y=pos.y
    if(u){
-     if(!a.team||dist(a,u)<2.6)continue
+     if(!a.team||dist(a,u)<2.6||a.kind==='power'||(!building(s,1,'power')&&a.kind==='hq'))continue
      if(a.speed&&dist(a,u)>28)continue
    }
    if(!u&&chosen){

@@ -111,13 +111,17 @@ export function match(hard=false){
       if(team){u.home=spot(u.x,u.z);u.yaw=Math.PI}
     }
   }
+  if(hard){
+    spawn(s,'heavy',1,31,-43)
+    spawn(s,'drone',1,20,-47)
+  }
   return s
 }
 export function issue(s,units,point,focus=null){
   const cols=Math.ceil(Math.sqrt(units.length))
   units.forEach((u,i)=>{
     const x=point.x+(i%cols-(cols-1)/2)*4,z=point.z+Math.floor(i/cols)*4*(u.team?-1:1)
-    u.dest=spot(x,z);u.focus=focus;u.path=route(s,u,u.dest);u.travel=0
+    u.dest=spot(x,z);u.focus=focus;u.path=route(s,u,u.dest);u.travel=0;u.checkpoint=spot(u.x,u.z)
   })
 }
 export const isHidden=u=>u.kind==='assault'&&u.buff>0
@@ -150,6 +154,9 @@ export function hurt(s,u,n,from){
   u.hp=Math.max(0,u.hp-n);u.flash=.15
   if(from===s.player)emit(s,'hit',u)
   if(u===s.player)emit(s,'hurt',u,from)
+  if(u.team===1&&u.kind==='power'&&!s.alert){
+    s.alert=s.t+(s.hard?1.5:4.5)
+  }
   if(u.hp)return
   emit(s,'blast',u)
   if(u.team){s.score++;s.coins[0]+=u.speed?20:60}
@@ -225,9 +232,17 @@ function economy(s,dt){
   if(!hasArmy(0)&&!s.queue.some(q=>!q.team&&spec[q.kind]?.speed)){
     s.queue.push({team:0,kind:'assault',time:5,total:5})
   }
+  if(s.alert&&s.t>=s.alert){
+    s.alert=Infinity
+    const defenders=s.units.filter(u=>u.team&&u.speed&&live(u)&&!u.sent)
+      .sort((a,b)=>dist(a,spot(22,-45))-dist(b,spot(22,-45)))
+      .slice(0,s.hard?5:2)
+    issue(s,defenders,spot(21,-48))
+    for(const u of defenders)u.defendUntil=s.t+22
+  }
   if(s.t>=s.next){
     s.wave++
-    const ready=s.units.filter(u=>u.team&&u.speed&&live(u)&&!u.dest&&!u.sent)
+    const ready=s.units.filter(u=>u.team&&u.speed&&live(u)&&!u.dest&&!u.sent&&!(u.defendUntil>s.t))
     const target=building(s,0,'hq')
     const bias=s.wave%3
     const count=Math.min(ready.length,2+Math.floor(s.wave/2)+(s.hard?1:0))
@@ -275,18 +290,29 @@ function agent(s,u,dt){
   }
   if(!u.speed)return
   if(u.kind==='engineer'&&!u.q&&s.units.some(v=>v.team===u.team&&v.hp<v.max*.55&&dist(u,v)<10))ability(s,u)
-  if(target&&(u.focus===target||!u.dest||u.sent))return
+  if(target&&(u.focus===target||!u.dest||u.sent||u.defendUntil>s.t))return
   if(!u.dest)return
   if(u.focus&&dist(u.dest,u.focus)>5){u.dest=spot(u.focus.x,u.focus.z);u.path=route(s,u,u.dest)}
   if(!u.path.length){u.dest=null;return}
+  // A convoy can share a tangent waypoint. Skip it as soon as the next leg is clear.
+  if(u.path.length>1&&clear(u,u.path[1],s.blocks,u.r))u.path.shift()
+  if(u.travel>=1.35){
+    if(u.checkpoint&&dist(u,u.checkpoint)<1){
+      if(!u.focus&&dist(u,u.dest)<5){u.dest=null;u.path=[];return}
+      u.path=route(s,u,u.dest)
+      u.yieldUntil=s.t+.95
+    }
+    u.travel=0
+    u.checkpoint=spot(u.x,u.z)
+  }
   const next=u.path[0],d=dist(u,next)
-  if(d<.45){u.path.shift();return}
+  if(d<(u.path.length>1?u.r*.72+.42:.45)){u.path.shift();return}
   if(!target)u.yaw=dir(u,next)
   const step=Math.min(d,u.speed*(u.kind==='tank'?.8:.68)*dt)
   u.x+=(next.x-u.x)*step/d;u.z+=(next.z-u.z)*step/d
   u.walk+=step
   u.travel+=dt
-  if(u.travel>2.5&&!clear(u,next,s.blocks,u.r-.12)){u.path=route(s,u,u.dest);u.travel=0}
+
 }
 export function tick(s,dt){
   if(s.over!==null)return
@@ -315,7 +341,9 @@ export function tick(s,dt){
       if(v===u||!v.speed||!live(v)||(u.kind==='drone')!==(v.kind==='drone'))continue
       const d=dist(u,v),sep=u.r+v.r+.35
       if(d<sep){
-        const push=(sep-d)*Math.min(.5,dt*6)
+        const sharing=u.dest&&v.team===u.team
+        const factor=sharing?(u.yieldUntil>s.t?.08:u.id<v.id?.25:.8):1
+        const push=(sep-d)*Math.min(.5,dt*6)*factor
         u.x+=d?(u.x-v.x)/d*push:(u.id<v.id?push:-push)
         u.z+=d?(u.z-v.z)/d*push:0
       }

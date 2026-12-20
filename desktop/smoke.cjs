@@ -8,11 +8,12 @@ const profile=mkdtempSync(path.join(require('node:os').tmpdir(),'frontline-smoke
  let app
  try{
    const args=['--user-data-dir='+profile]
-   // CI virtual displays may lack a hardware GPU. This flag applies to the test process only.
-   if(process.env.CI)args.push('--enable-unsafe-swiftshader')
+   if(process.env.CI)args.push('--force-device-scale-factor=0.7')
+   if(process.env.CPU_RENDER)args.push('--disable-webgl','--disable-webgl2','--disable-gpu','--disable-software-rasterizer')
    app=await _electron.launch({executablePath:process.env.GAME_BINARY||path.resolve('dist',binary),args,timeout:60000})
    const page=await app.firstWindow()
-   await run(page,()=>page.reload({timeout:60000}))
+   if(process.env.CI)await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(980,700))
+   await run(page,()=>page.reload({timeout:90000}))
  }finally{
    await app?.close()
    rmSync(profile,{recursive:true,force:true,maxRetries:5})

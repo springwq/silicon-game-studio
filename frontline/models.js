@@ -24,7 +24,7 @@ const common = {
   copper:[0xb8673a, .45, .38, 0],
 };
 const sides = [
-  { paint: [0x0b74c4, .08, .38, 0], deep: [0x0a3f6e, .12, .45, 0], glow: [0x08b9ff, 0, .4, 1.5], core: [0x7fe9ff, 0, .4, 1.5] },
+  { paint: [0x254dcc, .08, .38, 0], deep: [0x0a3f6e, .12, .45, 0], glow: [0x10ddff, 0, .4, 1.5], core: [0x7fe9ff, 0, .4, 1.5] },
   { paint: [0xc4241a, .08, .38, 0], deep: [0x7a1511, .12, .45, 0], glow: [0xff2410, 0, .4, 1.8], core: [0xff8a4a, 0, .4, 1.7] },
 ];
 
@@ -36,6 +36,10 @@ export class ArmorMaterial extends T.MeshStandardMaterial {
     this.onBeforeCompile = s => {
       s.vertexShader = 'attribute vec3 pbr;\nvarying vec3 vPbr;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr;');
       s.fragmentShader = 'varying vec3 vPbr;\n' + s.fragmentShader
+        .replace('#include <opaque_fragment>', `
+          float rim = pow(1. - clamp(dot(normalize(vViewPosition),normal),0.,1.), 3.);
+          outgoingLight += rim * mix(vec3(.045,.12,.32),vec3(.65,.39,.18),smoothstep(-.5,.6,normal.y));
+          #include <opaque_fragment>`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vPbr.y;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vPbr.x;')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor.rgb * vPbr.z;');
@@ -282,25 +286,39 @@ function soldier(kind, team) {
     for (const s of LR) { k.box('bone', .25, .3, .1, s * .135, 1.45, -.18, { c: .035, tx: 1.1, ry: -s * .22, rx: .06 }); k.box('shade', .16, .09, .08, s * .08, 1.25, -.15, { c: .02 }); }
     k.box('glow', .035, .22, .03, 0, 1.45, -.235, { c: 0 });
     k.cyl('iron', .12, .1, 0, 1.61, 0, { n: 8 });
-    // helmet: swept shell, hooked visor, dorsal blade
-    k.box('iron', .22, .24, .27, 0, 1.79, 0, { c: .05 });
-    k.form('bone', [[-.2, 1.9], [-.15, 1.84], [.15, 1.72], [.21, 1.86], [.14, 1.99], [-.06, 2.02]], .28, 0, 0, 0, { axis: 'x', c: .05 });
-    k.box('glow', .24, .05, .05, 0, 1.8, -.145, { c: .01 }); k.box('glow', .05, .13, .04, 0, 1.755, -.142, { c: .01 });
-    for (const s of LR) k.box('cast', .05, .14, .17, s * .145, 1.75, -.03, { c: .02 });
-    k.form('paint', [[-.17, 1.97], [.1, 1.94], [.3, 2.02], [.02, 2.1]], .05, 0, 0, 0, { axis: 'x', c: .01 });
-    for (const s of LR) k.at(s * .41, 1.53, 0, 0, 0, -s * .3, () => { // blade pauldrons
-      k.box('bone', .27, .2, .38, 0, 0, 0, { c: .06, tx: .7, tz: .8 }); k.box('paint', .09, .03, .34, s * .02, .1, 0, { c: 0 }); k.box('glow', .02, .04, .22, s * .137, -.04, 0, { c: 0 });
-    });
+    // Flight helmet, two cheek vanes, swept optical strip and fabric collar.
+    k.mats.silk=[team?0x781631:0xf03f13,.0,.64,.08]
+    k.ball('iron',.189,0,1.849,-.037,2)
+    k.at(0,1.876,-.052,-.18,0,0,()=>{
+      k.cyl('bone',.201,.128,0,.025,0,{n:18,c:.04,top:.76})
+      k.box('paint',.093,.086,.31,0,.095,.015,{c:.035})
+      k.box('glass',.355,.147,.223,0,-.034,-.085,{c:.064,tx:1.15})
+      for(const f of LR){
+        k.bar('glow',[0,-.049,-.205],[f*.153,.009,-.17],.041,.024,{c:.008})
+        k.bar('bone',[f*.091,-.156,-.126],[f*.201,.033,-.08],.06,.085,{c:.021})
+        k.bar('paint',[f*.164,.06,0],[f*.22,.172,.276],.06,.092,{c:.019})
+        k.cyl('glow',.04,.04,.193*f,-.02,.011,{axis:'x',n:12})
+      }
+    })
+    k.cyl('silk',.244,.15,0,1.585,-.02,{n:14,top:.85,c:.024,rx:.15})
+    k.bar('silk',[-.24,1.69,.088],[.139,1.62,-.17],.138,.112,{c:.025})
+    for(const f of LR){
+      k.ball('paint',.16,f*.35,1.526,-.015,1)
+      k.bar('bone',[f*.29,1.598,-.155],[f*.458,1.61,.118],.172,.143,{c:.042})
+      k.bar('glow',[f*.388,1.635,-.157],[f*.466,1.64,.058],.035,.085)
+      k.bar('deep',[f*.201,1.25,.29],[f*.439,1.82,.35],.096,.113)
+      k.bar('bone',[f*.228,1.37,.29],[f*.485,1.81,.37],.119,.128,{c:.035})
+    }
     k.box('iron', .4, .44, .18, 0, 1.43, .25, { c: .05 });
     for (const s of LR) { k.cyl('cast', .085, .42, s * .13, 1.24, .37, { n: 8, c: .03 }); k.cyl('glow', .089, .05, s * .13, 1.5, .37, { n: 8 }); k.cyl('copper', .06, .1, s * .13, 1.15, .37, { n: 8, top: .7 }); }
     k.box('paint', .1, .3, .05, 0, 1.46, .36, { c: .015 });
-    arm(k, 1, [.38, 1.48, 0], [.45, 1.17, .04], [.17, 1.2, -.24], .12); arm(k, -1, [-.38, 1.48, 0], [-.36, 1.16, -.2], [.04, 1.22, -.56], .12);
-    k.at(.13, 1.3, 0, 0, .04, 0, () => {
+    arm(k, 1, [.38, 1.48, 0], [.45, 1.28, .04], [.17, 1.306, -.24], .12); arm(k, -1, [-.38, 1.48, 0], [-.36, 1.218, -.2], [.04, 1.362, -.56], .12);
+    k.at(.13, 1.43, 0, 0, .04, 0, () => {
       k.box('iron', .085, .15, .52, 0, 0, -.32, { c: .025 }); k.box('bone', .1, .1, .34, 0, .05, -.42, { c: .03 }); k.box('cast', .07, .14, .22, 0, -.02, .03, { c: .03, tz: .7 });
       k.box('paint', .065, .2, .1, 0, -.15, -.36, { rx: -.2 }); k.box('steel', .05, .06, .42, 0, .03, -.78, { c: .015 }); k.box('iron', .09, .09, .12, 0, .03, -1.0, { c: .02 });
       k.box('iron', .05, .07, .18, 0, .14, -.3, { c: .015 }); k.box('glow', .106, .025, .24, 0, .03, -.42, { c: 0 });
     });
-    tip = [.09, 1.33, -1.1];
+    tip = [.09, 1.46, -1.1];
   } else if (engineer) {
     k.box('cast', .42, .18, .3, 0, 1.03, 0); k.box('iron', .33, .2, .24, 0, 1.18, 0);
     for (const s of LR) { k.box('hazard', .13, .18, .2, s * .25, 1.0, 0, { c: .025 }); k.box('black', .14, .04, .21, s * .25, 1.03, 0, { c: 0 }); }
@@ -345,7 +363,17 @@ function soldier(kind, team) {
     tip = [.27, 1.0, -1.26];
   }
   const x = heavy ? .22 : .14;
-  return [k.mesh('torso'), ...LR.map(s => pivot(s < 0 ? 'legL' : 'legR', s * x, 1, 0, leg(team, s, heavy, kind))), muzzle(...tip)];
+  const accessories=[]
+  if(kind==='assault'){
+    const cloth=new Kit(team)
+    cloth.mats.silk=k.mats.silk
+    cloth.bar('silk',[0,0,0],[-.19,.096,.39],.18,.055,{c:.018})
+    cloth.bar('silk',[-.19,.096,.38],[-.24,.076,.79],.168,.046,{c:.016})
+    cloth.bar('silk',[-.24,.076,.779],[-.41,.175,1.07],.139,.032,{c:.012})
+    cloth.bar('silk',[-.15,.083,.29],[-.038,-.104,.922],.078,.04,{c:.013})
+    accessories.push(pivot('scarf',-.21,1.65,.107,cloth.mesh('silk')))
+  }
+  return [...accessories,k.mesh('torso'), ...LR.map(s => pivot(s < 0 ? 'legL' : 'legR', s * x, 1, 0, leg(team, s, heavy, kind))), muzzle(...tip)];
 }
 
 /* ---------------------------------------------------------------- drone */
