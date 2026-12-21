@@ -71,6 +71,68 @@ namespace Skyport
             Debug.Log($"PULSE valid={valid}");
         }
 
+        // Use only ordinary Step inputs. A missed recording can be retried,
+        // but cannot advance the round or create an echo.
+        IEnumerator RejectRaid(int kind)
+        {
+            string name=new[]{"fixed-aim","one-tape","late-centre"}[kind];
+            Deploy(true,true);
+            bool valid=true;
+            for(int attempt=0;attempt<3;attempt++)
+            {
+                int lane=Mathf.Min(attempt,kind==2?2:0);
+                bool record=attempt<kind;
+                int ticks=record?752:attempt==2?1100:1060;
+                int early=0,late=0,dodged=0;
+                for(int i=0;i<ticks && stage==Stage.Playing;i++)
+                {
+                    var c=Approach(lane);
+                    if(kind==0)
+                    {
+                        c.look=Vector2.zero;
+                        c.shoot=true;
+                    }
+                    if(lane==2 && !Jamming)
+                    {
+                        c.shoot=elapsed<11.12f || elapsed>15;
+                        if(c.shoot && rate<=1f/60 && reload<=0 &&
+                           Target(eye,Aim,elapsed,out _)==2 && InCentre)
+                        {
+                            if(elapsed<11.12f) early++;
+                            else late++;
+                        }
+                    }
+                    if(danger.gameObject.activeSelf && Threatened && strikeAt-elapsed<.88f)
+                    {
+                        var direction=eye.z< -8?Vector3.forward:Vector3.back;
+                        var local=Quaternion.Euler(0,-yaw-c.look.x,0)*direction;
+                        c.move=new Vector2(local.x,local.z);
+                        c.dash=true;
+                    }
+                    float before=strikeAt;
+                    Step(c,1f/60);
+                    if(strikeAt>before) dodged++;
+                    valid &= hp==3 && core==16 && !counter && !Exposed && !intercept && cut==0;
+                    if(i%240==239) yield return null;
+                }
+                valid &= dodged>=(record?3:5) && history.Count==Mathf.Min(attempt,kind);
+                if(kind==0) valid &= recording.bank<0 && Jamming && yaw==0 && pitch== -7;
+                else valid &= !Jamming;
+                if(kind==1 && attempt>0) valid &= !linked && recording.bank<0 && owner[0]==0;
+                if(lane==2) valid &= linked && early>0 && late>0 && owner[2]<0;
+                Debug.Log($"RAID CHECK {name} attempt={attempt+1} tapes={history.Count} dodge={dodged} hp={hp} early={early} late={late} valid={valid}");
+                if(attempt<2)
+                {
+                    valid &= stage==Stage.Playing;
+                    Step(new Controls{rewind=true},1f/60);
+                    valid &= history.Count==Mathf.Min(attempt+1,kind) && elapsed==0;
+                }
+            }
+            valid &= stage==Stage.Defeat && elapsed>=Limit && hp==3 && history.Count==kind;
+            Trace(name+(valid?"-rejected":"-invalid"));
+            raidPassed=valid;
+        }
+
         IEnumerator RaidRun()
         {
             fastForward=true;
@@ -78,22 +140,8 @@ namespace Skyport
             bool valid=raidPassed;
             for(int kind=0;kind<3;kind++)
             {
-                Deploy(true,true);
-                for(int j=0;j<1200 && stage==Stage.Playing && Round==1;j++)
-                {
-                    var c=kind==0 ? new Controls {shoot=true,move=Vector2.left} :
-                        kind==1 ? Approach(0) : Track(2,0,true);
-                    Step(c,1f/60);
-                    valid &= !counter && !Exposed;
-                }
-                if(kind==1)
-                {
-                    valid &= Round==2;
-                    for(int j=0;j<1200 && stage==Stage.Playing;j++) Step(default,1f/60);
-                }
-                valid &= stage==Stage.Defeat;
-                Trace(new[]{"fixed-aim-rejected","one-tape-rejected","stationary-rejected"}[kind]);
-                yield return null;
+                yield return RejectRaid(kind);
+                valid &= raidPassed;
             }
             Deploy(true,true);
             for(int i=0;i<50;i++) Step(default,1f/60);

@@ -15,6 +15,12 @@ namespace Skyport
         {
             float t=time-patrolIndex*Interval;
             float side=(patrolIndex+Round)%2==1?-1:1;
+            if(Round==2)
+                return new Vector3(side*(8.4f*Mathf.Cos(t*.96f)-1.25f),
+                    9.1f+3.25f*Mathf.Cos(1.24f*t+patrolIndex*.63f),6.05f-2.1f*Mathf.Sin(t*1.3f));
+            if(Round==3)
+                return new Vector3(side*(5.8f*Mathf.Cos(t*1.48f)+1.65f),
+                    8.75f-3.45f*Mathf.Sin(1.76f*t-.83f+patrolIndex*.4f),5.4f+2.1f*Mathf.Cos(t*1.6f));
             return new Vector3(side*(6.3f*Mathf.Cos(t*1.13f)+2*Mathf.Sin(Round*2)),
                 7.3f+2.25f*Mathf.Sin(t*1.6f+patrolIndex*2),
                 4.5f+Mathf.Cos(t*1.85f));

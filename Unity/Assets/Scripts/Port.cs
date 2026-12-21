@@ -284,6 +284,7 @@ namespace Skyport
             Plate(Blue,0,0,-.25f,1.24f,1.24f,.21f,45);
             Plate(Aqua,0,0,-.42f,.74f,.74f,.13f,45);
             shield=Assemble("Shield",guardian,new Vector3(0,5,8.48f)).transform;
+            if(skyfall) BuildShutters();
         }
 
         void BuildRifle()
@@ -452,7 +453,8 @@ namespace Skyport
             rifle.gameObject.SetActive(cut<=0);
             muzzleFlash.gameObject.SetActive(recoil>.62f);
             muzzleFlash.localScale=Vector3.one*recoil;
-            shield.gameObject.SetActive(!Exposed);
+            if(skyfall) RenderShutters();
+            else shield.gameObject.SetActive(!Exposed);
             if(cut>0) { RenderCut(); return; }
             view.transform.SetPositionAndRotation(eye,Quaternion.Euler(pitch,yaw,0));
             view.fieldOfView=Mathf.Lerp(view.fieldOfView,sight?44:69,dt==0?1:dt*17);

@@ -175,8 +175,11 @@ namespace Skyport
                 {
                     var p=view.WorldToScreenPoint(Anchor(i));
                     if(p.z<=0) continue;
-                    string name=locks[i]==Charge?L("已充能","ARMED"):(i==0?"A   ":"D   ")+locks[i]+" / "+Charge;
-                    Label(p.x/scale,h-p.y/scale-72,112,name,locks[i]==Charge?Ice:Gold);
+                    if(Round==1 && recording.bank>=0 && recording.bank!=i) continue;
+                    bool echo=Round==3 || (Round==2 && history[0].bank==i);
+                    string source=echo?L("回放 ","ECHO "):i==0?"A   ":"D   ";
+                    string name=locks[i]==Charge?L("已充能","ARMED"):source+locks[i]+" / "+Charge;
+                    Label(p.x/scale,h-p.y/scale-72,128,name,echo || locks[i]==Charge?Ice:Gold);
                 }
                 if(Round==1) goal=recording.bank<0?L("越过蓝线，命中同侧翼锁 5 次","CROSS THE LINE   /   HIT ONE WING 5 TIMES"):L("E   录下火力，换另一侧","E   SAVE ECHO AND SWITCH SIDES");
                 else if(Round==2)
