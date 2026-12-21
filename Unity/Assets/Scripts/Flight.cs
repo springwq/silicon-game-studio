@@ -1,0 +1,128 @@
+using UnityEngine;
+
+namespace Skyport
+{
+    public sealed partial class Frontline
+    {
+        AudioSource speaker;
+        readonly AudioClip[] sounds=new AudioClip[6];
+        void PrepareAudio()
+        {
+            speaker=gameObject.AddComponent<AudioSource>();
+            var rng=new System.Random(41);
+            for(int i=0;i<sounds.Length;i++)
+            {
+                int count=i==2?36000:i==1?16000:i==3?12000:5400;
+                var samples=new float[count];
+                float phase=0;
+                for(int j=0;j<count;j++)
+                {
+                    float t=(float)j/count;
+                    float freq=i switch { 0=>320-265*t,1=>520+940*t,2=>170+510*t,3=>950-790*t,4=>460-280*t,_=>710 };
+                    phase+=freq*Mathf.PI*2/44100;
+                    float noise=(float)rng.NextDouble()*2-1;
+                    samples[j]=(Mathf.Sin(phase)*.47f+noise*(i==0||i==4?.44f:.035f))*Mathf.Pow(1-t,3);
+                }
+                var clip=AudioClip.Create("Pulse"+i,count,1,44100,false);
+                clip.SetData(samples,0);
+                sounds[i]=clip;
+            }
+        }
+        void Tone(int i) { if(!qa) speaker.PlayOneShot(sounds[i],i==4?.11f:.3f); }
+
+        void Label(float x,float y,float w,string value,Color c,int size=16)
+        {
+            Panel(new Rect(x-w/2,y-17,w,34),new Color(.018f,.044f,.094f,.9f));
+            Text(new Rect(x-w/2,y-17,w,34),value,size,c,TextAnchor.MiddleCenter);
+        }
+
+        void FlightHud(float w,float h)
+        {
+            float cx=w/2, cy=h/2;
+            if(stage!=Stage.Playing)
+            {
+                Panel(new Rect(0,0,w,h),new Color(.01f,.03f,.08f,.8f));
+                bool paused=stage==Stage.Paused;
+                string title=paused?L("暂停","PAUSED"):stage==Stage.Victory?L("封锁解除","SKYPORT CLEAR"):L("回溯耗尽","OUT OF TIME");
+                Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
+                Text(new Rect(0,cy-63,w,42),L("第 ","LOOP ")+Round+"  /  3     ·     "+elapsed.ToString("0.00")+" s",20,Ice,TextAnchor.MiddleCenter);
+                if(Button(new Rect(cx-150,cy+10,300,52),paused?L("继续","RESUME"):L("再次挑战","PLAY AGAIN"),true))
+                {
+                    if(paused) SetStage(Stage.Playing); else Deploy();
+                }
+                if(Button(new Rect(cx-150,cy+75,300,52),L("返回主菜单","MAIN MENU")))
+                {
+                    Destroy(world.gameObject);
+                    Destroy(rifle.gameObject);
+                    SetStage(Stage.Menu);
+                }
+                return;
+            }
+            if(cut>0)
+            {
+                Panel(new Rect(0,0,w,68),Ink);
+                Panel(new Rect(0,h-68,w,68),Ink);
+                Text(new Rect(0,0,w,68),L("双翼同步   /   护盾击破","CROSSFIRE   /   SHIELD DOWN"),26,Gold,TextAnchor.MiddleCenter);
+                for(int i=0;i<2;i++)
+                {
+                    bool live=owner[i]==history.Count;
+                    Vector3 p=view.WorldToScreenPoint(hits[i].eye+Vector3.up*.87f);
+                    Label(p.x*h/Screen.height,h-p.y*h/Screen.height,118,
+                        live?L("飞隼","KESTREL"):L("回放  ","ECHO  ")+(owner[i]+1),live?Gold:Ice);
+                }
+                Text(new Rect(0,h-68,w,68),L("下一枪，击中核心","NEXT SHOT   /   HIT THE CORE"),19,Color.white,TextAnchor.MiddleCenter);
+                return;
+            }
+            if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
+            Panel(new Rect(30,28,200,56),Ink);
+            Text(new Rect(45,29,180,54),L("回溯  ","LOOP  ")+Round+"  /  3",22,Color.white);
+            for(int i=0;i<3;i++) Panel(new Rect(30+i*67,82,64,4),i<Round?Ice:Steel);
+            Panel(new Rect(cx-166,27,332,60),Ink);
+            Text(new Rect(cx-166,27,332,56),Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
+            Panel(new Rect(cx-166,81,332f*core/Armour,6),Exposed?Gold:Ice);
+            Label(w-115,53,164,(Limit-elapsed).ToString("00.0")+" s",Color.white,21);
+            float scale=Screen.height/h;
+            for(int i=0;i<3;i++)
+            {
+                if(Exposed!=(i==2)) continue;
+                var p=view.WorldToScreenPoint(Targets[i]);
+                if(p.z<0) continue;
+                float x=p.x/scale,y=h-p.y/scale;
+                bool lit=i<2 && elapsed-contact[i]<=Window;
+                bool ready=i==2 || (i==0?-eye.x:eye.x)>=Lane;
+                string name=i==2?L("击破核心","FIRE"):lit?L("已命中","LINKED"):ready?L("开火","FIRE"):i==0?L("A  左移","A  LEFT"):L("D  右移","D  RIGHT");
+                Label(x,y-75,112,name,lit?Ice:Gold);
+            }
+            string goal=Round==1 ? L("A 左移或 D 右移，瞄准同侧光锁开火","MOVE LEFT OR RIGHT   /   SHOOT THAT WING") :
+                L("与回放同步，射击另一侧光锁","SHOOT THE OTHER WING WITH YOUR ECHO");
+            if(recording.firstHit>=0 && Round<3) goal=L("E   回溯，去另一侧同步开火","E   REWIND AND SHOOT THE OTHER WING");
+            if(history.Count>0)
+            {
+                var t=history.FindLast(a=>a.firstHit>=0);
+                if(t!=null && !Exposed)
+                {
+                    float wait=t.firstHit-elapsed;
+                    goal=(t.bank==0?L("D   向右移动","D   MOVE RIGHT"):L("A   向左移动","A   MOVE LEFT"))+
+                        (wait>0?L("    /    回放命中倒计时 ","    /    ECHO IN ")+wait.ToString("0.0")+"s":L("    /    同步开火","    /    FIRE TOGETHER"));
+                    if(elapsed-contact[t.bank]>Window && wait< -Window && Round<3) goal=L("E   回溯，再试一次","E   REWIND AND RETRY");
+                }
+            }
+            if(hintUntil>elapsed) goal=hint;
+            if(Exposed) goal=L("瞄准中央核心，持续开火","HOLD FIRE ON THE CORE");
+            if(danger.gameObject.activeSelf && Threatened) goal=L("轰击来袭    /    Shift 闪避","INCOMING    /    SHIFT TO DASH");
+            Label(cx,h-105,500,goal,Gold,18);
+            Panel(new Rect(32,h-93,174,55),Ink);
+            Text(new Rect(46,h-89,156,44),L("飞隼","KESTREL"),21,Color.white);
+            for(int i=0;i<3;i++) Panel(new Rect(32+i*59,h-41,55,6),hp>i?Ice:Steel);
+            Label(w-121,h-62,178,reload>0?L("换弹","RELOADING"):ammo+"  /  "+Clip,Color.white,22);
+            Label(cx,h-56,548,L("WASD 移动    左键 射击    右键 瞄准    R 换弹    Esc 暂停","WASD MOVE    LMB FIRE    RMB AIM    R RELOAD    ESC PAUSE"),Color.white,15);
+            Color dot=hit>0?Gold:Color.white;
+            for(int s=-1;s<=1;s+=2)
+            {
+                Panel(new Rect(cx+s*(11+recoil*5)-4,cy-1,8,2),dot);
+                Panel(new Rect(cx-1,cy+s*(11+recoil*5)-4,2,8),dot);
+            }
+            Panel(new Rect(cx-2,cy-2,4,4),dot);
+        }
+    }
+}

@@ -42,6 +42,7 @@ namespace Skyport
             view.nearClipPlane = .04f;
             view.farClipPlane = 600;
             Application.targetFrameRate = 90;
+            PrepareAudio();
             cover = Illustration("kestrel");
             type = Resources.Load<Font>("SkyportSans");
             english = PlayerPrefs.GetInt("english", 0) != 0;
@@ -51,8 +52,8 @@ namespace Skyport
                 gradient.SetPixel(i, 0, new Color(.02f,.055f,.12f, Mathf.SmoothStep(.93f, 0, i / 172f)));
             gradient.Apply();
             Debug.Log($"FRONTLINE BOOT {Application.version} {SystemInfo.graphicsDeviceType} {Screen.width}x{Screen.height}");
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-command") >= 0)
-                StartCoroutine(CommandRun());
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-crossfire") >= 0)
+                StartCoroutine(CrossfireRun());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-boot") >= 0)
             {
                 Application.runInBackground = true;
@@ -102,16 +103,16 @@ namespace Skyport
             float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float w = Screen.width / scale, h = Screen.height / scale;
-            if (stage != Stage.Menu) { CommandHud(w,h); return; }
+            if (stage != Stage.Menu) { FlightHud(w,h); return; }
             var screen = new Rect(0, 0, w, h);
             GUI.DrawTexture(screen, cover, ScaleMode.ScaleAndCrop);
             Panel(screen, Color.white, gradient);
             float x = w * .065f, y = h * .47f - 130;
             Panel(new Rect(x, 46, 42, 5), Gold);
-            Text(new Rect(x+56, 29, 500, 36), "S K Y P O R T     /     0 1", 16, Color.white);
-            Text(new Rect(x, y-8, 550, 40), L("云  端  港     /     战  术  行  动", "S K Y P O R T    /    O P E R A T I O N S"), 17, Ice);
-            Text(new Rect(x-5, y+18, 630, 120), L("前线指挥官", "FRONTLINE"), 87, Color.white);
-            Text(new Rect(x, y+136, 580, 46), L("指挥小队，接管前线。", "Command the squad. Take the shot."), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
+            Text(new Rect(x+56, 29, 500, 36), "F R O N T L I N E", 16, Color.white);
+            Text(new Rect(x, y-8, 550, 40), L("云  端  港     /     0 1", "S K Y P O R T    /    0 1"), 17, Ice);
+            Text(new Rect(x-5, y+18, 630, 120), L("交叉火力", "CROSSFIRE"), 87, Color.white);
+            Text(new Rect(x, y+136, 580, 46), L("回到 18 秒前，和自己并肩作战。", "Rewind 18 seconds. Fight beside yourself."), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
             if (Button(new Rect(w-156,30,102,42), L("EN", "中文"), false, 16))
             {
                 english = !english;
@@ -119,7 +120,7 @@ namespace Skyport
             }
             if (Button(new Rect(x,h-210,320,63), L("进入战场    →","DEPLOY    →"),true,25)) Deploy();
             if (Button(new Rect(x,h-133,148,50), L("退出游戏", "QUIT"))) Application.Quit();
-            Text(new Rect(x,h-56,500,25),"FRONTLINE    /    " + Application.version, 14, Ice);
+            Text(new Rect(x,h-56,500,25),"SKYPORT    /    " + Application.version, 14, Ice);
         }
     }
 }

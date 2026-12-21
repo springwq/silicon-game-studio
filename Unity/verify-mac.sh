@@ -5,8 +5,8 @@ bin="$root/output/unity/mac/Frontline.app/Contents/MacOS/Frontline"
 mode=${1:-boot}
 case "$mode" in
   boot) marker="FRONTLINE BOOT OK"; limit=60 ;;
-  command) marker="FRONTLINE COMMAND OK"; limit=135 ;;
-  *) echo 'Usage: bash Unity/verify-mac.sh [boot|command]' >&2; exit 2 ;;
+  crossfire) marker="FRONTLINE CROSSFIRE OK"; limit=135 ;;
+  *) echo 'Usage: bash Unity/verify-mac.sh [boot|crossfire]' >&2; exit 2 ;;
 esac
 export FRONTLINE_QA="${FRONTLINE_QA:-$root/output/unity/$mode-$(date +%Y%m%d%H%M%S)}"
 if [[ -e "$FRONTLINE_QA/Player.log" ]]; then
@@ -33,9 +33,9 @@ log="$FRONTLINE_QA/Player.log"
 grep "$marker" "$log"
 if grep -Ei 'exception|error|unable to load font|can.t generate mesh' "$log"; then exit 1; fi
 test -s "$FRONTLINE_QA/menu.png"
-if [[ "$mode" == command ]]; then
-  for frame in east flank blackout end restart; do test -s "$FRONTLINE_QA/$frame.png"; done
-  grep -q '"action":"Victory"' "$FRONTLINE_QA/route.jsonl"
+if [[ "$mode" == crossfire ]]; then
+  for frame in start left sync end restart defeat; do test -s "$FRONTLINE_QA/$frame.png"; done
+  grep -q '"action":"victory"' "$FRONTLINE_QA/route.jsonl"
   grep -q '"action":"restart"' "$FRONTLINE_QA/route.jsonl"
 fi
 echo "Verified $mode in $FRONTLINE_QA"

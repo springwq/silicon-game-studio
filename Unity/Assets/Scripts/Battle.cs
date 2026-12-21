@@ -3,313 +3,302 @@ using UnityEngine;
 
 namespace Skyport
 {
-    enum Kind { Kestrel, Pulse, Bastion, Tank, Drone, HQ, Reactor, Turret, Barracks, Factory }
-
-    sealed class Unit
-    {
-        internal readonly Kind kind;
-        internal readonly int side;
-        internal readonly float max, speed, radius, range, damage, interval;
-        internal readonly int clip;
-        internal int ammo;
-        internal float hp, reload, fire, heading, flash, buff, cooldown;
-        internal Vector2 pos;
-        internal Unit focus;
-        internal readonly List<Vector2> path = new List<Vector2>();
-        internal bool Alive => hp > 0;
-        internal bool Mobile => speed > 0;
-        internal float Eye => kind == Kind.Drone ? 4 : kind == Kind.Tank ? 1.8f : Mobile ? 1.6f : 3;
-        internal Vector3 Point => new Vector3(pos.x, Eye, pos.y);
-        internal GameObject model;
-        internal Transform selector;
-
-        internal Unit(Kind kind, int side, Vector2 pos)
-        {
-            this.kind = kind;
-            this.side = side;
-            this.pos = pos;
-            heading = side * 180;
-            (max,speed,radius,range,damage,interval,clip) = kind switch
-            {
-                Kind.Kestrel => (190,9f,.62f,17,13,.105f,32),
-                Kind.Pulse => (220,8f,.64f,16,16,.14f,26),
-                Kind.Bastion => (330,6.6f,.74f,20,21,.145f,50),
-                Kind.Tank => (600,5.8f,1.85f,24,92,1.45f,5),
-                Kind.Drone => (105,10f,.85f,18,10,.24f,35),
-                Kind.HQ => (2000,0f,5f,0,0,1f,0),
-                Kind.Reactor => (460,0f,3.2f,0,0,1f,0),
-                Kind.Turret => (650,0f,2f,26,48,.39f,0),
-                Kind.Barracks => (620,0f,3.5f,0,0,1f,0),
-                _ => (800,0f,3.5f,0,0,1f,0)
-            };
-            hp = max;
-            ammo = clip;
-        }
-    }
-
-    // World X points east. Unity +Z points into enemy territory.
     public sealed partial class Frontline
     {
         enum Stage { Menu, Playing, Paused, Victory, Defeat }
-        Stage stage;
-        readonly List<Unit> army = new List<Unit>();
-        readonly List<Unit> selected = new List<Unit>();
-        readonly List<Vector3> obstacles = new List<Vector3>(); // X, Z, radius
-        readonly Unit[] headquarters = new Unit[2];
-        readonly float[] offline = new float[2];
-        readonly List<(Kind kind, float when)> orders = new List<(Kind,float)>();
-        readonly List<(Kind kind, float when)> redOrders = new List<(Kind,float)>();
-        float redCash;
-        Unit player;
-        float elapsed, cash, nextWave, strikeReady, blastAt;
-        int wave;
-        bool strikeAiming;
-        Vector2 blast;
-        Transform world;
-        readonly float[] costs = {75,90,120,185,95,0,0,140,115,160};
-        readonly float[] durations = {4,5,6,9,5,0,0,6,5,6};
-        static Vector3 Ground(Vector2 p, float y = 0) => new Vector3(p.x,y,p.y);
-        static float Distance(Unit a, Unit b) => Vector2.Distance(a.pos,b.pos);
-
-        Unit Spawn(Kind kind, int team, float x, float z)
+        struct Controls
         {
-            var u = new Unit(kind, team, new Vector2(x,z));
-            if (!u.Mobile) obstacles.Add(new Vector3(x,z,u.radius));
-            army.Add(u);
-            CreateModel(u);
-            return u;
+            public Vector2 move, look;
+            public bool shoot, dash, rewind, reload, zoom;
+        }
+        struct Sample
+        {
+            public float time;
+            public Vector3 eye, direction;
+            public bool fired;
+        }
+        class Tape
+        {
+            public List<Sample> frames=new List<Sample>();
+            public int cursor;
+            public Transform actor;
+            public float firstHit=-1;
+            public int bank=-1;
         }
 
-        Unit Find(Kind kind, int team = 0) => army.Find(u => u.side == team && u.kind == kind && u.Alive);
+        const float Limit=18, Window=1.6f, Lane=4.3f;
+        const int Clip=32, Armour=12;
+        static readonly Vector3[] Targets={
+            new Vector3(-9,4,9), new Vector3(9,4,9), new Vector3(0,5,11)
+        };
+        readonly List<Tape> history=new List<Tape>();
+        readonly float[] contact={-10,-10};
+        readonly int[] owner={-1,-1};
+        readonly Sample[] hits=new Sample[2];
+        float cut;
+        Transform tableau;
+        readonly List<GameObject> effects=new List<GameObject>();
+        Tape recording;
+        Stage stage;
+        Transform world, rifle, ring, danger, shield, guardian;
+        Vector3 eye, strikePoint;
+        float yaw, pitch, elapsed, shieldUntil, damageFlash, recoil, hit, rate, reload, dash, stride;
+        float strikeAt, hintUntil;
+        string hint;
+        int hp, ammo, core;
+        bool qa, sight;
+        bool Exposed => elapsed<shieldUntil;
+        int Round => history.Count+1;
+        Vector3 Aim => Quaternion.Euler(pitch,yaw,0)*Vector3.forward;
+
+        void SetStage(Stage next)
+        {
+            stage=next;
+            bool lockMouse=stage==Stage.Playing && !qa;
+            Cursor.lockState=lockMouse?CursorLockMode.Locked:CursorLockMode.None;
+            Cursor.visible=!lockMouse;
+        }
 
         void Deploy()
         {
             if (world) Destroy(world.gameObject);
-            world = new GameObject("Cloud harbour").transform;
-            army.Clear();
-            selected.Clear();
-            orders.Clear();
-            redOrders.Clear();
-            redCash = 320;
-            rallyUntil = 0;
-            obstacles.Clear();
-            player = null;
-            elapsed = offline[0] = offline[1] = blastAt = wave = 0;
-            nextWave = 22;
-            cash = 420;
-            strikeReady = 28;
-            strikeAiming = dragging = false;
-            stage = Stage.Playing;
+            if (rifle) Destroy(rifle.gameObject);
+            world=new GameObject("Skyport").transform;
+            history.Clear();
             BuildPort();
-            for (int t = 0; t < 2; t++)
+            NewLoop();
+        }
+
+        void NewLoop()
+        {
+            foreach(var effect in effects) if(effect) Destroy(effect);
+            effects.Clear();
+            if(tableau) Destroy(tableau.gameObject);
+            cut=0;
+            recording=new Tape();
+            foreach(var tape in history)
             {
-                int s = t == 0 ? 1 : -1;
-                headquarters[t] = Spawn(Kind.HQ,t,0,-53*s);
-                Spawn(Kind.Reactor,t,-26*s,-48*s);
-                Spawn(Kind.Turret,t,7*s,-32*s);
-                Spawn(Kind.Barracks,t,12*s,-47*s);
-                if (t == 1)
+                tape.cursor=0;
+                tape.actor.gameObject.SetActive(false);
+            }
+            contact[0]=contact[1]=-10;
+            owner[0]=owner[1]=-1;
+            elapsed=yaw=shieldUntil=damageFlash=recoil=hit=rate=reload=dash=stride=hintUntil=0;
+            pitch=-7;
+            eye=new Vector3(0,1.72f,-12);
+            core=Armour;
+            hp=3;
+            ammo=Clip;
+            strikeAt=4.8f;
+            sight=false;
+            SetStage(Stage.Playing);
+            RenderBattle(0);
+            Trace("start");
+        }
+
+        void Rewind()
+        {
+            if(Round==3)
+            {
+                SetStage(Stage.Defeat);
+                Trace("defeat");
+                return;
+            }
+            recording.actor=Ghost();
+            history.Add(recording);
+            NewLoop();
+            Tone(3);
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused && stage==Stage.Playing && !qa) SetStage(Stage.Paused);
+        }
+
+        void Update()
+        {
+            if(qa) return;
+            if(stage==Stage.Menu || stage==Stage.Defeat || stage==Stage.Victory)
+            {
+                if(Input.GetKeyDown(KeyCode.Return)) Deploy();
+                return;
+            }
+            if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+            {
+                SetStage(stage==Stage.Paused ? Stage.Playing : Stage.Paused);
+                return;
+            }
+            if(stage!=Stage.Playing) return;
+            if(Cursor.lockState!=CursorLockMode.Locked) { SetStage(Stage.Paused); return; }
+            bool zoom=Input.GetMouseButton(1);
+            var c=new Controls {
+                move=new Vector2(Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical")),
+                look=new Vector2(Input.GetAxisRaw("Mouse X"),-Input.GetAxisRaw("Mouse Y"))*(zoom?1.1f:2.1f),
+                shoot=Input.GetMouseButton(0), dash=Input.GetKeyDown(KeyCode.LeftShift),
+                rewind=Input.GetKeyDown(KeyCode.E), reload=Input.GetKeyDown(KeyCode.R), zoom=zoom
+            };
+            Step(c,Mathf.Min(.06f,Time.deltaTime));
+        }
+
+        void Step(Controls c,float dt)
+        {
+            if(stage!=Stage.Playing) return;
+            if(cut>0)
+            {
+                cut=Mathf.Max(0,cut-dt);
+                if(cut<=0)
                 {
-                    Spawn(Kind.Factory,t,-12*s,-47*s);
-                    Spawn(Kind.Turret,t,-7*s,-32*s);
+                    Destroy(tableau.gameObject);
+                    RenderBattle(0);
                 }
-                Spawn(Kind.Kestrel,t,-5*s,-22*s);
-                Spawn(Kind.Pulse,t,-9*s,-25*s);
-                Spawn(Kind.Bastion,t,4*s,-23*s);
-                Spawn(Kind.Tank,t,0,-27*s);
-                Spawn(Kind.Tank,t,-5*s,-29*s);
+                else RenderCut();
+                return;
             }
-            SelectAll();
-            cameraPoint = Vector2.zero;
-            zoom = 66;
-            CommandCamera();
-            Debug.Log("FRONTLINE DEPLOY");
+            if(c.rewind && elapsed>.45f && Round<3) { Rewind(); return; }
+            elapsed+=dt;
+            if(elapsed>=Limit) { Rewind(); return; }
+            yaw+=c.look.x;
+            pitch=Mathf.Clamp(pitch+c.look.y,-78,73);
+            sight=c.zoom;
+            var motion=Quaternion.Euler(0,yaw,0)*Vector3.ClampMagnitude(new Vector3(c.move.x,0,c.move.y),1);
+            eye+=motion*dt*(sight?4:8.8f);
+            stride+=motion.magnitude*dt*12;
+            dash-=dt;
+            if(c.dash && dash<=0)
+            {
+                eye+=(motion.sqrMagnitude>.01f?motion.normalized:Quaternion.Euler(0,yaw,0)*Vector3.forward)*4.8f;
+                dash=2.2f;
+                Tone(3);
+            }
+            eye.x=Mathf.Clamp(eye.x,-14,14);
+            eye.z=Mathf.Clamp(eye.z,-17,2);
+            hit=Mathf.Max(0,hit-dt);
+            recoil=Mathf.Max(0,recoil-dt*9);
+            damageFlash=Mathf.Max(0,damageFlash-dt*2);
+            rate-=dt;
+            if(reload>0 && (reload-=dt)<=0) ammo=Clip;
+            if(c.reload && reload<=0 && ammo<Clip) reload=1.15f;
+            for(int i=0;i<history.Count;i++) Replay(history[i],i);
+            if(stage!=Stage.Playing || cut>0) { RenderBattle(dt); return; }
+            bool fire=c.shoot && rate<=0 && reload<=0;
+            var frame=new Sample {time=elapsed,eye=eye,direction=Aim,fired=fire};
+            recording.frames.Add(frame);
+            if(fire)
+            {
+                rate=.093f;
+                if(--ammo==0) reload=1.15f;
+                recoil=1;
+                Shoot(frame,history.Count);
+            }
+            if(stage==Stage.Playing && cut<=0) Bombard();
+            RenderBattle(dt);
         }
 
-        void Recruit(Kind k, int side=0)
+        void Replay(Tape tape,int source)
         {
-            var queue = side==0 ? orders : redOrders;
-            float price = costs[(int)k];
-            if (queue.Count >= 4 || (side==0 ? cash : redCash) < price) return;
-            if (k == Kind.Factory && (Find(k,side) != null || queue.Exists(o => o.kind == k))) return;
-            if (k < Kind.HQ)
+            while(tape.cursor<tape.frames.Count && tape.frames[tape.cursor].time<=elapsed && stage==Stage.Playing)
             {
-                Kind origin = k==Kind.Tank || k==Kind.Drone ? Kind.Factory : Kind.Barracks;
-                if (Find(origin,side)==null) return;
-                int count=0;
-                foreach (var u in army) if(u.side==side && u.Mobile && u.Alive) count++;
-                foreach (var o in queue) if(o.kind<Kind.HQ) count++;
-                if (count >= 22) return;
+                var f=tape.frames[tape.cursor++];
+                if(f.fired) Shoot(f,source);
+                tape.actor.SetPositionAndRotation(f.eye-Vector3.up*1.72f,Quaternion.Euler(0,Quaternion.LookRotation(f.direction).eulerAngles.y,0));
             }
-            if (side==0) cash -= price;
-            else redCash -= price;
-            queue.Add((k,elapsed+durations[(int)k]));
+            tape.actor.gameObject.SetActive(tape.cursor>0 && tape.cursor<tape.frames.Count &&
+                Vector3.Distance(tape.actor.position,eye-Vector3.up*1.72f)>1.25f);
         }
 
-        void Reinforce(int side)
+        static int Target(Vector3 from, Vector3 dir, out Vector3 end)
         {
-            var queue = side==0 ? orders : redOrders;
-            int sign = side==0 ? 1 : -1;
-            for (int i=queue.Count-1;i>=0;i--)
+            float distance=90;
+            int chosen=-1;
+            for(int i=0;i<3;i++)
             {
-                if (elapsed < queue[i].when) continue;
-                Kind k=queue[i].kind;
-                if (k==Kind.Factory) Spawn(k,side,-12*sign,-47*sign);
-                else
+                var offset=Targets[i]-from;
+                float along=Vector3.Dot(offset,dir);
+                float radius=i==2?2.05f:1.62f;
+                if(along<=0 || along>=distance || (offset-dir*along).sqrMagnitude>radius*radius) continue;
+                distance=along;
+                chosen=i;
+            }
+            end=from+dir*distance;
+            return chosen;
+        }
+
+        void Shoot(Sample f,int source)
+        {
+            bool live=source==history.Count;
+            int target=Target(f.eye,f.direction,out Vector3 end);
+            var right=Vector3.Cross(Vector3.up,f.direction).normalized;
+            Vector3 muzzle=f.eye+right*(live?.21f:.34f)-Vector3.up*.17f+f.direction*.85f;
+            Beam(muzzle,end,live?Lamp:Aqua);
+            Tone(live?0:4);
+            if(target<0) return;
+            if(target==2)
+            {
+                if(!Exposed)
                 {
-                    var origin=Find(k==Kind.Tank || k==Kind.Drone ? Kind.Factory : Kind.Barracks,side) ?? headquarters[side];
-                    Spawn(k,side,origin.pos.x,origin.pos.y+sign*7);
+                    if(live) Hint(L("先同步击中两翼","SYNC BOTH WINGS FIRST"));
+                    return;
                 }
-                queue.RemoveAt(i);
-            }
-        }
-
-        void Economy(float dt)
-        {
-            cash += dt * (offline[0] > 0 ? 2 : 5);
-            redCash += dt * (offline[1] > 0 ? 2 : 5);
-            for (int i=0; i<2; i++)
-            {
-                if (offline[i] <= 0) continue;
-                offline[i] = Mathf.Max(0, offline[i]-dt);
-                if (offline[i] == 0) Spawn(Kind.Reactor,i,i==0?-26:26,i==0?-48:48);
-            }
-            Reinforce(0);
-            Reinforce(1);
-            if (army.TrueForAll(u=>!u.Alive || u.side!=0 || !u.Mobile) && !orders.Exists(o=>o.kind<Kind.HQ))
-                orders.Add((Kind.Kestrel,elapsed+5));
-            if (elapsed < nextWave) return;
-            nextWave += 28;
-            wave++;
-            int n = 2 + wave/2;
-            foreach (var u in army)
-            {
-                if (!u.Alive || !u.Mobile || u.side == 0 || u.path.Count>0) continue;
-                Order(u,headquarters[0].pos,headquarters[0]);
-                if (--n <= 0) break;
-            }
-            Recruit(Kind.Tank,1);
-            Recruit(Kind.Kestrel,1);
-            Recruit(wave%2==1?Kind.Drone:Kind.Bastion,1);
-        }
-
-        void Damage(Unit target, float amount)
-        {
-            if (!target.Alive || stage != Stage.Playing) return;
-            if (target.kind == Kind.HQ && offline[target.side]<=0) amount *= .26f;
-            if (target.kind == Kind.Bastion && target.buff > 0) amount *= .22f;
-            target.hp = Mathf.Max(0,target.hp-amount);
-            target.flash = .12f;
-            if (target.Alive) return;
-            target.model.SetActive(false);
-            selected.Remove(target);
-            if (target.side == 1) cash += target.Mobile ? 20 : 60;
-            if (!target.Mobile) obstacles.Remove(new Vector3(target.pos.x,target.pos.y,target.radius));
-            Burst(target.Point,target.Mobile?2:5);
-            if (target.kind == Kind.Reactor)
-            {
-                offline[target.side] = 32;
-                Debug.Log($"FRONTLINE BLACKOUT {target.side} {elapsed:F2}");
-            }
-            if (target.kind != Kind.HQ) return;
-            Finish(target.side==1);
-        }
-
-        void Finish(bool won)
-        {
-            stage = won ? Stage.Victory : Stage.Defeat;
-            Debug.Log($"FRONTLINE {stage} {elapsed:F2}");
-        }
-
-        void Fire(Unit u, Unit victim, Vector3 point)
-        {
-            if (u.fire > 0 || u.reload > 0) return;
-            u.fire = u.interval;
-            if (u.Mobile && --u.ammo == 0) u.reload = u.kind == Kind.Tank ? 2.4f : 1.55f;
-            Tracer(u,point);
-            float impact = u.damage * (u == player ? 1.75f : 1);
-            if (victim != null) Damage(victim,impact);
-            if (u.kind==Kind.Tank)
-                foreach (var v in army)
-                    if(v!=victim && v.side!=u.side && Vector2.Distance(v.pos,new Vector2(point.x,point.z))<4)
-                        Damage(v,impact*.4f);
-        }
-
-        bool CanHit(Unit u, Unit v) => v != null && v.Alive && v.side != u.side &&
-            !(v.kind == Kind.Kestrel && v.buff > 0) && Distance(u,v)<u.range+v.radius &&
-            (u.kind == Kind.Drone || Clear(u.pos,v.pos,0));
-
-        void Repair(Unit u)
-        {
-            u.cooldown=16;
-            foreach (var ally in army)
-                if (ally.side==u.side && ally.Alive && Distance(u,ally)<16)
-                    ally.hp=Mathf.Min(ally.max,ally.hp+(ally.Mobile?160:280));
-        }
-
-        void Think(Unit u, float dt)
-        {
-            if (u.range<=0 || (!u.Mobile && offline[u.side]>0)) return;
-            Unit target = CanHit(u,u.focus) ? u.focus : null;
-            if (target == null)
-            {
-                float best = float.MaxValue;
-                foreach (Unit v in army)
+                if(live) hit=.12f;
+                core--;
+                if(core==0)
                 {
-                    if (!CanHit(u,v)) continue;
-                    float score = Distance(u,v) + (v.Mobile ? 0 : v.kind==Kind.Turret ? 1 : 7);
-                    if (score < best) { best=score; target=v; }
+                    Burst(Targets[2],5);
+                    Tone(2);
+                    SetStage(Stage.Victory);
+                    Trace("victory");
                 }
+                return;
             }
-            if (u.kind==Kind.Pulse && u.cooldown<=0)
-                foreach (var friend in army)
-                    if (friend.side==u.side && friend.Alive && friend.hp<friend.max*.55f && Distance(u,friend)<10)
-                    {
-                        Repair(u);
-                        break;
-                    }
-            if (target != null)
+            if(Exposed) return;
+            if((target==0?-f.eye.x:f.eye.x)<Lane)
             {
-                u.heading = Angle(target.pos-u.pos);
-                Fire(u,target,target.Point);
-                if (target==u.focus || u.side==1) return;
+                if(live) Hint(target==0?L("A   移到左侧蓝线外","A   MOVE LEFT OF THE LINE"):L("D   移到右侧蓝线外","D   MOVE RIGHT OF THE LINE"));
+                return;
             }
-            if (!u.Mobile || u.path.Count == 0) return;
-            if (u.path.Count>1 && Clear(u.pos,u.path[1],u.radius)) u.path.RemoveAt(0);
-            Vector2 delta = u.path[0]-u.pos;
-            if (delta.magnitude<.65f) { u.path.RemoveAt(0); return; }
-            if (target==null) u.heading = Angle(delta);
-            u.pos = Vector2.MoveTowards(u.pos,u.path[0],u.speed*(u.kind==Kind.Tank?.8f:.68f)*dt);
+            if(live && recording.firstHit<0) { recording.firstHit=elapsed; recording.bank=target; }
+            if(live) hit=.12f;
+            if(contact[target]<0) Trace((live?"self":"echo")+(target==0?"-left":"-right"));
+            contact[target]=f.time;
+            hits[target]=f;
+            owner[target]=source;
+            int other=1-target;
+            if(owner[other]>=0 && owner[other]!=source && Mathf.Abs(contact[other]-f.time)<=Window)
+            {
+                shieldUntil=elapsed+6;
+                hintUntil=0;
+                Burst(Targets[0],1.7f);
+                Burst(Targets[1],1.7f);
+                Tone(1);
+                BeginCut();
+                Trace("sync");
+            }
         }
 
-        void Simulate(float dt)
+        void Hint(string message) { hint=message; hintUntil=elapsed+.72f; }
+
+        void Bombard()
         {
-            elapsed += dt;
-            Economy(dt);
-            if (blastAt > 0 && elapsed>=blastAt)
+            if(elapsed>=strikeAt-1.35f && !danger.gameObject.activeSelf)
             {
-                blastAt = 0;
-                Burst(Ground(blast,1),10);
-                foreach (var v in army)
-                {
-                    float d = Mathf.Max(0,Vector2.Distance(v.pos,blast)-v.radius);
-                    if (v.side==1 && d<11) Damage(v,410*(1-.78f*d/11));
-                }
+                strikePoint=new Vector3(eye.x,0,eye.z);
+                danger.position=strikePoint;
+                danger.gameObject.SetActive(true);
+                Tone(5);
             }
-            foreach (Unit u in army)
+            if(elapsed<strikeAt) return;
+            danger.gameObject.SetActive(false);
+            Beam(Targets[2],strikePoint,Ruby,.28f);
+            Burst(strikePoint,2.5f);
+            if(Threatened)
             {
-                if (!u.Alive || stage != Stage.Playing) continue;
-                u.flash = Mathf.Max(0,u.flash-dt);
-                u.cooldown = Mathf.Max(0,u.cooldown-dt);
-                u.buff = Mathf.Max(0,u.buff-dt);
-                u.fire -= dt;
-                if (u.reload>0 && (u.reload-=dt)<=0) u.ammo=u.clip;
-                if (u!=player) Think(u,dt);
-                if (u.Mobile) Separate(u,dt);
-                u.model.transform.SetPositionAndRotation(Ground(u.pos),Quaternion.Euler(0,u.heading,0));
-                u.selector.gameObject.SetActive(selected.Contains(u));
+                hp--;
+                damageFlash=1;
+                Trace("hurt");
             }
-            if (elapsed>=480 && stage==Stage.Playing) Finish(headquarters[0].hp>headquarters[1].hp);
+            strikeAt+=3.15f;
+            if(hp<=0) Rewind();
         }
+        bool Threatened => (strikePoint-new Vector3(eye.x,0,eye.z)).sqrMagnitude<9;
     }
 }
