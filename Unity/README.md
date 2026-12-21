@@ -41,3 +41,7 @@ See `Assets/Harbor-Credits.txt` for the CC0 meshes and sound clips, original fil
 In 0.8.1 the aircraft and shield use independent sound sources fixed at impact. Each replay fires from its recorded muzzle. Music, the local rifle and player feedback stay centred. B only changes music. Pause freezes world sounds, and rewinding stops old tails before the next pass.
 
 Run `bash Unity/verify-mac.sh spatial` after a Mac build. The offline player sends the same explosion to the left and right at 15 metres, then to the right at 60 metres, and plays a shot from a recorded left-side run. The test also checks pause, resume and a retake with new cues suppressed to expose leaks. Python 3 reads the captured stereo mix and writes `levels.csv`. The comparisons measure listener PCM before the physical output device.
+
+### Pulse cells
+
+Skyfall 0.8.2 adds an optional blue cell after each of the first two early jammer kills. Shoot it twice before the next wave to halve the incoming jammer's health, refresh dash and refill the magazine. Echoes cannot activate it. The three lane indicators show your current lane in cyan and underline your destination in gold. On later loops, use the sync countdown to get into position before the last jammer falls.

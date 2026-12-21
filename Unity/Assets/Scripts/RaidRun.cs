@@ -23,10 +23,59 @@ namespace Skyport
             }
             return c;
         }
+        IEnumerator PulseRun()
+        {
+            Deploy(true,true);
+            bool valid=!CanPulse && cellHits==0;
+            for(int i=0;i<142;i++) Step(Approach(0),1f/60);
+            valid &= CanPulse && patrolHealth==PatrolHP;
+            var miss=Track(2,0,true);
+            miss.dash=true;
+            miss.move=Vector2.up;
+            Step(miss,1f/60);
+            valid &= dash>0 && cellHits==0;
+            for(int n=0;n<3;n++)
+            {
+                for(int i=0;i<7;i++) Step(default,1f/60);
+                var aim=Quaternion.LookRotation(CellPosition(elapsed)-eye).eulerAngles;
+                Step(new Controls {shoot=true, look=new Vector2(Mathf.DeltaAngle(yaw,aim.y),
+                    Mathf.DeltaAngle(pitch,aim.x))},1f/60);
+                if(n==0)
+                {
+                    valid &= cellHits==1 && patrolHealth==PatrolHP && dash>0;
+                    yield return Frame("battery");
+                }
+                else
+                {
+                    valid &= cellHits==2 && !CanPulse && patrolHealth==4 && dash<=0 && core==16;
+                    if(n==1) valid &= ammo==Clip;
+                }
+            }
+            yield return Frame("pulse");
+            for(int i=0;i<540 && elapsed<5.2f;i++) Step(Approach(0),1f/60);
+            valid &= InRange && patrolIndex==1 && patrolHealth==4;
+            yield return Frame("weakened");
+            for(int i=0;i<540 && elapsed<12.5f;i++) Step(Approach(0),1f/60);
+            valid &= recording.bank==0;
+            Step(new Controls{rewind=true},1f/60);
+            valid &= Round==2 && cellHits==0 && !CanPulse && patrolHealth==8;
+            for(int i=0;i<192;i++) Step(Approach(1),1f/60);
+            valid &= CanPulse && cellHits==0 && patrolHealth==8;
+            yield return Frame("second-cell");
+            english=!english;
+            yield return Frame("second-cell-alt");
+            english=!english;
+            Step(new Controls{rewind=true},1f/60);
+            valid &= Round==2 && patrolIndex==0 && elapsed==0 && !CanPulse;
+            raidPassed=valid;
+            Debug.Log($"PULSE valid={valid}");
+        }
+
         IEnumerator RaidRun()
         {
             fastForward=true;
-            bool valid=true;
+            yield return PulseRun();
+            bool valid=raidPassed;
             for(int kind=0;kind<3;kind++)
             {
                 Deploy(true,true);
@@ -94,6 +143,7 @@ namespace Skyport
             for(int i=0;i<900 && !counter && stage==Stage.Playing;i++)
             {
                 Step(Approach(2),1f/60);
+                if(!movie && i==176) yield return Frame("centre-cell");
                 yield return null;
             }
             valid &= counter && cut>0 && owner[2]==2;

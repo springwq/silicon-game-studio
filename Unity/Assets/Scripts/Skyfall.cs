@@ -17,7 +17,8 @@ namespace Skyport
         {
             endAt=Limit;
             patrolHealth=PatrolHP;
-            patrolIndex=0;
+            patrolIndex=cellHits=0;
+            cellAt=0;
             linked=intercept=false;
             escortStart=0;
             locks[0]=locks[1]=0;
@@ -155,6 +156,7 @@ namespace Skyport
         void RaidHud(float w,float h,float scale)
         {
             float cx=w*.5f;
+            if(!intercept) LaneHud();
             if(Jamming) { PatrolHud(w,h,scale); return; }
             string goal;
             if(intercept)

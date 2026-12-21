@@ -21,6 +21,7 @@ namespace Skyport
         }
         void BuildPatrol()
         {
+            BuildCell();
             patrol=new GameObject("Jammer").transform;
             patrol.SetParent(world,false);
             var hullModel=Craft("spaceCraft6",Vector3.zero,.27f,0);
@@ -35,6 +36,7 @@ namespace Skyport
         }
         void RenderPatrol()
         {
+            RenderCell();
             patrol.gameObject.SetActive(InRange);
             if(!InRange) return;
             patrol.localPosition=PatrolAt(elapsed);
@@ -42,6 +44,7 @@ namespace Skyport
         }
         void PatrolShot(Sample f,int source,Vector3 muzzle)
         {
+            if(CanPulse) { PulseShot(f,source,muzzle); return; }
             float along=90;
             bool connected=false;
             if(InRange && f.direction.z>.01f)
@@ -61,6 +64,8 @@ namespace Skyport
             Burst(position,1.8f);
             HullSound(position);
             patrolIndex++;
+            cellHits=0;
+            cellAt=elapsed+.28f;
             patrolHealth=PatrolHP;
             ammo=Clip;
             reload=0;
@@ -75,15 +80,22 @@ namespace Skyport
                 var p=view.WorldToScreenPoint(patrol.position);
                 if(p.z>0 && p.x>=0 && p.x<=Screen.width)
                 {
-                    float x=Mathf.Clamp(p.x/scale,85,w-85),y=Mathf.Clamp(h-p.y/scale-84,128,h-168);
+                    float x=Mathf.Clamp(p.x/scale,85,w-85),y=MarkerHeight(x,h-p.y/scale,w,h);
                     Label(x,y,148,L("干扰机   ","JAMMER   ")+(patrolIndex+1)+" / 3",Gold);
                     for(int j=0;j<PatrolHP;j++) Panel(new Rect(x-72+j*18,y+17,16,5),j<patrolHealth?Gold:Ink);
                 }
                 else Label(cx+(p.x>Screen.width/2?1:-1)*(cx-110),h/2,150,
                     p.x>Screen.width/2?L("向右   >","RIGHT   >"):L("<   向左","<   LEFT"),Gold);
             }
-            string task=InRange?L("瞄准空中金色光锁，击落干扰机","TRACK AND SHOOT THE GOLD AIRBORNE LOCK"):
+            string task=InRange?L("瞄准空中金色光锁，击落干扰机","TRACK THE GOLD AIRBORNE LOCK"):
                 L("干扰机接近   /   ","INBOUND   /   ")+(patrolIndex*Interval-elapsed).ToString("0.0")+"s";
+            if(CanPulse)
+            {
+                PulseHud(w,h,scale);
+                task=L("可选   /   射中蓝色电池 2 发，下一架耐久减半","BLUE CELL x2   /   HALVE JAMMER HP");
+            }
+            else if(!InRange && cellHits==2)
+                task=L("脉冲命中   /   冲刺已恢复，下一架只需 4 发","EMP   /   DASH READY   /   4 HITS NEXT");
             if(Threatened && danger.gameObject.activeSelf) task=L("轰击来袭    /    Shift 闪避","INCOMING    /    SHIFT TO DASH");
             Label(cx,Round==1?h-110:h-66,520,task,Gold,18);
         }

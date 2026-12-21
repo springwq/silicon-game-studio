@@ -99,7 +99,8 @@ namespace Skyport
             Text(new Rect(45,29,180,54),(skyfall?L("决战  ","SKYFALL  "):storm?L("风暴  ","STORM  "):L("回溯  ","LOOP  "))+Round+"  /  3",22,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(30+i*67,82,64,4),i<Round?Ice:Steel);
             Panel(new Rect(cx-166,27,332,60),Ink);
-            Text(new Rect(cx-166,27,332,56),Jamming?L("空域封锁   ","JAMMERS   ")+patrolIndex+" / 3":intercept?L("拦截护航机","INTERCEPT"):Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":counter?L("守卫   /   反击","WARDEN   /   COUNTER"):L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
+            Text(new Rect(cx-166,27,332,56),Jamming && !InRange?L("下一架   ","INBOUND   ")+(patrolIndex*Interval-elapsed).ToString("0.0")+"s":
+                Jamming?L("空域封锁   ","JAMMERS   ")+patrolIndex+" / 3":intercept?L("拦截护航机","INTERCEPT"):Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":counter?L("守卫   /   反击","WARDEN   /   COUNTER"):L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
             Panel(new Rect(cx-166,81,332f*core/Armour,6),Exposed?Gold:Ice);
             Label(w-115,53,164,(endAt-elapsed).ToString("00.0")+" s",Color.white,21);
             float scale=Screen.height/h;
