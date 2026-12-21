@@ -90,60 +90,7 @@ namespace Skyport
             sun.transform.rotation=Quaternion.Euler(34,-36,0);
             sun.intensity=.83f;
             QualitySettings.antiAliasing=4;
-            Box(Navy,0,-1.2f,-7,32,2.3f,24);
-            for(int i=-5;i<=5;i++)
-            for(int j=-3;j<=3;j++)
-                Box((i+j)%2==0?Steel:new Color32(82,101,129,255),i*2.9f,-.085f,-7+j*3.4f,2.87f,.17f,3.37f);
-            for(int s=-1;s<=1;s+=2)
-            {
-                Box(Aqua,s*Lane,.013f,-7,.16f,.025f,23);
-                Box(Pearl,s*4.61f,.01f,-7,.06f,.02f,23);
-                Box(Navy,s*15,.12f,-7,.88f,.3f,24);
-                for(int j=-3;j<=3;j++)
-                {
-                    Box(Lamp,15*s,.28f,j*3.4f-7,.22f,.06f,2);
-                    Box(Navy,11*s,.01f,j*3.4f-7,6,.02f,.08f);
-                    for(int k=-1;k<=1;k++) Box(Pearl,s*(6+.65f*k),.035f,j*3.4f-7,.28f,.02f,.9f,s*22);
-                }
-                for(int j=0;j<5;j++)
-                {
-                    float x=s*(19+2*j), z=3-6*j;
-                    Box(Pearl,x,-1,z,2,9,3,0,-s*16);
-                    Box(Navy,x-s*.7f,2.6f,z,2.24f,1,3.2f,0,-s*16);
-                    Box(Lamp,x-s*.84f,3.18f,z,1.82f,.23f,3.1f,0,-s*16);
-                }
-            }
-            for(int i=-20;i<=20;i++) Box(Gold,i*.76f,.015f,4,.45f,.025f,.5f,28);
-            Assemble("Launch deck",world,Vector3.zero);
-            LaunchApron();
-            for(int i=0;i<56;i++)
-            {
-                float a=i*2.4f, r=40+i%6*12;
-                float x=Mathf.Sin(a)*r,z=Mathf.Cos(a)*r;
-                float h=-4+Mathf.Sin(a*7)*9;
-                if(Mathf.Abs(x)<r*.45f && z>0) h-=12;
-                if(z< -16 && Mathf.Abs(x)<24) continue;
-                Box(new Color32(65,83,118,255),x,h-22,z,8,44,8,45);
-                for(int j=1;j<=7;j++) Box(Steel,x,h-j*4,z,8.3f,.45f,8.3f,45);
-                Box(Pearl,x,h,z,8.8f,1.2f,8.8f,45);
-                Box(Aqua,x,h-2,z,8.4f,.48f,8.4f,45);
-                Box(Navy,x,h+2,z,3,4,3,45);
-                Box(Lamp,x,h+5,z,.27f,5,.27f);
-            }
-            Assemble("Outer spires",world,Vector3.zero);
-            if(storm)
-            {
-                sun.color=new Color(.7f,.78f,1);
-                for(int j=0;j<30;j++)
-                {
-                    float a=j*2.4f;
-                    float x=Mathf.Sin(a)*36,z=Mathf.Cos(a)*35;
-                    if(z< -16 && Mathf.Abs(x)<24) continue;
-                    Box(Navy,x,1,z,1.5f,22,1.5f,0,9);
-                    Box(Ruby,x-1.92f,13,z,.25f,4,.25f,0,9);
-                }
-                Assemble("Warning pylons",world,Vector3.zero);
-            }
+            BuildDistrict(sun);
             BuildGuardian();
             BuildHarbor();
             BuildRifle();
@@ -456,7 +403,7 @@ namespace Skyport
         {
             guardian.localPosition=Offset(elapsed);
             TrafficFrame();
-            rifle.gameObject.SetActive(cut<=0);
+            rifle.gameObject.SetActive(!Bridge && cut<=0);
             muzzleFlash.gameObject.SetActive(recoil>.62f);
             muzzleFlash.localScale=Vector3.one*recoil;
             if(skyfall) RenderShutters();
@@ -471,7 +418,7 @@ namespace Skyport
             rifle.localPosition=new Vector3(sight?.14f:.297f,-.277f+bob-tilt*.13f,.61f-recoil*.052f);
             rifle.localRotation=Quaternion.Euler(-recoil*4.5f+tilt*22,sight?-3:-9,tilt*-46);
             ring.localRotation=Quaternion.Euler(0,0,elapsed*(Exposed?145:22));
-            guardian.gameObject.SetActive(core>0);
+            guardian.gameObject.SetActive(!Solo && core>0);
             if(elapsed==0) danger.gameObject.SetActive(false);
         }
     }

@@ -74,25 +74,32 @@ namespace Skyport
                 if(paused && Button(new Rect(w-385,30,171,42),AimLabel,false,16)) ToggleAim();
                 ScoreButton(w-202,30);
                 if(skyfall && stage==Stage.Victory) MedalHud(cx,cy);
-                string title=paused?L("暂停","PAUSED"):stage==Stage.Victory?(skyfall?L("216 人脱险","216 RESCUED"):L("演练通过","DRILL CLEAR")):L("回溯耗尽","OUT OF TIME");
+                string title=paused?MapName(mission):Result();
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
                 string stats=L("第 ","LOOP ")+Round+"  /  3     ·     "+(priorTime+elapsed).ToString("0.00")+" s";
+                if(Solo) stats=Order(mission)+"    "+objectives+" / 3";
                 if(coreAttempts>0) stats+=L("     ·     核心命中 ","     ·     CORE HITS ")+coreHits+" / "+coreAttempts;
                 Text(new Rect(0,cy-63,w,42),stats,20,Ice,TextAnchor.MiddleCenter);
-                if(Button(new Rect(cx-150,cy+10,300,52),paused?L("Esc   继续","Esc   RESUME"):L("再次挑战","PLAY AGAIN"),true))
-                {
-                    if(paused) SetStage(Stage.Playing); else Deploy(storm,skyfall);
-                }
                 bool advance=stage==Stage.Victory && !skyfall;
-                if(advance && Button(new Rect(cx-150,cy+75,300,52),L("3   天穹决战","3   SKYFALL"))) Deploy(true,true);
-                if(advance && !storm && Button(new Rect(cx-150,cy+140,300,52),L("2   风暴试炼","2   STORM TRIAL"))) Deploy(true);
-                float menuY=advance?(storm?140:205):75;
+                string action=paused?L("Esc   继续","Esc   RESUME"):advance?L("下一站    ","NEXT    ")+MapName(Next)+"    →":L("再次挑战","PLAY AGAIN");
+                if(Button(new Rect(cx-174,cy+10,348,52),action,true))
+                {
+                    if(paused) SetStage(Stage.Playing); else Launch(advance?Next:mission);
+                    return;
+                }
+                if(advance && Button(new Rect(cx-150,cy+75,300,52),L("重玩本关","REPLAY"))) { Launch(mission); return; }
+                float menuY=advance?140:75;
                 if(Button(new Rect(cx-150,cy+menuY,300,52),L("M   返回主菜单","M   MAIN MENU"))) ReturnToMenu();
                 if(paused)
                 {
                     if(Button(new Rect(cx-150,cy+145,44,40),"-")) AdjustMouse(-1);
                     if(Button(new Rect(cx+106,cy+145,44,40),"+")) AdjustMouse(1);
                     Text(new Rect(cx-104,cy+145,208,40),L("鼠标灵敏度  ","MOUSE  ")+(MouseGain*100)+"%",18,Color.white,TextAnchor.MiddleCenter);
+                    if(Solo)
+                    {
+                        Text(new Rect(0,cy+207,w,40),Bridge?L("A / D 横移，锁定后冲出红圈","A / D STRAFE   /   DASH OUT AFTER LOCK"):L("瞄准金色航标，按左键或空格开火","AIM AT GOLD   /   FIRE WITH CLICK OR SPACE"),19,Ice,TextAnchor.MiddleCenter);
+                        return;
+                    }
                     Text(new Rect(0,cy+197,w,36),L("WASD 移动    Shift 冲刺    E 回溯    R 换弹","WASD MOVE    SHIFT DASH    E REWIND    R RELOAD"),16,Ice,TextAnchor.MiddleCenter);
                     if(skyfall)
                     {
@@ -119,8 +126,9 @@ namespace Skyport
                 return;
             }
             if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
+            if(Solo) { SoloHud(w,h); return; }
             Panel(new Rect(30,28,200,56),Ink);
-            Text(new Rect(45,29,180,54),(skyfall?L("决战  ","SKYFALL  "):storm?L("风暴  ","STORM  "):L("训练  ","DRILL  "))+Round+"  /  3",22,Color.white);
+            Text(new Rect(40,29,187,54),MapName(mission)+"  "+Round+" / 3",18,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(30+i*67,82,64,4),i<Round?Ice:Steel);
             bool alarm=skyfall && !counter && danger.gameObject.activeSelf && Threatened;
             if(alarm)

@@ -86,15 +86,7 @@ namespace Skyport
             {
                 clearAt=Time.unscaledTime;
                 if(skyfall) FinishRaid();
-                if(!storm && !trainingCleared)
-                {
-                    trainingCleared=true;
-                    if(!qa && !observe)
-                    {
-                        PlayerPrefs.SetInt("trainingCleared",1);
-                        PlayerPrefs.Save();
-                    }
-                }
+                SaveMission();
             }
             stage=next;
             if(observe) Trace(next.ToString());
@@ -102,9 +94,14 @@ namespace Skyport
         }
 
         void Deploy(bool challenge=false,bool raid=false)
+            => Launch(raid?Mission.Rescue:challenge?Mission.Storm:Mission.Dock);
+
+        void Launch(Mission destination)
         {
-            skyfall=raid;
-            storm=challenge || raid;
+            mission=destination;
+            objectives=0;
+            skyfall=mission==Mission.Rescue;
+            storm=mission==Mission.Storm || skyfall;
             if (world) Destroy(world.gameObject);
             if (rifle) Destroy(rifle.gameObject);
             world=new GameObject("Skyport").transform;
@@ -140,13 +137,13 @@ namespace Skyport
             owner[0]=owner[1]=owner[2]=-1;
             impactFlash=0;
             elapsed=yaw=shieldUntil=damageFlash=recoil=hit=rate=reload=dash=stride=hintUntil=0;
-            pitch=-7;
+            pitch=Bridge?5:-7;
             eye=new Vector3(0,1.72f,-12);
             mouseTravel=0;
             core=Armour;
             hp=3;
             ammo=Clip;
-            strikeAt=skyfall && Round==1?6.2f:4.8f;
+            strikeAt=Bridge?0:skyfall && Round==1?6.2f:4.8f;
             sight=false;
             SetStage(Stage.Playing);
             RenderBattle(0);
@@ -218,11 +215,10 @@ namespace Skyport
                 if(Input.GetKeyDown(KeyCode.Return))
                 {
                     if(stage==Stage.Menu) StartRecommended();
-                    else Deploy(storm,skyfall);
+                    else Launch(stage==Stage.Victory?Next:mission);
                 }
-                else if(Input.GetKeyDown(KeyCode.Alpha1)) Deploy();
-                else if(Input.GetKeyDown(KeyCode.Alpha3)) Deploy(true,true);
-                else if(Input.GetKeyDown(KeyCode.Alpha2) && (stage==Stage.Menu || stage==Stage.Victory)) Deploy(true);
+                else for(int i=1;i<=5;i++)
+                    if(Input.GetKeyDown(KeyCode.Alpha0+i)) { Launch((Mission)i); break; }
                 return;
             }
             if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
@@ -278,6 +274,18 @@ namespace Skyport
                 else RenderCut();
                 return;
             }
+            if(Solo)
+            {
+                c.rewind=false;
+                if(Lighthouse) { c.move=Vector2.zero; c.dash=false; }
+                else
+                {
+                    c.look=Vector2.zero;
+                    c.shoot=c.reload=c.zoom=false;
+                    c.move.y=0;
+                    if(c.move.x==0) c.dash=false;
+                }
+            }
             if(c.rewind && skyfall && Round==3 && !counter && !Exposed && !intercept && elapsed>.45f)
             {
                 priorTime+=elapsed;
@@ -290,7 +298,7 @@ namespace Skyport
             if(c.guard) ArmGuard();
             elapsed+=WorldStep(c.focus,dt);
             ClearShots(false);
-            if(elapsed>=endAt) { Rewind(); return; }
+            if(!Solo && elapsed>=endAt) { Rewind(); return; }
             if(queuedDash.HasValue)
             {
                 c.move=queuedDash.Value;
@@ -298,7 +306,8 @@ namespace Skyport
                 queuedDash=null;
             }
             yaw+=c.look.x;
-            pitch=Mathf.Clamp(pitch+c.look.y,-78,73);
+            if(Lighthouse) yaw=Mathf.Clamp(yaw,-36,36);
+            pitch=Mathf.Clamp(pitch+c.look.y,Lighthouse?-24:-78,Lighthouse?9:73);
             sight=c.zoom;
             var motion=Quaternion.Euler(0,yaw,0)*Vector3.ClampMagnitude(new Vector3(c.move.x,0,c.move.y),1);
             bool canReflect=counter && danger.gameObject.activeSelf && Threatened &&
@@ -313,7 +322,7 @@ namespace Skyport
                 reflecting=canReflect;
                 Tone(Cue.Dash);
             }
-            eye.x=Mathf.Clamp(eye.x,-14,14);
+            eye.x=Mathf.Clamp(eye.x,Bridge?-13:-14,Bridge?13:14);
             eye.z=Mathf.Clamp(eye.z,-17,2);
             if(reflecting && Threatened) reflecting=false;
             impactFlash=Mathf.Max(0,impactFlash-dt);
@@ -327,15 +336,16 @@ namespace Skyport
             if(stage!=Stage.Playing || cut>0) { RenderBattle(dt); return; }
             bool fire=c.shoot && rate<=0 && reload<=0;
             var frame=new Sample {time=elapsed,eye=eye,direction=Aim,fired=fire,patrolShot=Jamming};
-            recording.frames.Add(frame);
+            if(!Solo) recording.frames.Add(frame);
             if(fire)
             {
                 rate=.093f;
                 if(--ammo==0) { reload=1.15f; Tone(Cue.Reload); }
                 recoil=1;
-                Shoot(frame,history.Count);
+                if(Lighthouse) Calibrate(frame); else Shoot(frame,history.Count);
             }
-            if(stage==Stage.Playing && cut<=0) Bombard();
+            if(Bridge) Lightning();
+            else if(storm && stage==Stage.Playing && cut<=0) Bombard();
             RenderBattle(dt);
         }
 

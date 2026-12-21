@@ -13,6 +13,20 @@ namespace Skyport
             world.gameObject.SetActive(true);
             rifle.gameObject.SetActive(true);
             NewLoop();
+            // First four stops. Use the same controls and transitions as the player.
+            for(int i=0;i<3;i++)
+            {
+                for(int j=0;j<73;j++)
+                {
+                    var c=Track((i+2)%3,0,j==61);
+                    c.look=Vector2.ClampMagnitude(c.look,1.04f);
+                    Step(c,1f/60);
+                    yield return null;
+                }
+            }
+            if(stage!=Stage.Victory) yield break;
+            for(int j=0;j<48;j++) yield return null;
+            Launch(Next);
             for(int i=0;i<212;i++)
             {
                 Step(Track(0,eye.x> -7?-1:0,elapsed>2.1f && elapsed<2.8f),1f/60);
@@ -27,7 +41,40 @@ namespace Skyport
                 Step(c,1f/60);
                 yield return null;
             }
-            raidPassed=stage==Stage.Victory && Round==2 && core==0;
+            if(stage!=Stage.Victory || Round!=2 || core!=0) yield break;
+            for(int j=0;j<60;j++) yield return null;
+            Launch(Next);
+            for(int j=0;j<760 && stage==Stage.Playing;j++)
+            {
+                float delta=Columns[objectives]-eye.x;
+                bool locked=danger.gameObject.activeSelf;
+                bool escape=locked && Threatened && strikeAt-elapsed<.77f;
+                float x=escape?(objectives==1?-1:1):locked?0:Mathf.Clamp(delta,-1,1);
+                Step(new Controls{move=new Vector2(x,0),dash=escape},1f/60);
+                yield return null;
+            }
+            if(stage!=Stage.Victory || hp!=3) yield break;
+            for(int j=0;j<60;j++) yield return null;
+            Launch(Next);
+            for(int i=0;i<156;i++)
+            {
+                Step(Track(0,eye.x> -7?-1:0,elapsed>1.4f),1f/60);
+                yield return null;
+            }
+            Step(new Controls{rewind=true},1f/60);
+            yield return null;
+            for(int i=0;i<550 && stage==Stage.Playing;i++)
+            {
+                var c=Track(counter||Exposed?2:1,eye.x<7 && !counter && !Exposed?1:0,!counter && elapsed>1.4f);
+                if(counter && cut<=0 && Threatened && strikeAt-elapsed<.34f)
+                {
+                    c.move=Vector2.left;
+                    c.dash=true;
+                }
+                Step(c,1f/60);
+                yield return null;
+            }
+            raidPassed=stage==Stage.Victory && hp==3 && Recommended==Mission.Rescue;
         }
 
         IEnumerator Showcase()
@@ -45,8 +92,8 @@ namespace Skyport
             // Load and render the arena before starting the recording clock.
             // This prevents the initial asset import from skipping the approach.
             bool training=Array.IndexOf(Environment.GetCommandLineArgs(),"-training")>=0;
-            trainingCleared=!training;
-            Deploy(!training,!training);
+            cleared=training?0:30;
+            StartRecommended();
             yield return new WaitForEndOfFrame();
             SetStage(Stage.Menu);
             world.gameObject.SetActive(false);

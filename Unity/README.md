@@ -6,15 +6,19 @@ From the repository root, run `bash Unity/build.sh mac` and then `bash Unity/ver
 
 Skyport Sans is a static weight 600 subset of [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc), renamed for this project. It covers GB2312, Latin and selected UI symbols. See [SIL Open Font License](Assets/OFL.txt), included with the player.
 
-### Crossfire
+### Five stops
 
-The Warden has two wing locks. Move left with A or right with D, then shoot the glowing lock on your side. Press E to rewind. Your previous run will repeat in real time. Move to the opposite side and fire within 1.6 seconds of your previous hit. A short cut shows both shots, then you have six seconds to break the exposed core. Each attempt lasts up to 18 seconds. You have three attempts. Dodge bombardments with WASD and Shift. Right-click to aim, R to reload, Esc to pause and Enter to retry.
+Enter resumes the first unfinished stop. Keys 1–5 select any mission. On victory Enter advances. On defeat it retries. In Beacon Bay (1), light the gold signals in order. On Arc Bridge (3), use A/D to enter the marked area, then dash out before lightning strikes. Complete three discharges. These two encounters have no mission timer.
+
+### Twin Docks (2)
+
+The Warden has two wing locks. Move left with A or right with D, then shoot the glowing lock on your side. Press E to rewind. Your previous run will repeat in real time. Move to the opposite side and fire within 1.6 seconds of your previous hit. A short cut shows both shots, then you have six seconds to break the exposed core. Each attempt lasts up to 18 seconds. You have three attempts. There is no bombardment at the docks. Right-click to aim, R to reload, Esc to pause.
 
 After a Mac build, run `bash Unity/verify-mac.sh crossfire`. The standalone player runs with outbound IP connections denied. It records movement and fire, replays the first run against the second, checks victory, reset and pause, rejects solo and late contacts, then checks defeat. The printed directory contains `route.jsonl`, rendered frames and the player log. Scripted controls are separate from OS keyboard, mouse, focus and audio checks. See the [demo](Crossfire.md).
 
 ### Storm trial
 
-Press 2 in the menu or after the first victory. The Warden flies a repeatable path. Shooting both locks triggers a counterattack at your location. Move three metres clear or dash with WASD and Shift, even during the cut. If hit, dodge the next counter. Once a strike misses, track the exposed core and land 16 shots in six seconds. Enter replays the current challenge. The offline replay also verifies damage during the counter, immunity before the dodge, movement during the exposed phase, a dash queued during the cut and a clean restart.
+Press 4 for Storm Gate. The Warden flies a repeatable path. Shooting both locks triggers a counterattack at your location. Move three metres clear or dash with WASD and Shift, even during the cut. If hit, dodge the next counter. Once a strike misses, track the exposed core and land 16 shots in six seconds. Choose Replay to repeat the challenge. The offline replay also verifies damage during the counter, immunity before the dodge, movement during the exposed phase, a dash queued during the cut and a clean restart.
 
 ### Input and audio checks
 
@@ -32,7 +36,7 @@ Use the pause screen's minus and plus controls to set mouse speed from 50% to 20
 
 ### Skyfall
 
-Press Enter or 3 for Skyfall, 1 for training or 2 for Storm. Clear three airborne jammers each loop. Each kill restores ammunition. Follow the side markers after the third jammer, hit one wing five times and press E. Record the opposite wing in sync with the echo, then use E again. Fight from the centre on the last loop. Hit the central seal while both echoes are linked. Dash clear, shoot the two escorts and finish the exposed Warden within twelve seconds. E can retake a missed recording before the counter starts.
+Press 5 for Skyfall. Spend a charge on Q to slow time or F to guard against ordinary strikes. Shots during a blue echo window deal double damage. Clear three airborne jammers each loop. Each kill restores ammunition. Follow the side markers after the third jammer, hit one wing five times and press E. Record the opposite wing in sync with the echo, then use E again. Fight from the centre on the last loop. Hit the central seal while both echoes are linked. Dash clear, shoot the two escorts and finish the exposed Warden within twelve seconds. E can retake a missed recording before the counter starts.
 
 See `Assets/Harbor-Credits.txt` for the CC0 meshes and sound clips, original files and digests. The custom editor importer packs triangle surfaces into vertex-colored Unity meshes at build time. No asset download is required at runtime.
 

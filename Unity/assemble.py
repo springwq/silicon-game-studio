@@ -10,7 +10,13 @@ folder = Path(sys.argv[1]).resolve()
 events = [json.loads(row)["action"] for row in (folder / "route.jsonl").read_text().splitlines()]
 expected = iter(events)
 training = (folder / "training.wav").exists()
-milestones = ["self-left", "echo-left", "self-right", "sync", "victory"] if training else ["recorded", "recorded", "triple", "perfect", "escort-left", "escort-right", "breach", "victory"]
+milestones = (
+    ["beacon-1", "beacon-2", "beacon-3", "victory", "self-left", "echo-left", "self-right", "sync", "victory",
+     "conductor-1", "conductor-2", "conductor-3", "victory", "sync", "perfect", "victory"]
+    if training else
+    ["focus-burst", "recorded", "echo-hit", "parry", "recorded", "triple", "perfect",
+     "escort-left", "escort-right", "breach", "victory"]
+)
 for event in milestones:
     if event not in expected:
         raise SystemExit(f"Missing milestone: {event}")
@@ -20,7 +26,7 @@ sound = folder / ("training.wav" if training else "skyfall.wav")
 with wave.open(str(sound)) as wav:
     rate = wav.getframerate()
     duration = wav.getnframes() / rate
-    if wav.getnchannels() != 2 or not (9 < duration < 18 if training else 42 < duration < 57):
+    if wav.getnchannels() != 2 or not (28 < duration < 43 if training else 42 < duration < 57):
         raise SystemExit("Invalid stereo capture")
 frames = list(csv.reader((folder / "frames.csv").read_text().splitlines()))
 times = [int(sample) / rate for _, sample in frames] + [duration]

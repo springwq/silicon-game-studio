@@ -10,8 +10,7 @@ namespace Skyport
         Camera view;
         Texture2D cover, gradient;
         Font type;
-        bool english,trainingCleared;
-        void StartRecommended() => Deploy(trainingCleared,trainingCleared);
+        bool english;
         string L(string zh, string en) => english ? en : zh;
         static readonly Color Gold = new Color32(255, 188, 56, 255);
         static readonly Color Ink = new Color32(6, 17, 34, 255);
@@ -45,7 +44,7 @@ namespace Skyport
             Application.targetFrameRate = 90;
             sensitivity=Mathf.Clamp(PlayerPrefs.GetInt("mouseStep",2),0,6);
             dragAim=PlayerPrefs.GetInt("dragAim",0)!=0;
-            trainingCleared=PlayerPrefs.GetInt("trainingCleared",0)!=0;
+            cleared=PlayerPrefs.GetInt(ProgressKey,PlayerPrefs.GetInt("trainingCleared",0)!=0?4:0);
             PrepareAudio();
             cover = Illustration("kestrel");
             type = Resources.Load<Font>("SkyportSans");
@@ -143,17 +142,12 @@ namespace Skyport
             Text(new Rect(x, y-8, 550, 40), L("云  端  港     /     0 1", "S K Y P O R T    /    0 1"), 17, Ice);
             Text(new Rect(x-5, y+18, 630, 120), L("交叉火力", "CROSSFIRE"), 87, Color.white);
             Text(new Rect(x, y+136, 580, 46), L("飞隼，船上 216 人。我们还能离港吗？", "Kestrel, 216 aboard. Can you get us out?"), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
-            Text(new Rect(x,y+185,550,32),L("三处光锁，只有你一人。回溯 18 秒，与自己合击。","Three locks. One pilot. Rewind 18 seconds to fight alongside yourself."),18,Ice);
+            Text(new Rect(x,y+185,550,32),L("三处光锁，只有你一人。回溯 18 秒，与自己合击。","Three locks. One pilot. Rewind 18 seconds."),18,Ice);
             if(Button(new Rect(w-499,30,171,42),AimLabel,false,16)) ToggleAim();
             ScoreButton(w-316,30);
             if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();
-            string first=trainingCleared?L("3    天穹决战","3    SKYFALL"):L("1    入门训练","1    TRAINING");
-            if (Button(new Rect(x,h-210,416,63),first+"    →",true,25)) StartRecommended();
-            string other=trainingCleared?L("1   入门训练","1   TRAINING"):L("3   天穹决战","3   SKYFALL");
-            if (Button(new Rect(x,h-133,136,50),other,false,17)) Deploy(!trainingCleared,!trainingCleared);
-            if (Button(new Rect(x+146,h-133,168,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);
-            if (Button(new Rect(x+324,h-133,92,50), L("退出", "QUIT"))) Application.Quit();
-            Text(new Rect(x,h-56,500,25),"SKYPORT    /    " + Application.version + (showcase ? "     /     自动操作实机演示" : ""), 14, Ice);
+            MissionMenu(x,h);
+            Text(new Rect(x,h-56,378,25),"SKYPORT    /    " + Application.version + (showcase ? "     /     自动操作实机演示" : ""), 14, Ice);
         }
     }
 }

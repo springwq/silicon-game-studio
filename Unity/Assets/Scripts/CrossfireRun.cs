@@ -49,7 +49,7 @@ namespace Skyport
                 musicOn=true;
                 File.WriteAllText(Path.Combine(evidence,"mix.csv"),"sample,event,stage,round,elapsed,horizon,drive,rush,stemSample\n");
             }
-            trainingCleared=false;
+            cleared=0;
             bool initialLanguage=english;
             if(!ExportCues()) { Debug.LogError("Sound export failed"); Application.Quit(2); yield break; }
             yield return new WaitForSecondsRealtime(.45f);
@@ -66,7 +66,7 @@ namespace Skyport
             english=!initialLanguage;
             yield return Frame("menu-alt");
             english=initialLanguage;
-            StartRecommended();
+            yield return MissionRun();
             yield return Frame("start");
             english=!initialLanguage;
             yield return Frame("start-alt");
@@ -77,7 +77,7 @@ namespace Skyport
                 yield return null;
             }
             yield return Frame("left");
-            bool ok=!storm && !skyfall && !trainingCleared && !Exposed && recording.bank==0;
+            bool ok=!storm && !skyfall && missionPassed && !Done(Mission.Dock) && !Exposed && recording.bank==0;
             Step(new Controls{rewind=true},.01f);
             bool snapped=false;
             while(stage==Stage.Playing && Round==2 && elapsed<6)
@@ -97,13 +97,13 @@ namespace Skyport
             yield return Frame("end");
             english=!initialLanguage;
             yield return Frame("end-alt");
-            ok &= trainingCleared;
+            ok &= Done(Mission.Dock);
             ReturnToMenu();
             yield return Frame("trained-alt");
             english=initialLanguage;
             yield return Frame("trained");
-            StartRecommended();
-            ok &= storm && skyfall && Round==1 && patrolHealth==6;
+            yield return BridgeRun();
+            ok &= missionPassed;
             Deploy();
             ok &= history.Count==0 && hp==3 && ammo==Clip && core==Armour && !Exposed && coreAttempts==0 && coreHits==0 && priorTime==0;
             SetStage(Stage.Paused);
@@ -198,7 +198,7 @@ namespace Skyport
                 }
                 yield return null;
             }
-            ok &= warned && escaped && marked && stage==Stage.Victory && hp==2 && core==0 && coreHits==16;
+            ok &= Recommended==Mission.Rescue && warned && escaped && marked && stage==Stage.Victory && hp==2 && core==0 && coreHits==16;
             yield return new WaitForSecondsRealtime(.24f);
             yield return Frame("storm-end");
             english=!initialLanguage;
