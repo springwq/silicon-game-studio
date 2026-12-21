@@ -13,11 +13,11 @@ namespace Skyport
 
         // Build in local space facing -Z. The same armour and equipment are
         // used for the selection lineup and the animated recorded teammates.
-        Transform Suit(int role,Transform parent,bool echo)
+        Transform Suit(int role,Transform parent,bool echo,bool rival=false,Transform[] legs=null)
         {
             bool heavy=role==1,medic=role==2;
-            var paint=uniform[role];
-            var light=echo?Aqua:role==0?Lamp:role==1?Aqua:Mint;
+            var paint=rival?Red:uniform[role];
+            var light=rival?Ruby:echo?Aqua:role==0?Lamp:role==1?Aqua:Mint;
             float width=heavy?1.22f:medic?.86f:1;
             var dark=new Color32(17,27,49,255);
             for(int s=-1;s<=1;s+=2)
@@ -34,6 +34,13 @@ namespace Skyport
                 Plate(light,foot*.91f,.58f,z-.267f,.115f,.032f,.04f);
                 Plate(dark,hip*1.17f,.82f,z*.54f,.33f*width,.43f,.39f,-s*11);
                 Plate(medic?Pearl:paint,hip*1.34f,.83f,z*.5f-.15f,.26f*width,.32f,.16f,-s*11);
+                if(legs!=null)
+                {
+                    var joint=new GameObject("Hip").transform;
+                    joint.localPosition=new Vector3(hip,1,0);
+                    Assemble("Greave",joint,-joint.localPosition);
+                    legs[s<0?0:1]=joint;
+                }
             }
             Plate(dark,0,1.09f,0,.69f*width,.33f,.46f);
             Plate(Steel,0,1.18f,0,.78f*width,.115f,.53f);
@@ -98,7 +105,22 @@ namespace Skyport
                 Box(Mint,-.53f,1.107f,-.474f,.16f,.057f,.02f);
                 Box(Mint,-.53f,1.107f,-.474f,.057f,.16f,.02f);
             }
+            if(legs!=null)
+            {
+                // Match each deployed pilot's emitter to the receiver in first person.
+                float grip=heavy?-.76f:-.58f, barrel=heavy?.45f:.26f;
+                Plate(dark,grip,1.22f,-.72f,barrel,.32f,.96f);
+                Plate(paint,grip,1.35f,-.77f,barrel+.06f,.13f,.67f);
+                Plate(Steel,grip,1.22f,-1.15f,barrel+.07f,.38f,.23f);
+                Plate(dark,grip,1.22f,-1.27f,barrel,.28f,.06f);
+                Plate(light,grip,1.22f,-1.31f,barrel*.76f,.125f,.039f);
+                Plate(Pearl,grip,1.4f,-.64f,.14f,.14f,.22f);
+                for(int i=0;i<3;i++)
+                    Box(light,grip-barrel*.52f,1.25f,-.74f+i*.09f,.036f,.08f,.038f);
+            }
             var t=Assemble(PilotName(role),parent,Vector3.zero).transform;
+            if(legs!=null)
+                foreach(var leg in legs) leg.SetParent(t,false);
             t.localScale=Vector3.one*(echo?.86f:1);
             return t;
         }

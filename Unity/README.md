@@ -6,7 +6,11 @@ From the repository root, run `bash Unity/build.sh mac` and then `bash Unity/ver
 
 Skyport Sans is a static weight 600 subset of [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc), renamed for this project. It covers GB2312, Latin and selected UI symbols. See [SIL Open Font License](Assets/OFL.txt), included with the player.
 
-### Five stops
+### Tide Control
+
+Press 8, then 1, 2 or 3. Hold the ring with two AI allies against three opponents. E transfers control, Q uses your pilot's skill and F spends a full team charge. Egret heals with right click. Run `FRONTLINE_MIX=1 bash Unity/verify-mac.sh control` to capture a win, an idle loss and a comeback. Record a full match with `bash Unity/record-mac.sh /absolute/new/directory control`.
+
+### Rescue campaign
 
 Enter resumes the first unfinished stop. Keys 1–6 select campaign missions. Key 7 launches Cash Out. On victory Enter advances. On defeat it retries. In Beacon Bay (1), light the gold signals in order. On Arc Bridge (3), use A/D to enter the marked area, then dash out before lightning strikes. Complete three discharges. These two encounters have no mission timer.
 

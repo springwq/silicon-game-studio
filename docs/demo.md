@@ -99,3 +99,12 @@ Mac 本机用独立包名运行相同脚本，设置 FRONTLINE_QA 为新目录�
 **失败条件**　站在出口或原地等待就能过关，战斗中 E 跳波，按 E 时保留撤离进度，重复击落同一架计分，过早格挡无代价，拿到高分后阵亡仍保存，暂停时倒计时流逝，重开后技能或分数残留，改变第六站最快成绩和位置或影响前六站。测试单波撤离、加注后再撤离、最终波、失利、重试，保留实际画面、输入事件、分数和时间。
 
 **复验**　运行 `bash Unity/build.sh mac` 和 `bash Unity/verify-mac.sh bounty`，全程回归用 `FRONTLINE_MIX=1 bash Unity/verify-mac.sh crossfire`。Windows 用 `bash Unity/build.sh win`。自动操作与真人试玩分开记录。
+
+## 潮汐争夺 · 0.9.3
+
+**演示问题**　一名玩家怎样带着两名 AI 队友打赢 3 对 3 据点战？
+
+**最小演示**　主菜单按 8，选择重装，向中央光圈冲刺。敌我同时在圈内时进度应冻结。按 Q 护住队友，按 E 接管队友并开火，清场后独占至 100% 获胜。阵亡后能接管存活队友，倒下的队员在出生区复活。结算后回车可重赛。
+
+**本地复验**　运行 `bash Unity/build.sh mac`、`FRONTLINE_MIX=1 bash Unity/verify-mac.sh control`，核对 Player.log、route.jsonl、实机帧与声音。用 `bash Unity/verify-mac.sh crossfire` 回归原任务，`bash Unity/build.sh win` 导出 Windows x64。
+用 `bash Unity/record-mac.sh /绝对路径/新的空白目录 control` 录制自动输入的整局原声视频 Control.mp4。

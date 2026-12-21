@@ -93,9 +93,10 @@ namespace Skyport
             // This prevents the initial asset import from skipping the approach.
             bool training=Array.IndexOf(Environment.GetCommandLineArgs(),"-training")>=0;
             bool signal=Array.IndexOf(Environment.GetCommandLineArgs(),"-signal")>=0;
+            bool control=Array.IndexOf(Environment.GetCommandLineArgs(),"-control")>=0;
             bool bounty=Array.IndexOf(Environment.GetCommandLineArgs(),"-bounty")>=0;
             cleared=signal?62:training?0:30;
-            if(bounty) Launch(Mission.Bounty); else StartRecommended();
+            if(control) Launch(Mission.Control); else if(bounty) Launch(Mission.Bounty); else StartRecommended();
             yield return new WaitForEndOfFrame();
             SetStage(Stage.Menu);
             world.gameObject.SetActive(false);
@@ -103,7 +104,7 @@ namespace Skyport
             yield return new WaitForEndOfFrame();
             probe=view.gameObject.AddComponent<MixProbe>();
             File.WriteAllText(Path.Combine(evidence,"mix.csv"),"sample,event,stage,round,elapsed,horizon,drive,rush,stemSample\n");
-            var raid=bounty?BountyMovie():signal?SignalMovie():training?TrainingReel():WinningRaid(true);
+            var raid=control?ControlRoute(false):bounty?BountyMovie():signal?SignalMovie():training?TrainingReel():WinningRaid(true);
             int hz=AudioSettings.outputSampleRate, tick=0, frame=0, next=0, end=0;
             double timeout=Time.realtimeSinceStartupAsDouble+59;
             var rendered=new WaitForEndOfFrame();
@@ -118,7 +119,7 @@ namespace Skyport
                 int target=(int)((sample-2L*hz)*60/hz);
                 while(tick<target && end==0)
                 {
-                    if(!raid.MoveNext()) end=sample+(training || signal || bounty?3:6)*hz;
+                    if(!raid.MoveNext()) end=sample+(training || signal || bounty || control?3:6)*hz;
                     tick++;
                 }
                 yield return rendered;
@@ -130,7 +131,7 @@ namespace Skyport
                 if(end>0 && sample>=end)
                 {
                     float[] pcm=probe.Snapshot(out int channels);
-                    if(raidPassed && channels==2 && ExportWave(bounty?"bounty":signal?"signal":training?"training":"skyfall",pcm,channels,hz))
+                    if(raidPassed && channels==2 && ExportWave(control?"control":bounty?"bounty":signal?"signal":training?"training":"skyfall",pcm,channels,hz))
                     {
                         Debug.Log($"FRONTLINE SHOWCASE OK frames={frame} rate={hz} ticks={tick}");
                         Application.Quit();

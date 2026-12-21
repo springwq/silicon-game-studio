@@ -35,6 +35,7 @@ namespace Skyport
             eye=new Vector3(0,1.72f,-16);
             pitch=-3;
             hp=4;
+            if(ControlMatch) { BeginControl(); return; }
             if(Bounty) { BeginBounty(); return; }
             survivor=new Vector3(sortie==1?-5:sortie==2?5:0,0,6);
             safeZone.position=engineer.position=survivor;

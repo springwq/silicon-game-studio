@@ -4,7 +4,7 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        enum Mission { Lighthouse=1, Dock, Bridge, Storm, Rescue, Signal, Bounty }
+        enum Mission { Lighthouse=1, Dock, Bridge, Storm, Rescue, Signal, Bounty, Control }
         Mission mission;
         int cleared, objectives;
         bool Lighthouse => mission==Mission.Lighthouse;
@@ -16,7 +16,8 @@ namespace Skyport
         const string ProgressKey="tern.completed";
         bool Done(Mission m) => (cleared & (1<<(int)m))!=0;
         bool Bounty => mission==Mission.Bounty;
-        bool InYard => SignalMission || Bounty;
+        bool ControlMatch => mission==Mission.Control;
+        bool InYard => SignalMission || Bounty || ControlMatch;
         Mission Next => InYard?mission:mission+1;
         Mission Recommended
         {
@@ -34,6 +35,7 @@ namespace Skyport
                 case Mission.Dock: return L("双翼船坞","Twin Docks");
                 case Mission.Bridge: return L("引雷桥","Arc Bridge");
                 case Mission.Storm: return L("风暴环门","Storm Gate");
+                case Mission.Control: return L("潮汐争夺","Tide Control");
                 case Mission.Bounty: return L("赏金撤离","Cash Out");
                 case Mission.Signal: return L("浮空货场","Freight");
                 default: return L("离港甲板","Skyfall");
@@ -53,6 +55,7 @@ namespace Skyport
         }
         string Result()
         {
+            if(ControlMatch) return stage==Stage.Victory?L("潮汐站已占领","STATION SECURED"):L("潮汐站失守","STATION LOST");
             if(Bounty) return stage==Stage.Victory?L("赏金已入账","BOUNTY BANKED"):hp<=0?L("阵亡，赏金丢失","BOUNTY LOST"):L("错过撤离","MISSED EXTRACTION");
             if(stage!=Stage.Victory) return hp<=0?L("飞隼失联","SIGNAL LOST"):L("回溯耗尽","OUT OF TIME");
             switch(mission)
@@ -67,6 +70,7 @@ namespace Skyport
         }
         void SaveMission()
         {
+            if(ControlMatch) return;
             if(Bounty) { BankBounty(); return; }
             cleared|=1<<(int)mission;
             if(SignalMission) SaveSignal();
@@ -77,6 +81,12 @@ namespace Skyport
         void StartRecommended() => Launch(Recommended);
         void MissionMenu(float x,float h)
         {
+            float right=Screen.width/HudScale-x-366;
+            if(Button(new Rect(right,h-149,366,69),L("8    潮汐争夺     /     3 对 3","8    TIDE CONTROL    /    3 v 3"),true,22))
+            {
+                Launch(Mission.Control);
+                return;
+            }
             var next=Recommended;
             if(Button(new Rect(x,h-210,469,60),$"0{(int)next}    {MapName(next)}   /   {Order(next)}    →",true,english?18:21))
             {

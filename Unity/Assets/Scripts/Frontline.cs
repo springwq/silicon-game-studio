@@ -61,6 +61,8 @@ namespace Skyport
                 StartCoroutine(SpatialRun());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-showcase") >= 0)
                 StartCoroutine(Showcase());
+            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-control") >= 0)
+                StartCoroutine(VerifyControl());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-yard") >= 0)
                 StartCoroutine(VerifyYard());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-bounty") >= 0)

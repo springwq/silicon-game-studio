@@ -8,6 +8,10 @@
 
 ![飞隼和云端港](frontline/art/kestrel.png)
 
+## 8 潮汐争夺 · 离线 3 对 3
+
+按 **8 → 2** 从桥塔开始。冲到中央开盾，按 E 接管白鹭，用右键给桥塔回血。再按 E 切到流火，穿透敌方护盾。两名队友始终在场，各自保留位置、生命、弹药和冷却。双方同在圈内时暂停计分，先到 100% 的队伍获胜。
+
 ## 六站救援
 
 1. **灯塔湾**　用三枪点亮航标，不限时。
@@ -31,6 +35,7 @@ macOS 打开 `Frontline.app`，Windows x64 打开完整目录中的 `Frontline.e
 
 ```sh
 bash Unity/build.sh mac
+FRONTLINE_MIX=1 bash Unity/verify-mac.sh control
 FRONTLINE_MIX=1 bash Unity/verify-mac.sh crossfire
 bash Unity/build.sh win
 ```

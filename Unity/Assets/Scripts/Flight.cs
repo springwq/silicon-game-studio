@@ -80,6 +80,7 @@ namespace Skyport
                 string title=paused?MapName(mission):Result();
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
                 string stats=L("第 ","LOOP ")+Round+"  /  3     ·     "+(priorTime+elapsed).ToString("0.00")+" s";
+                if(ControlMatch) stats=TideStats();
                 if(Bounty) stats=BountyStats(paused);
                 if(Solo) stats=Order(mission)+"    "+objectives+" / 3";
                 if(coreAttempts>0) stats+=L("     ·     核心命中 ","     ·     CORE HITS ")+coreHits+" / "+coreAttempts;
@@ -102,6 +103,11 @@ namespace Skyport
                     if(Solo)
                     {
                         Text(new Rect(0,cy+207,w,40),Bridge?L("A / D 横移，锁定后冲出红圈","A / D STRAFE   /   DASH OUT AFTER LOCK"):L("瞄准金色航标，按左键或空格开火","AIM AT GOLD   /   FIRE WITH CLICK OR SPACE"),19,Ice,TextAnchor.MiddleCenter);
+                        return;
+                    }
+                    if(ControlMatch)
+                    {
+                        Text(new Rect(0,cy+195,w,42),L("WASD 移动    Shift 冲刺    左键射击    R 换弹    Q 技能    E 换人    F 全队爆发","WASD MOVE    SHIFT DASH    FIRE LMB    R RELOAD    Q SKILL    E SWAP    F TEAM SURGE"),17,Ice,TextAnchor.MiddleCenter);
                         return;
                     }
                     if(Bounty) { BountyHelp(cy,w); return; }
@@ -136,6 +142,7 @@ namespace Skyport
                 return;
             }
             if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
+            if(ControlMatch) { ControlHud(w,h); return; }
             if(InYard) { SignalHud(w,h); return; }
             if(Solo) { SoloHud(w,h); return; }
             Panel(new Rect(30,28,200,56),Ink);

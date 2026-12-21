@@ -227,7 +227,7 @@ namespace Skyport
                     if(stage==Stage.Menu) StartRecommended();
                     else Launch(stage==Stage.Victory?Next:mission);
                 }
-                else for(int i=1;i<=7;i++)
+                else for(int i=1;i<=8;i++)
                     if(Input.GetKeyDown(KeyCode.Alpha0+i)) { Launch((Mission)i); break; }
                 return;
             }
@@ -271,6 +271,7 @@ namespace Skyport
         void Step(Controls c,float dt)
         {
             if(stage!=Stage.Playing) return;
+            if(ControlMatch) { ControlStep(c,dt); return; }
             if(cut>0)
             {
                 if(counter && c.dash && dash<=0) queuedDash=c.move;

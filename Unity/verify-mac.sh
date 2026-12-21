@@ -4,12 +4,13 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 bin="$root/output/unity/mac/Frontline.app/Contents/MacOS/Frontline"
 mode=${1:-boot}
 case "$mode" in
+  control) marker="CONTROL COMPLETE valid=True"; limit=110 ;;
   yard) marker="YARD COMPLETE valid=True"; limit=60 ;;
   bounty) marker="BOUNTY COMPLETE valid=True"; limit=80 ;;
   boot) marker="FRONTLINE BOOT OK"; limit=60 ;;
   spatial) marker="FRONTLINE SPATIAL OK"; limit=50 ;;
   crossfire) marker="FRONTLINE CROSSFIRE OK"; limit=135 ;;
-  *) echo 'Usage: bash Unity/verify-mac.sh [boot|crossfire|spatial|yard|bounty]' >&2; exit 2 ;;
+  *) echo 'Usage: bash Unity/verify-mac.sh [boot|crossfire|spatial|yard|bounty|control]' >&2; exit 2 ;;
 esac
 export FRONTLINE_QA="${FRONTLINE_QA:-$root/output/unity/$mode-$(date +%Y%m%d%H%M%S)}"
 if [[ -e "$FRONTLINE_QA/Player.log" ]]; then
@@ -34,8 +35,17 @@ fi
 wait "$pid"
 log="$FRONTLINE_QA/Player.log"
 grep "$marker" "$log"
-if grep -Ei 'exception|error|unable to load font|can.t generate mesh' "$log"; then exit 1; fi
+if grep -Ei 'exception|error|unable to load font|can.t generate mesh|voice limit reached' "$log"; then exit 1; fi
 test -s "$FRONTLINE_QA/menu.png"
+if [[ "$mode" == control ]]; then
+  for frame in squad squad-alt contest tether swap-187 swap-300 fight-alt hold control-paused control-end control-loss retake; do
+    test -s "$FRONTLINE_QA/$frame.png"
+  done
+  for event in tide-dome tide-flank tide-tether tide-swap tide-respawn tide-rally victory defeat; do
+    grep -Fq "\"$event\"" "$FRONTLINE_QA/route.jsonl"
+  done
+  if [[ "${FRONTLINE_MIX:-0}" == 1 ]]; then test -s "$FRONTLINE_QA/mix.wav"; fi
+fi
 if [[ "$mode" == bounty || "$mode" == crossfire ]]; then
   for frame in bounty-pick bounty-alt bounty-fail cash-timeout cash-death ace gold-return clear-1 clear-2 clear-3 bank-1 bank-2 bank-3; do
     test -s "$FRONTLINE_QA/$frame.png"

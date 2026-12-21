@@ -4,6 +4,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 bin="$root/output/unity/mac/Frontline.app/Contents/MacOS/Frontline"
 args=()
 case "${2:-skyfall}" in
+  control) args=(-control) ;;
   bounty) args=(-bounty) ;;
   signal) args=(-signal) ;;
   training) args=(-training) ;;
@@ -11,7 +12,7 @@ case "${2:-skyfall}" in
   *) exit 2 ;;
 esac
 if [[ $# = 0 || $# -gt 2 || "$1" != /* || -e "$1" ]]; then
-  echo 'Usage: bash Unity/record-mac.sh /absolute/path/to/new-folder [training|skyfall|signal|bounty]' >&2
+  echo 'Usage: bash Unity/record-mac.sh /absolute/path/to/new-folder [training|skyfall|signal|bounty|control]' >&2
   exit 2
 fi
 for tool in python3 ffmpeg ffprobe sandbox-exec; do command -v "$tool" >/dev/null; done
