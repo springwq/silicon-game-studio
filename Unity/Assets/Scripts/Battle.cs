@@ -84,9 +84,7 @@ namespace Skyport
             if(next==Stage.Victory) clearAt=Time.unscaledTime;
             stage=next;
             if(observe) Trace(next.ToString());
-            bool lockMouse=stage==Stage.Playing && !qa;
-            Cursor.lockState=lockMouse?CursorLockMode.Locked:CursorLockMode.None;
-            Cursor.visible=!lockMouse;
+            ResetPointer();
         }
 
         void Deploy(bool challenge=false,bool raid=false)
@@ -179,6 +177,8 @@ namespace Skyport
         void Update()
         {
             if(qa) return;
+            if(observe) ObservePointer();
+            if((stage==Stage.Menu || stage==Stage.Paused) && Input.GetKeyDown(KeyCode.T)) ToggleAim();
             if(Input.GetKeyDown(KeyCode.B)) ToggleScore();
             if(stage!=Stage.Menu && stage!=Stage.Playing && Input.GetKeyDown(KeyCode.M))
             {
@@ -206,7 +206,7 @@ namespace Skyport
             }
             if(stage!=Stage.Playing) return;
             double now=Time.realtimeSinceStartupAsDouble;
-            if(!Application.isFocused || Cursor.lockState!=CursorLockMode.Locked || now-lastFrame>1)
+            if(!Application.isFocused || (!dragAim && Cursor.lockState!=CursorLockMode.Locked) || now-lastFrame>1)
             {
                 SuspendBattle();
                 return;
@@ -217,7 +217,7 @@ namespace Skyport
             if(!Firing) waitForRelease=false;
             bool zoom=Input.GetMouseButton(1);
             float dt=Mathf.Min(.06f,Time.deltaTime);
-            var mouse=new Vector2(Input.GetAxisRaw("Mouse X"),-Input.GetAxisRaw("Mouse Y"));
+            var mouse=ReadAim();
             var arrows=new Vector2(Axis(KeyCode.RightArrow,KeyCode.LeftArrow),Axis(KeyCode.DownArrow,KeyCode.UpArrow));
             if(observe) mouseTravel+=mouse.magnitude;
             var c=new Controls {

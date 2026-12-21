@@ -45,3 +45,9 @@ Run `bash Unity/verify-mac.sh spatial` after a Mac build. The offline player sen
 ### Pulse cells
 
 Skyfall 0.8.2 adds an optional blue cell after each of the first two early jammer kills. Shoot it twice before the next wave to halve the incoming jammer's health, refresh dash and refill the magazine. Echoes cannot activate it. The three lane indicators show your current lane in cyan and underline your destination in gold. On later loops, use the sync countdown to get into position before the last jammer falls.
+
+### Mouse and trackpad
+
+Move the mouse to turn in the default mode. Press T from the menu or while paused to switch to drag aim. Hold the left button and drag to turn and shoot. Release it to reposition between turns. Space fires independently. Both modes use the same sensitivity, zoom and aim controls. The setting persists in normal play.
+
+The Mac build script uses Xcode command line tools to compile a universal plug-in from `Native/SkyportAim.m`. It reads only left-button drags inside the active game window while drag aim is enabled. The plug-in ignores other windows and never injects input. Windows uses Unity drag events. The optional `-qa-input` log includes pointer position, mouse axes, aim angles and cursor lock state for local diagnostics.

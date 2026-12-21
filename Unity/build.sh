@@ -4,7 +4,12 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 version=$(awk '/^m_EditorVersion:/ {print $2}' "$root/Unity/ProjectSettings/ProjectVersion.txt")
 editor=${UNITY_EDITOR:-"/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/MacOS/Unity"}
 case "${1:-}" in
-  mac) target=StandaloneOSX ;;
+  mac)
+    target=StandaloneOSX
+    xcrun clang -fobjc-arc -fblocks -O2 -arch arm64 -arch x86_64 \
+      -mmacosx-version-min=11 -framework Cocoa -bundle \
+      "$root/Unity/Native/SkyportAim.m" -o "$root/Unity/Assets/SkyportAim.bundle"
+    ;;
   win) target=StandaloneWindows64 ;;
   *) echo 'Usage: bash Unity/build.sh mac|win' >&2; exit 2 ;;
 esac

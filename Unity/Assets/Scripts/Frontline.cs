@@ -43,6 +43,7 @@ namespace Skyport
             view.farClipPlane = 600;
             Application.targetFrameRate = 90;
             sensitivity=Mathf.Clamp(PlayerPrefs.GetInt("mouseStep",2),0,6);
+            dragAim=PlayerPrefs.GetInt("dragAim",0)!=0;
             PrepareAudio();
             cover = Illustration("kestrel");
             type = Resources.Load<Font>("SkyportSans");
@@ -113,6 +114,7 @@ namespace Skyport
 
         void OnGUI()
         {
+            PointerEvent(Event.current);
             float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float w = Screen.width / scale, h = Screen.height / scale;
@@ -126,6 +128,7 @@ namespace Skyport
             Text(new Rect(x, y-8, 550, 40), L("云  端  港     /     0 1", "S K Y P O R T    /    0 1"), 17, Ice);
             Text(new Rect(x-5, y+18, 630, 120), L("交叉火力", "CROSSFIRE"), 87, Color.white);
             Text(new Rect(x, y+136, 580, 46), L("回到 18 秒前，和自己并肩作战。", "Rewind 18 seconds. Fight beside yourself."), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
+            if(Button(new Rect(w-499,30,171,42),AimLabel,false,16)) ToggleAim();
             ScoreButton(w-316,30);
             if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();
             if (Button(new Rect(x,h-210,416,63), L("3    天穹决战    →","3    SKYFALL    →"),true,25)) Deploy(true,true);

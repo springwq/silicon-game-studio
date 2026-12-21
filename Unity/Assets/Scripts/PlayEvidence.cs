@@ -30,6 +30,7 @@ namespace Skyport
                 return;
             }
             Directory.CreateDirectory(evidence);
+            File.WriteAllText(Path.Combine(evidence,"pointer.csv"),"frame,stage,lock,kind,x,y,dx,dy,button,yaw,pitch\n");
             observe=true;
             Trace("menu");
         }

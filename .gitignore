@@ -15,3 +15,7 @@ Unity/*.csproj
 Unity/*.sln*
 Unity/.vs/
 Unity/.idea/
+
+# Built locally by Unity/build.sh for macOS
+/Unity/Assets/SkyportAim.bundle
+/Unity/Assets/SkyportAim.bundle.meta

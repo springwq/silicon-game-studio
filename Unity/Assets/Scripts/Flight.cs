@@ -55,6 +55,7 @@ namespace Skyport
             {
                 Panel(new Rect(0,0,w,h),new Color(.01f,.03f,.08f,.8f));
                 bool paused=stage==Stage.Paused;
+                if(paused && Button(new Rect(w-385,30,171,42),AimLabel,false,16)) ToggleAim();
                 ScoreButton(w-202,30);
                 string title=paused?L("暂停","PAUSED"):stage==Stage.Victory?L("封锁解除","SKYPORT CLEAR"):L("回溯耗尽","OUT OF TIME");
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
