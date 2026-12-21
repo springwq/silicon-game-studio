@@ -51,7 +51,9 @@ namespace Skyport
                 gradient.SetPixel(i, 0, new Color(.02f,.055f,.12f, Mathf.SmoothStep(.93f, 0, i / 172f)));
             gradient.Apply();
             Debug.Log($"FRONTLINE BOOT {Application.version} {SystemInfo.graphicsDeviceType} {Screen.width}x{Screen.height}");
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-boot") >= 0)
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-command") >= 0)
+                StartCoroutine(CommandRun());
+            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-boot") >= 0)
             {
                 Application.runInBackground = true;
                 StartCoroutine(VerifyBoot());
@@ -100,6 +102,7 @@ namespace Skyport
             float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float w = Screen.width / scale, h = Screen.height / scale;
+            if (stage != Stage.Menu) { CommandHud(w,h); return; }
             var screen = new Rect(0, 0, w, h);
             GUI.DrawTexture(screen, cover, ScaleMode.ScaleAndCrop);
             Panel(screen, Color.white, gradient);
@@ -114,6 +117,7 @@ namespace Skyport
                 english = !english;
                 PlayerPrefs.SetInt("english", english ? 1 : 0);
             }
+            if (Button(new Rect(x,h-210,320,63), L("进入战场    →","DEPLOY    →"),true,25)) Deploy();
             if (Button(new Rect(x,h-133,148,50), L("退出游戏", "QUIT"))) Application.Quit();
             Text(new Rect(x,h-56,500,25),"FRONTLINE    /    " + Application.version, 14, Ice);
         }
