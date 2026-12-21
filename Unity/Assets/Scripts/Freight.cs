@@ -170,6 +170,21 @@ namespace Skyport
             }
             var bot=hunters[i]=new Hunter();
             bot.body=Assemble("Kite "+i,world,Vector3.zero).transform;
+            if(Bounty)
+            {
+                for(int n=-1;n<=1;n++)
+                    Plate(Lamp,n*.43f,1.12f,0,.31f,n==0?.84f:.59f,.39f,-n*25);
+                Box(Lamp,0,.88f,0,1.14f,.16f,.53f);
+                bot.crown=Assemble("Ace",bot.body,Vector3.zero).transform;
+                for(int k=0;k<12;k++)
+                {
+                    float a=k*Mathf.PI/6;
+                    float x=Mathf.Cos(a),y=Mathf.Sin(a);
+                    Box(Aqua,x*1.52f,y*1.52f,0,.13f,.73f,.14f,0,k*30);
+                    if(k%3==0) Box(Pearl,x*1.31f,y*1.31f,0,.21f,.21f,.18f,0,k*30+45);
+                }
+                bot.armor=Assemble("Prism",bot.body,new Vector3(0,0,1.18f)).transform;
+            }
             Box(Ruby,0,0,.5f,.035f,.035f,1);
             bot.laser=Assemble("Targeting ray",world,Vector3.zero).transform;
         }

@@ -149,7 +149,7 @@ namespace Skyport
             float dt=Time.unscaledDeltaTime;
             breakdown-=dt;
             bool active=stage==Stage.Playing && breakdown<=0 && cut<=0;
-            bool intense=active && (counter || Exposed || focusLeft>0 || (SignalMission && carrying));
+            bool intense=active && (counter || Exposed || focusLeft>0 || (SignalMission && carrying) || (Bounty && (contract>1 || chain>1)));
             bool mute=(qa ? !probe : !Application.isFocused) || !musicOn || stage==Stage.Paused;
             for(int i=0;i<3;i++)
             {

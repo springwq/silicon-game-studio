@@ -8,7 +8,9 @@ namespace Skyport
         {
             public Transform body,laser;
             public Vector3 pos,mark;
-            public int health,target;
+            public int health,target,capacity;
+            public Transform crown,armor;
+            public bool shielded;
             public float ready,shot;
         }
         readonly Hunter[] hunters=new Hunter[3];
@@ -33,6 +35,7 @@ namespace Skyport
             eye=new Vector3(0,1.72f,-16);
             pitch=-3;
             hp=4;
+            if(Bounty) { BeginBounty(); return; }
             survivor=new Vector3(sortie==1?-5:sortie==2?5:0,0,6);
             safeZone.position=engineer.position=survivor;
             safeZone.gameObject.SetActive(true);
@@ -46,7 +49,7 @@ namespace Skyport
                 b.body.rotation=Quaternion.Euler(0,180,0);
                 b.body.gameObject.SetActive(true);
                 b.laser.gameObject.SetActive(false);
-                b.health=HunterHP;
+                b.health=b.capacity=HunterHP;
                 b.target=-1;
                 b.ready=1.25f+.38f*i;
                 b.shot=0;
@@ -143,11 +146,27 @@ namespace Skyport
                 victim=i;
             }
             Beam(muzzle,f.eye+f.direction*range,live?Lamp:Aqua,pierce?.24f:.038f);
-            if(qa || observe) TraceShot(source,victim<0?-1:victim+10,0);
-            if(victim<0) return;
+            if(victim<0)
+            {
+                if(qa || observe) TraceShot(source,-1,0);
+                return;
+            }
             var target=hunters[victim];
             bool flank=Vector3.Dot(target.body.forward,(f.eye-target.pos).normalized)<.45f;
-            target.health-=pierce?HunterHP:flank?3:1;
+            if(Bounty && target.shielded)
+            {
+                if(pierce) Crack(target,"pierce");
+                else
+                {
+                    if(qa || observe) TraceShot(source,victim+10,0);
+                    if(elapsed>=pingUntil) { Tone(Cue.Impact); Trace("deflected"); }
+                    pingUntil=elapsed+.38f;
+                    return;
+                }
+            }
+            int damage=Mathf.Min(target.health,pierce?HunterHP:flank?3:1);
+            if(qa || observe) TraceShot(source,victim+10,damage);
+            target.health-=damage;
             if(live)
             {
                 hit=impactFlash=.11f;
@@ -156,12 +175,18 @@ namespace Skyport
                 Tone(flank?Cue.LinkBurst:Cue.Link);
             }
             if(target.health>0) return;
+            DownHunter(target,live,flank);
+        }
+
+        void DownHunter(Hunter target,bool live,bool flank)
+        {
             target.body.gameObject.SetActive(false);
             target.laser.gameObject.SetActive(false);
             Burst(target.pos,1.65f);
             HullSound(target.pos);
             eliminated++;
             Trace(live?"hunter-down":"echo-takedown");
+            if(Bounty) PayHunter(target,flank);
         }
 
         bool PilotAt(int id,out Vector3 p)
@@ -194,7 +219,7 @@ namespace Skyport
                 b.target=choice;
                 if(choice>=0 && elapsed>=b.ready)
                 {
-                    b.shot=elapsed+.96f;
+                    b.shot=elapsed+(Bounty?.99f-.08f*(contract-1):.96f);
                     b.mark=goal;
                     locked=true;
                     if(choice==history.Count) WorldSound(b.pos,sounds[(int)Cue.Incoming],.14f);
@@ -213,6 +238,11 @@ namespace Skyport
             }
             b.pos.y=4.8f+.36f*Mathf.Sin(elapsed*2.6f+i*2);
             b.body.position=b.pos;
+            if(Bounty && b.shielded)
+            {
+                if(Flat(eye,b.pos)<9 && VisibleFrom(eye,b.pos)) Crack(b,"close");
+                else b.armor.localRotation=Quaternion.Euler(0,0,elapsed*66);
+            }
             if(locked)
             {
                 if(b.shot-elapsed>.39f && PilotAt(b.target,out var pilot) && VisibleFrom(b.pos,pilot)) b.mark=pilot;
@@ -244,7 +274,8 @@ namespace Skyport
                     Trace("shield-block");
                     return;
                 }
-                hp--;
+                hp=Mathf.Max(0,hp-(Bounty && b.capacity>HunterHP?2:1));
+                if(Bounty) chain=0;
                 damageFlash=1;
                 invulnerable=elapsed+.5f;
                 Tone(Cue.Hurt);
@@ -256,7 +287,8 @@ namespace Skyport
         {
             CrewTick();
             for(int i=0;i<3;i++) Hunt(i,dt);
-            if(hp<=0) { Rewind(); return; }
+            if(hp<=0) { if(Bounty) EndAttempt(); else Rewind(); return; }
+            if(Bounty) { BountyTick(dt); return; }
             if(!carrying)
             {
                 float distance=Flat(eye,survivor);

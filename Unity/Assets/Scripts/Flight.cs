@@ -76,13 +76,15 @@ namespace Skyport
                 ScoreButton(w-202,30);
                 if(skyfall && stage==Stage.Victory) MedalHud(cx,cy);
                 if(SignalMission && !paused) SignalResult(cx,cy);
+                if(Bounty && !paused) BountyResult(cx,cy);
                 string title=paused?MapName(mission):Result();
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
                 string stats=L("第 ","LOOP ")+Round+"  /  3     ·     "+(priorTime+elapsed).ToString("0.00")+" s";
+                if(Bounty) stats=BountyStats(paused);
                 if(Solo) stats=Order(mission)+"    "+objectives+" / 3";
                 if(coreAttempts>0) stats+=L("     ·     核心命中 ","     ·     CORE HITS ")+coreHits+" / "+coreAttempts;
                 Text(new Rect(0,cy-63,w,42),stats,20,Ice,TextAnchor.MiddleCenter);
-                bool advance=stage==Stage.Victory && !SignalMission;
+                bool advance=stage==Stage.Victory && !InYard;
                 string action=paused?L("Esc   继续","Esc   RESUME"):advance?L("下一站    ","NEXT    ")+MapName(Next)+"    →":L("再次挑战","PLAY AGAIN");
                 if(Button(new Rect(cx-174,cy+10,348,52),action,true))
                 {
@@ -102,6 +104,7 @@ namespace Skyport
                         Text(new Rect(0,cy+207,w,40),Bridge?L("A / D 横移，锁定后冲出红圈","A / D STRAFE   /   DASH OUT AFTER LOCK"):L("瞄准金色航标，按左键或空格开火","AIM AT GOLD   /   FIRE WITH CLICK OR SPACE"),19,Ice,TextAnchor.MiddleCenter);
                         return;
                     }
+                    if(Bounty) { BountyHelp(cy,w); return; }
                     Text(new Rect(0,cy+197,w,36),L("WASD 移动    Shift 冲刺    E 回溯    R 换弹","WASD MOVE    SHIFT DASH    E REWIND    R RELOAD"),16,Ice,TextAnchor.MiddleCenter);
                     if(SignalMission)
                     {
@@ -133,7 +136,7 @@ namespace Skyport
                 return;
             }
             if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
-            if(SignalMission) { SignalHud(w,h); return; }
+            if(InYard) { SignalHud(w,h); return; }
             if(Solo) { SoloHud(w,h); return; }
             Panel(new Rect(30,28,200,56),Ink);
             Text(new Rect(40,29,187,54),MapName(mission)+"  "+Round+" / 3",18,Color.white);

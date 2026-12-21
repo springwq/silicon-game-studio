@@ -4,7 +4,7 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        enum Mission { Lighthouse=1, Dock, Bridge, Storm, Rescue, Signal }
+        enum Mission { Lighthouse=1, Dock, Bridge, Storm, Rescue, Signal, Bounty }
         Mission mission;
         int cleared, objectives;
         bool Lighthouse => mission==Mission.Lighthouse;
@@ -15,7 +15,9 @@ namespace Skyport
         static readonly float[] Columns={-7,7,0};
         const string ProgressKey="tern.completed";
         bool Done(Mission m) => (cleared & (1<<(int)m))!=0;
-        Mission Next => mission==Mission.Signal?mission:mission+1;
+        bool Bounty => mission==Mission.Bounty;
+        bool InYard => SignalMission || Bounty;
+        Mission Next => InYard?mission:mission+1;
         Mission Recommended
         {
             get
@@ -32,6 +34,7 @@ namespace Skyport
                 case Mission.Dock: return L("双翼船坞","Twin Docks");
                 case Mission.Bridge: return L("引雷桥","Arc Bridge");
                 case Mission.Storm: return L("风暴环门","Storm Gate");
+                case Mission.Bounty: return L("赏金撤离","Cash Out");
                 case Mission.Signal: return L("浮空货场","Freight");
                 default: return L("离港甲板","Skyfall");
             }
@@ -50,6 +53,7 @@ namespace Skyport
         }
         string Result()
         {
+            if(Bounty) return stage==Stage.Victory?L("赏金已入账","BOUNTY BANKED"):hp<=0?L("阵亡，赏金丢失","BOUNTY LOST"):L("错过撤离","MISSED EXTRACTION");
             if(stage!=Stage.Victory) return hp<=0?L("飞隼失联","SIGNAL LOST"):L("回溯耗尽","OUT OF TIME");
             switch(mission)
             {
@@ -63,6 +67,7 @@ namespace Skyport
         }
         void SaveMission()
         {
+            if(Bounty) { BankBounty(); return; }
             cleared|=1<<(int)mission;
             if(SignalMission) SaveSignal();
             if(qa || observe) return;
@@ -89,11 +94,17 @@ namespace Skyport
                 }
                 Panel(new Rect(u,h-83,89,3),Done(m)?Ice:m==next?Gold:Steel);
             }
-            if(Button(new Rect(x,h-265,469,43),L("6    浮空货场    /    自由营救","6    FREIGHT    /    EXTRACTION"),false,18))
+            if(Button(new Rect(x,h-265,230,43),L("6    浮空货场","6    FREIGHT"),false,18))
             {
                 Launch(Mission.Signal);
                 return;
             }
+            if(Button(new Rect(x+239,h-265,230,43),L("7    赏金撤离","7    CASH OUT"),false,18))
+            {
+                Launch(Mission.Bounty);
+                return;
+            }
+            Panel(new Rect(x+239,h-225,230,3),Gold);
             if(Button(new Rect(x+383,h-63,86,34),L("退出","EXIT"),false,15)) Application.Quit();
         }
 

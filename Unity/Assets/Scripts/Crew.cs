@@ -44,10 +44,11 @@ namespace Skyport
         {
             float cx=w*.5f;
             Panel(new Rect(0,0,w,124),Ink);
-            Text(new Rect(0,10,w,32),L("06    /    浮空货场     ·     失联信号","06    /    FREIGHT     ·     LOST SIGNAL"),18,Ice,TextAnchor.MiddleCenter);
-            Text(new Rect(0,41,w,47),Round==1?L("维修员还在货场。谁先去接他？","ONE TECH LEFT BEHIND. WHO GOES FIRST?"):
+            Text(new Rect(0,10,w,32),Bounty?L("07   /   赏金撤离     ·     单命挑战","07   /   CASH OUT     ·     ONE LIFE"):L("06    /    浮空货场     ·     失联信号","06    /    FREIGHT     ·     LOST SIGNAL"),18,Ice,TextAnchor.MiddleCenter);
+            Text(new Rect(0,41,w,47),Bounty?L("三机全灭。带钱走，还是翻倍再战？","CLEAR THREE. CASH OUT OR DOUBLE DOWN?"):Round==1?L("维修员还在货场。谁先去接他？","ONE TECH LEFT BEHIND. WHO GOES FIRST?"):
                 L("选一名队员，配合过去的自己","CHOOSE A PILOT TO JOIN YOUR ECHO"),29,Color.white,TextAnchor.MiddleCenter);
             string detail=L("第 ","LOOP ")+Round+" / 3     ·     "+L("进入金圈接人，守住任一绿区撤离","HOLD GOLD TO RESCUE, THEN HOLD EITHER GREEN EXIT");
+            if(Bounty) detail=L("45 秒内撤离   ·   金色时按 F 反击   ·   每波刷新 Q","EXTRACT IN 45 s   /   F ON GOLD TO COUNTER   /   Q RESETS EACH WAVE");
             Text(new Rect(0,84,w,33),detail,17,Gold,TextAnchor.MiddleCenter);
             Panel(new Rect(0,h-139,w,139),Ink);
             for(int i=0;i<3;i++)
@@ -65,6 +66,7 @@ namespace Skyport
             }
             string team=history.Count==0?L("按 1 / 2 / 3 选人出发     ·     E 回溯换人     ·     M 返回","1 / 2 / 3 DEPLOY     ·     E REWIND AND SWITCH     ·     M MENU"):
                 L("回放小队   ","YOUR ECHOES   ")+PilotName(history[0].role)+(history.Count>1?"   +   "+PilotName(history[1].role):"");
+            if(Bounty) team=L("1 / 2 / 3 出发    ·    阵亡或超时失去全部赏金    ·    M 返回","1 / 2 / 3 DEPLOY   ·   DEATH OR TIMEOUT LOSES ALL   ·   M MENU");
             Text(new Rect(0,h-41,w,33),team,16,Color.white,TextAnchor.MiddleCenter);
         }
 

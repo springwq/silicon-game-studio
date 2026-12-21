@@ -10,8 +10,16 @@ namespace Skyport
             sky.SetColor("_Horizon",Lighthouse?new Color(.93f,.83f,.68f):
                 Bridge?new Color(.36f,.28f,.68f):mission==Mission.Dock?new Color(.52f,.83f,.94f):
                 mission==Mission.Storm?new Color(.25f,.45f,.62f):new Color(.48f,.56f,.72f));
-            if(SignalMission)
+            if(InYard)
             {
+                if(Bounty)
+                {
+                    sky.SetColor("_Horizon",new Color(.29f,.16f,.62f));
+                    sun.color=new Color(1,.56f,.38f);
+                    sun.transform.rotation=Quaternion.Euler(26,52,0);
+                    RenderSettings.ambientSkyColor=new Color(.37f,.50f,.96f);
+                    return;
+                }
                 sky.SetColor("_Horizon",new Color(.89f,.56f,.51f));
                 sun.color=new Color(1,.83f,.78f);
                 sun.transform.rotation=Quaternion.Euler(46,-64,0);
