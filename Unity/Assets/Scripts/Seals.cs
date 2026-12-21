@@ -40,12 +40,12 @@ namespace Skyport
             {
                 bool inLane=(i==0?-eye.x:eye.x)>=Lane;
                 bool mine=Round==1?recording.bank<0 || recording.bank==i:history[0].bank!=i;
-                bool open=wings && inLane && mine;
+                bool open=cut>0 || (wings && inLane && mine);
                 shutters[i].gameObject.SetActive(!open);
                 replayGlow[i].gameObject.SetActive(!open && !counter && !intercept && !Exposed &&
                     owner[i]>=0 && elapsed-contact[i]<=RelayWindow);
             }
-            bool middle=Round==3 && !Jamming && !intercept && !counter && InCentre;
+            bool middle=cut>0 || (Round==3 && !Jamming && !intercept && !counter && InCentre);
             centreCap.gameObject.SetActive(!middle && !Exposed);
             shield.gameObject.SetActive(!middle && !Exposed);
         }

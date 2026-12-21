@@ -97,8 +97,8 @@ namespace Skyport
                 for(int i=0;i<Seals;i++)
                 {
                     bool live=owner[i]==history.Count;
-                    Vector3 p=view.WorldToScreenPoint(hits[i].eye+Vector3.up*.87f);
-                    Label(p.x*h/Screen.height,h-p.y*h/Screen.height,118,
+                    var pos=CutLabel(i,w,h);
+                    Label(pos.x,pos.y,118,
                         live?L("飞隼","KESTREL"):L("回放  ","ECHO  ")+(owner[i]+1),live?Gold:Ice);
                 }
                 Text(new Rect(0,h-68,w,68),storm?(queuedDash.HasValue?L("闪避就绪","DASH QUEUED"):L("WASD + Shift 闪避    /    金色时冲刺可反射","WASD + SHIFT TO DODGE    /    DASH ON GOLD TO REFLECT")):L("下一枪，击中核心","NEXT SHOT   /   HIT THE CORE"),19,Color.white,TextAnchor.MiddleCenter);

@@ -115,6 +115,7 @@ namespace Skyport
             }
             for(int i=-20;i<=20;i++) Box(Gold,i*.76f,.015f,4,.45f,.025f,.5f,28);
             Assemble("Launch deck",world,Vector3.zero);
+            LaunchApron();
             for(int i=0;i<56;i++)
             {
                 float a=i*2.4f, r=40+i%6*12;
@@ -358,12 +359,25 @@ namespace Skyport
             Destroy(obj,lifetime);
         }
 
+        // The simulation can take several fixed steps before rendering.
+        // Retire stale tracers on that clock as well as on wall time.
+        readonly Queue<(GameObject shot,float until)> tracers=new Queue<(GameObject,float)>();
+        void ClearShots(bool all=true)
+        {
+            while(tracers.Count>0 && (all || elapsed>=tracers.Peek().until))
+            {
+                var item=tracers.Dequeue();
+                if(item.shot) Destroy(item.shot);
+            }
+        }
+
         void Beam(Vector3 start,Vector3 end,Color tint,float width=.038f)
         {
             var d=end-start;
             Box(tint,0,0,0,width,width,d.magnitude);
             var obj=Assemble("Shot",world,(start+end)*.5f);
             obj.transform.forward=d;
+            tracers.Enqueue((obj,elapsed+.063f));
             Temporary(obj,.063f);
         }
 
@@ -385,6 +399,7 @@ namespace Skyport
             sparks.AddComponent<Debris>().Init(duration,finale?2.4f:1.45f);
             Temporary(sparks,duration);
             if(!finale) return;
+            Ignition(p);
             Wheel(Lamp,0,0,0,3,.066f,80);
             Wheel(Aqua,0,0,0,2.87f,.03f,80);
             var wave=Assemble("Pressure wave",world,p);
@@ -406,7 +421,8 @@ namespace Skyport
         // clock and the six-second vulnerability window stay frozen for this cut.
         void BeginCut()
         {
-            cut=.92f;
+            cut=CutLength;
+            ClearShots();
             tableau=new GameObject("Synchronized breach").transform;
             tableau.SetParent(world,false);
             foreach(var tape in history) tape.actor.gameObject.SetActive(false);
@@ -421,29 +437,19 @@ namespace Skyport
                 Vector3 start=actor.TransformPoint(.27f,1.33f,1.25f);
                 Vector3 delta=Anchor(i)-start;
                 var glow=live?Lamp:Aqua;
-                Box(glow,0,0,0,.105f,.105f,delta.magnitude);
+                Box(glow,0,0,0,.11f,.11f,delta.magnitude);
                 Assemble("Crossfire",tableau,start+delta*.5f).transform.forward=delta;
-                Wheel(glow,0,0,0,2.28f,.18f);
-                Assemble("Broken seal",tableau,Anchor(i)-Vector3.forward);
+                var impact=Anchor(i)-Vector3.forward*2.2f;
+                arcs[i]=Wave(tableau,impact,glow,12);
+                Wheel(glow,0,0,0,2.28f,.14f);
+                charges[i]=Assemble("Broken seal",tableau,impact).transform;
                 for(int j=0;j<28;j++)
                 {
                     float a=j*2.4f,r=2.7f+(j%5)*.25f;
                     Box(glow,Mathf.Cos(a)*r,Mathf.Sin(a)*r,-1,.15f+.23f*(j%4),.06f,.16f,0,a*Mathf.Rad2Deg);
                 }
-                Assemble("Shards",tableau,Anchor(i));
+                fractures[i]=Assemble("Shards",tableau,impact).transform;
             }
-        }
-
-        void RenderCut()
-        {
-            Vector3 a=hits[0].eye,b=hits[1].eye;
-            float back=Mathf.Max(12,Mathf.Max(-a.x,b.x)*2.6f/view.aspect);
-            view.fieldOfView=49;
-            view.transform.position=new Vector3(0,5.2f,Mathf.Min(a.z,b.z)-back-cut*2);
-            view.transform.LookAt(new Vector3(0,3,-3));
-            float height=920*Mathf.Tan(24.5f*Mathf.Deg2Rad);
-            cloudLayer.localScale=new Vector3(height*view.aspect,height,1);
-            ring.localRotation=Quaternion.Euler(0,0,cut*70);
         }
 
         void RenderBattle(float dt)

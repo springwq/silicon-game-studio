@@ -106,6 +106,7 @@ namespace Skyport
         {
             foreach(var effect in effects) if(effect) Destroy(effect);
             effects.Clear();
+            ClearShots();
             if(tableau) Destroy(tableau.gameObject);
             cut=0;
             ResetRaid();
@@ -260,6 +261,7 @@ namespace Skyport
             }
             if(c.rewind && elapsed>.45f && Round<3) { Rewind(); return; }
             elapsed+=dt;
+            ClearShots(false);
             if(elapsed>=endAt) { Rewind(); return; }
             if(queuedDash.HasValue)
             {
