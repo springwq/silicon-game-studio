@@ -53,6 +53,15 @@ namespace Skyport
         float strikeAt, hintUntil;
         string hint;
         int hp, ammo, core;
+        int coreHits, coreAttempts, sensitivity;
+        float priorTime, clearAt, impactFlash;
+        bool echoImpact;
+        float MouseGain => .5f+.25f*sensitivity;
+        void AdjustMouse(int direction)
+        {
+            sensitivity=Mathf.Clamp(sensitivity+direction,0,6);
+            PlayerPrefs.SetInt("mouseStep",sensitivity);
+        }
         bool qa, sight, waitForRelease;
         double lastFrame;
         static bool Firing => Input.GetMouseButton(0) || Input.GetKey(KeyCode.Space);
@@ -70,6 +79,7 @@ namespace Skyport
                 lastFrame=Time.realtimeSinceStartupAsDouble;
             }
             if(next==Stage.Paused) queuedDash=null;
+            if(next==Stage.Victory) clearAt=Time.unscaledTime;
             stage=next;
             if(observe) Trace(next.ToString());
             bool lockMouse=stage==Stage.Playing && !qa;
@@ -83,6 +93,8 @@ namespace Skyport
             if (world) Destroy(world.gameObject);
             if (rifle) Destroy(rifle.gameObject);
             world=new GameObject("Skyport").transform;
+            priorTime=0;
+            coreHits=coreAttempts=0;
             history.Clear();
             BuildPort();
             NewLoop();
@@ -105,6 +117,7 @@ namespace Skyport
             }
             contact[0]=contact[1]=-10;
             owner[0]=owner[1]=-1;
+            impactFlash=0;
             elapsed=yaw=shieldUntil=damageFlash=recoil=hit=rate=reload=dash=stride=hintUntil=0;
             pitch=-7;
             eye=new Vector3(0,1.72f,-12);
@@ -127,6 +140,7 @@ namespace Skyport
                 Trace("defeat");
                 return;
             }
+            priorTime+=elapsed;
             recording.actor=Ghost();
             history.Add(recording);
             NewLoop();
@@ -178,6 +192,11 @@ namespace Skyport
                 SetStage(stage==Stage.Paused ? Stage.Playing : Stage.Paused);
                 return;
             }
+            if(stage==Stage.Paused)
+            {
+                if(Input.GetKeyDown(KeyCode.Minus)) AdjustMouse(-1);
+                if(Input.GetKeyDown(KeyCode.Equals)) AdjustMouse(1);
+            }
             if(stage!=Stage.Playing) return;
             double now=Time.realtimeSinceStartupAsDouble;
             if(!Application.isFocused || Cursor.lockState!=CursorLockMode.Locked || now-lastFrame>1)
@@ -194,7 +213,7 @@ namespace Skyport
             if(observe) mouseTravel+=mouse.magnitude;
             var c=new Controls {
                 move=new Vector2(Axis(KeyCode.D,KeyCode.A),Axis(KeyCode.W,KeyCode.S)),
-                look=mouse*(zoom?1.1f:2.1f)+arrows*dt*(zoom?22:55),
+                look=mouse*MouseGain*(zoom?1.1f:2.1f)+arrows*dt*(zoom?22:55),
                 shoot=Firing && !waitForRelease, dash=Input.GetKeyDown(KeyCode.LeftShift),
                 rewind=Input.GetKeyDown(KeyCode.E), reload=Input.GetKeyDown(KeyCode.R), zoom=zoom
             };
@@ -245,6 +264,7 @@ namespace Skyport
             eye.x=Mathf.Clamp(eye.x,-14,14);
             eye.z=Mathf.Clamp(eye.z,-17,2);
             if(reflecting && Threatened) reflecting=false;
+            impactFlash=Mathf.Max(0,impactFlash-dt);
             hit=Mathf.Max(0,hit-dt);
             recoil=Mathf.Max(0,recoil-dt*9);
             damageFlash=Mathf.Max(0,damageFlash-dt*2);
@@ -307,7 +327,23 @@ namespace Skyport
             Vector3 muzzle=f.eye+right*(live?.21f:.34f)-Vector3.up*.17f+f.direction*.85f;
             Beam(muzzle,end,live?Lamp:Aqua);
             Tone(live?Cue.Rifle:Cue.Echo);
-            if(observe || qa) TraceShot(source,target);
+            bool damage=target==2 && Exposed && !counter;
+            if(Exposed && !counter && live)
+            {
+                coreAttempts++;
+                if(!damage && !echoImpact) impactFlash=0;
+            }
+            int before=core;
+            if(damage)
+            {
+                core--;
+                if(live) coreHits++;
+                echoImpact=!live;
+                impactFlash=.095f;
+                markers++;
+                Tone(Cue.Impact);
+            }
+            if(observe || qa) TraceShot(source,target,before-core);
             if(target<0 || counter) return;
             if(target==2)
             {
@@ -316,8 +352,7 @@ namespace Skyport
                     if(live) Hint(L("先同步击中两翼","SYNC BOTH WINGS FIRST"));
                     return;
                 }
-                if(live) { hit=.12f; Tone(Cue.Impact); }
-                core--;
+
                 if(core==0)
                 {
                     Burst(Anchor(2),5);

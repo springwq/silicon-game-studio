@@ -110,17 +110,22 @@ namespace Skyport
         void Tone(Cue cue)
         {
             if(cue==Cue.Rewind) breakdown=.68f;
+            if(cue==Cue.Impact) impactRequests++;
+            if(probe && !fastForward && (cue==Cue.Rewind || cue==Cue.Sync || cue==Cue.Incoming ||
+                cue==Cue.Reflect || cue==Cue.Clear || (!musicOn && cue==Cue.Rifle))) TraceMix(cue.ToString());
             if(qa && (!probe || fastForward)) return;
             float gain=cue switch {
                 Cue.Echo=>.095f,Cue.Rifle=>.32f,Cue.Link or Cue.Impact=>.16f,
                 Cue.Reload=>.18f,Cue.Clear or Cue.Reflect=>.44f,_=>.34f };
             speaker.PlayOneShot(sounds[(int)cue],gain);
+            if(cue==Cue.Impact) impactPlayed++;
         }
 
         void ToggleScore()
         {
             musicOn=!musicOn;
-            PlayerPrefs.SetInt("score",musicOn?1:0);
+            if(!qa) PlayerPrefs.SetInt("score",musicOn?1:0);
+            if(observe) Trace(musicOn?"music-on":"music-off");
         }
         void ScoreButton(float x,float y)
         {
@@ -141,19 +146,29 @@ namespace Skyport
                 var source=stems[i];
                 source.volume=Mathf.MoveTowards(source.volume,mute?0:gain,dt*(mute?4:1.6f));
             }
+            if(probe && !fastForward)
+            {
+                string layer=mute?"muted":intense?"rush":active?"drive":stage==Stage.Menu?"menu":"horizon";
+                if(layer!=lastLayer || Time.unscaledTime>=mixNext)
+                {
+                    lastLayer=layer;
+                    TraceMix(layer);
+                    mixNext=Time.unscaledTime+.15f;
+                }
+            }
         }
 
         // "Wake Vector" — 16 bars at 128 BPM. Each layer runs on the same
         // sample clock. Release tails wrap into bar one, including delay taps.
         sealed class Soundtrack
         {
-            const int Rate=24000, Frames=Rate*30;
+            const int Rate=48000, Frames=Rate*30;
             readonly float[] air=new float[Frames*2], drive=new float[Frames*2], rush=new float[Frames*2];
             readonly System.Random rng=new System.Random(873);
             enum Voice { Pad, Bell, Bass, Kick, Snare, Hat, Pluck }
             void Play(float[] track,Voice voice,int step,int key,float length,float gain,float pan=0)
             {
-                int start=step*5625/2, count=(int)(length*Rate);
+                int start=step*5625, count=(int)(length*Rate);
                 float hz=440*Mathf.Pow(2,(key-69)/12f);
                 float left=gain*(1-pan),right=gain*(1+pan),smooth=0;
                 for(int n=0;n<count;n++)

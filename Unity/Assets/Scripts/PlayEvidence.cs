@@ -8,7 +8,15 @@ namespace Skyport
     {
         bool observe;
         MixProbe probe;
-        float mouseTravel;
+        float mouseTravel, mixNext;
+        string lastLayer;
+        int impactRequests,impactPlayed,markers;
+        void TraceMix(string label)
+        {
+            string row=FormattableString.Invariant(
+                $"{probe.Position},{label},{stage},{Round},{elapsed:F3},{stems[0].volume:F3},{stems[1].volume:F3},{stems[2].volume:F3},{stems[0].timeSamples}");
+            File.AppendAllText(Path.Combine(evidence,"mix.csv"),row+"\n");
+        }
 
         // This opt-in mode runs the ordinary input path. Only the game state
         // and game-rendered frames are saved. It does not direct the player.
@@ -26,10 +34,14 @@ namespace Skyport
             Trace("menu");
         }
 
-        void TraceShot(int source,int target)
+        int lastRequests,lastPlayed,lastMarkers;
+        void TraceShot(int source,int target,int damage)
         {
             string line=FormattableString.Invariant(
-                $"{{\"round\":{Round},\"source\":{source+1},\"time\":{elapsed:F3},\"target\":{target},\"damage\":{(target==2 && Exposed && !counter?1:0)},\"mouseTravel\":{mouseTravel:F2},\"yaw\":{yaw:F2},\"pitch\":{pitch:F2}")+"}";
+                $"{{\"round\":{Round},\"source\":{source+1},\"time\":{elapsed:F3},\"target\":{target},\"damage\":{damage},\"marker\":{markers-lastMarkers},\"impactCue\":{impactRequests-lastRequests},\"played\":{impactPlayed-lastPlayed},\"exposed\":{(Exposed?1:0)},\"frame\":{Time.frameCount},\"mouseTravel\":{mouseTravel:F2},\"yaw\":{yaw:F2},\"pitch\":{pitch:F2}")+"}";
+            lastRequests=impactRequests;
+            lastPlayed=impactPlayed;
+            lastMarkers=markers;
             File.AppendAllText(Path.Combine(evidence,"shots.jsonl"),line+"\n");
         }
 
@@ -82,6 +94,7 @@ namespace Skyport
         float[] pcm;
         int channels;
         volatile int written;
+        public int Position => written/Math.Max(1,channels);
         void Awake() => pcm=new float[AudioSettings.outputSampleRate*2*60];
         void OnAudioFilterRead(float[] data,int count)
         {

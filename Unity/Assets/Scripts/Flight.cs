@@ -10,9 +10,46 @@ namespace Skyport
             Text(new Rect(x-w/2,y-17,w,34),value,size,c,TextAnchor.MiddleCenter);
         }
 
+        void Stroke(Rect rect,Color color)
+        {
+            Panel(new Rect(rect.x-1.6f,rect.y-1.6f,rect.width+3.2f,rect.height+3.2f),Ink);
+            Panel(rect,color);
+        }
+
+        void Reticle(float x,float y,float flash)
+        {
+            Color color=hit>0?Gold:Color.white;
+            float gap=12+recoil*4;
+            for(int s=-1;s<=1;s+=2)
+            {
+                Stroke(new Rect(x+s*gap-4,y-1,8,2),color);
+                Stroke(new Rect(x-1,y+s*gap-4,2,8),color);
+            }
+            Stroke(new Rect(x-2,y-2,4,4),color);
+            if(flash<=0) return;
+            var saved=GUI.matrix;
+            // Rotate in the same scaled HUD space as the sight, including
+            // non-16:9 windows. A screen-space pivot drifts on Retina displays.
+            var pivot=new Vector3(x,y,0);
+            GUI.matrix=saved*Matrix4x4.TRS(pivot,Quaternion.Euler(0,0,45),Vector3.one)
+                *Matrix4x4.Translate(-pivot);
+            float spread=20+flash*62;
+            for(int s=-1;s<=1;s+=2)
+            {
+                Stroke(new Rect(x+s*spread-6,y-2,12,4),echoImpact?Ice:Gold);
+                Stroke(new Rect(x-2,y+s*spread-6,4,12),echoImpact?Ice:Gold);
+            }
+            GUI.matrix=saved;
+        }
+
         void FlightHud(float w,float h)
         {
             float cx=w/2, cy=h/2;
+            if(stage==Stage.Victory && Time.unscaledTime-clearAt<.20f)
+            {
+                Reticle(cx,cy,.095f);
+                return;
+            }
             if(stage!=Stage.Playing)
             {
                 Panel(new Rect(0,0,w,h),new Color(.01f,.03f,.08f,.8f));
@@ -20,7 +57,9 @@ namespace Skyport
                 ScoreButton(w-202,30);
                 string title=paused?L("暂停","PAUSED"):stage==Stage.Victory?L("封锁解除","SKYPORT CLEAR"):L("回溯耗尽","OUT OF TIME");
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
-                Text(new Rect(0,cy-63,w,42),L("第 ","LOOP ")+Round+"  /  3     ·     "+elapsed.ToString("0.00")+" s",20,Ice,TextAnchor.MiddleCenter);
+                string stats=L("第 ","LOOP ")+Round+"  /  3     ·     "+(priorTime+elapsed).ToString("0.00")+" s";
+                if(coreAttempts>0) stats+=L("     ·     核心命中 ","     ·     CORE HITS ")+coreHits+" / "+coreAttempts;
+                Text(new Rect(0,cy-63,w,42),stats,20,Ice,TextAnchor.MiddleCenter);
                 if(Button(new Rect(cx-150,cy+10,300,52),paused?L("继续","RESUME"):L("再次挑战","PLAY AGAIN"),true))
                 {
                     if(paused) SetStage(Stage.Playing); else Deploy(storm);
@@ -28,7 +67,14 @@ namespace Skyport
                 bool offerStorm=stage==Stage.Victory && !storm;
                 if(offerStorm && Button(new Rect(cx-150,cy+75,300,52),L("2   风暴试炼","2   STORM TRIAL"))) Deploy(true);
                 if(Button(new Rect(cx-150,cy+(offerStorm?140:75),300,52),L("M   返回主菜单","M   MAIN MENU"))) ReturnToMenu();
-                if(paused) Text(new Rect(0,cy+141,w,40),L("方向键瞄准   /   空格开火","ARROWS TO AIM   /   SPACE TO FIRE"),16,Ice,TextAnchor.MiddleCenter);
+                if(paused)
+                {
+                    if(Button(new Rect(cx-150,cy+145,44,40),"-")) AdjustMouse(-1);
+                    if(Button(new Rect(cx+106,cy+145,44,40),"+")) AdjustMouse(1);
+                    Text(new Rect(cx-104,cy+145,208,40),L("鼠标灵敏度  ","MOUSE  ")+(MouseGain*100)+"%",18,Color.white,TextAnchor.MiddleCenter);
+                    Text(new Rect(0,cy+197,w,36),L("WASD 移动    Shift 冲刺    E 回溯    R 换弹","WASD MOVE    SHIFT DASH    E REWIND    R RELOAD"),16,Ice,TextAnchor.MiddleCenter);
+                    Text(new Rect(0,cy+231,w,36),L("左键或空格射击    右键放大    方向键瞄准","LMB / SPACE FIRE    RMB ZOOM    ARROWS AIM"),16,Ice,TextAnchor.MiddleCenter);
+                }
                 return;
             }
             if(cut>0)
@@ -92,32 +138,26 @@ namespace Skyport
                 float fraction=Mathf.Clamp01((strikeAt-elapsed)/1.35f);
                 Panel(new Rect(cx-180,106,360,7),Ink);
                 bool ready=unsafeZone && dash<=0 && strikeAt-elapsed<=ReflectWindow;
-                if(ready) goal=L("现在按 Shift    /    反射轰击","SHIFT NOW    /    REFLECT");
+                if(ready) goal=null;
                 if(reflecting && !unsafeZone) goal=L("保持圈外    /    反射就绪","STAY CLEAR    /    REFLECT ARMED");
                 Panel(new Rect(cx-180,106,360*fraction,7),unsafeZone?(ready?Gold:Red):Ice);
                 Panel(new Rect(cx-180,116,360*ReflectWindow/1.35f,3),Gold);
                 if(ready) Label(cx,cy+72,236,L("Shift   反射","SHIFT   REFLECT"),Gold,23);
                 if(unsafeZone)
                 {
-                    Panel(new Rect(0,0,9,h),Red);
-                    Panel(new Rect(w-9,0,9,h),Red);
+                    Panel(new Rect(0,0,9,h),ready?Gold:Red);
+                    Panel(new Rect(w-9,0,9,h),ready?Gold:Red);
                 }
             }
             if(elapsed<reflectUntil) Label(cx,cy+82,338,L("完美反射    -4    弹匣补满","REFLECT    -4    MAG REFILLED"),Gold,19);
-            Label(cx,h-105,500,goal,Gold,18);
+            if(goal!=null) Label(cx,Round==1?h-105:h-64,500,goal,Gold,18);
             Panel(new Rect(32,h-93,174,55),Ink);
             Text(new Rect(46,h-89,156,44),L("飞隼","KESTREL"),21,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(32+i*59,h-41,55,6),hp>i?Ice:Steel);
             if(Exposed) Label(w-121,h-105,178,L("核心  ","CORE  ")+core+" / "+Armour,Gold);
             Label(w-121,h-62,178,reload>0?L("换弹","RELOADING"):ammo+"  /  "+Clip,Color.white,22);
-            Label(cx,h-56,548,L("WASD 移动    左键 射击    右键 瞄准    R 换弹    Esc 暂停","WASD MOVE    LMB FIRE    RMB AIM    R RELOAD    ESC PAUSE"),Color.white,15);
-            Color dot=hit>0?Gold:Color.white;
-            for(int s=-1;s<=1;s+=2)
-            {
-                Panel(new Rect(cx+s*(11+recoil*5)-4,cy-1,8,2),dot);
-                Panel(new Rect(cx-1,cy+s*(11+recoil*5)-4,2,8),dot);
-            }
-            Panel(new Rect(cx-2,cy-2,4,4),dot);
+            if(Round==1) Label(cx,h-56,548,L("WASD 移动    左键 射击    右键 瞄准    R 换弹    Esc 暂停","WASD MOVE    LMB FIRE    RMB AIM    R RELOAD    ESC PAUSE"),Color.white,15);
+            Reticle(cx,cy,impactFlash);
         }
     }
 }

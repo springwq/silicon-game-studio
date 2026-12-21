@@ -14,8 +14,14 @@ namespace Skyport
             string line=FormattableString.Invariant(
                 $"{{\"action\":\"{action}\",\"round\":{Round},\"time\":{elapsed:F3},\"hp\":{hp},\"core\":{core},\"ammo\":{ammo},\"shieldOpen\":{(Exposed?"true":"false")}}}");
             File.AppendAllText(Path.Combine(evidence,"route.jsonl"),line+"\n");
+            if(observe && action=="victory") StartCoroutine(ResultFrame());
             if(observe && action!="blur" && action!="focus")
                 StartCoroutine(Frame($"{Time.frameCount}-{action}"));
+        }
+        IEnumerator ResultFrame()
+        {
+            yield return new WaitForSecondsRealtime(.25f);
+            if(stage==Stage.Victory) yield return Frame($"{Time.frameCount}-results");
         }
         IEnumerator Frame(string name)
         {
@@ -41,6 +47,7 @@ namespace Skyport
             {
                 probe=view.gameObject.AddComponent<MixProbe>();
                 musicOn=true;
+                File.WriteAllText(Path.Combine(evidence,"mix.csv"),"sample,event,stage,round,elapsed,horizon,drive,rush,stemSample\n");
             }
             bool initialLanguage=english;
             if(!ExportCues()) { Debug.LogError("Sound export failed"); Application.Quit(2); yield break; }
@@ -50,10 +57,10 @@ namespace Skyport
             {
                 yield return new WaitForSecondsRealtime(2);
                 if(stems[0].volume<.31f || stems[1].volume>0) { Application.Quit(3); yield break; }
-                musicOn=false;
+                ToggleScore();
                 yield return new WaitForSecondsRealtime(.4f);
                 if(stems[0].volume>0) { Application.Quit(4); yield break; }
-                musicOn=true;
+                ToggleScore();
             }
             english=!initialLanguage;
             yield return Frame("menu-alt");
@@ -84,15 +91,23 @@ namespace Skyport
                 yield return null;
             }
             ok &= stage==Stage.Victory && snapped && core==0 && history.Count==1;
+            yield return Frame("finisher");
+            yield return new WaitForSecondsRealtime(.24f);
             yield return Frame("end");
             english=!initialLanguage;
             yield return Frame("end-alt");
             english=initialLanguage;
             Deploy();
-            ok &= history.Count==0 && hp==3 && ammo==Clip && core==Armour && !Exposed;
+            ok &= history.Count==0 && hp==3 && ammo==Clip && core==Armour && !Exposed && coreAttempts==0 && coreHits==0 && priorTime==0;
             SetStage(Stage.Paused);
             Step(new Controls {shoot=true},.1f);
             ok &= elapsed==0 && ammo==Clip;
+            yield return Frame("paused");
+            if(probe)
+            {
+                yield return new WaitForSecondsRealtime(.33f);
+                ok &= stems[0].volume==0 && stems[1].volume==0 && stems[2].volume==0;
+            }
             SetStage(Stage.Playing);
             Trace("restart");
             yield return Frame("restart");
@@ -134,7 +149,7 @@ namespace Skyport
                 yield return null;
             }
             Step(new Controls{rewind=true},.01f);
-            bool warned=false,escaped=false;
+            bool warned=false,escaped=false,marked=false;
             while(stage==Stage.Playing && Round==2 && elapsed<10)
             {
                 var command=Track(counter || Exposed?2:1,counter || Exposed?0:eye.x<7?1:0,!counter && elapsed>1.23f);
@@ -146,6 +161,12 @@ namespace Skyport
                         warned=true;
                         yield return Frame("counter");
                     }
+                    if(probe && hp==3 && musicOn) ToggleScore();
+                    if(probe && hp==2 && !musicOn && danger.gameObject.activeSelf)
+                    {
+                        ok &= stems[0].volume==0 && stems[1].volume==0 && stems[2].volume==0;
+                        ToggleScore();
+                    }
                     if(hp==2 && danger.gameObject.activeSelf && Threatened)
                     {
                         command.move=Vector2.left;
@@ -154,6 +175,12 @@ namespace Skyport
                 }
                 Step(command,Mathf.Min(.05f,Time.deltaTime));
                 if(counter) ok &= !Exposed && core==Armour;
+                if(!marked && coreHits==1)
+                {
+                    marked=true;
+                    ok &= impactFlash>0;
+                    yield return Frame("impact");
+                }
                 if(Exposed && !escaped)
                 {
                     escaped=hp==2;
@@ -161,7 +188,8 @@ namespace Skyport
                 }
                 yield return null;
             }
-            ok &= warned && escaped && stage==Stage.Victory && hp==2 && core==0;
+            ok &= warned && escaped && marked && stage==Stage.Victory && hp==2 && core==0 && coreHits==16;
+            yield return new WaitForSecondsRealtime(.24f);
             yield return Frame("storm-end");
             english=!initialLanguage;
             yield return Frame("storm-end-alt");
@@ -216,12 +244,19 @@ namespace Skyport
             }
             ok &= timed && Exposed && hp==3 && core==12 && ammo==Clip && reload<=0;
             yield return Frame("perfect");
+            // A deliberate miss on the exposed core must cost one round,
+            // register in the denominator and produce no damage feedback.
+            Step(new Controls {shoot=true,look=new Vector2(0,32)},1f/60);
+            ok &= coreAttempts==1 && coreHits==0 && core==12 && impactFlash==0;
+            yield return Frame("miss");
             for(int i=0;i<160 && stage==Stage.Playing;i++)
             {
                 Step(Track(2,0,true),1f/60);
                 if(probe) yield return new WaitForSecondsRealtime(1f/60);
             }
-            ok &= stage==Stage.Victory && core==0 && hp==3;
+            ok &= stage==Stage.Victory && core==0 && hp==3 && coreHits==12 && coreAttempts==13;
+            ok &= markers==40 && impactRequests==40;
+            if(probe) ok &= impactPlayed==40 && GetComponents<AudioSource>().Length==4;
             if(probe)
             {
                 yield return new WaitForSecondsRealtime(1.64f);

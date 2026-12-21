@@ -42,6 +42,7 @@ namespace Skyport
             view.nearClipPlane = .04f;
             view.farClipPlane = 600;
             Application.targetFrameRate = 90;
+            sensitivity=Mathf.Clamp(PlayerPrefs.GetInt("mouseStep",2),0,6);
             PrepareAudio();
             cover = Illustration("kestrel");
             type = Resources.Load<Font>("SkyportSans");
