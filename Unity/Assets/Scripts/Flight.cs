@@ -52,12 +52,8 @@ namespace Skyport
                 }
                 bool offerStorm=stage==Stage.Victory && !storm;
                 if(offerStorm && Button(new Rect(cx-150,cy+75,300,52),L("2   风暴试炼","2   STORM TRIAL"))) Deploy(true);
-                if(Button(new Rect(cx-150,cy+(offerStorm?140:75),300,52),L("返回主菜单","MAIN MENU")))
-                {
-                    Destroy(world.gameObject);
-                    Destroy(rifle.gameObject);
-                    SetStage(Stage.Menu);
-                }
+                if(Button(new Rect(cx-150,cy+(offerStorm?140:75),300,52),L("M   返回主菜单","M   MAIN MENU"))) ReturnToMenu();
+                if(paused) Text(new Rect(0,cy+141,w,40),L("方向键瞄准   /   空格开火","ARROWS TO AIM   /   SPACE TO FIRE"),16,Ice,TextAnchor.MiddleCenter);
                 return;
             }
             if(cut>0)
@@ -131,6 +127,7 @@ namespace Skyport
             Panel(new Rect(32,h-93,174,55),Ink);
             Text(new Rect(46,h-89,156,44),L("飞隼","KESTREL"),21,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(32+i*59,h-41,55,6),hp>i?Ice:Steel);
+            if(Exposed) Label(w-121,h-105,178,L("核心  ","CORE  ")+core+" / "+Armour,Gold);
             Label(w-121,h-62,178,reload>0?L("换弹","RELOADING"):ammo+"  /  "+Clip,Color.white,22);
             Label(cx,h-56,548,L("WASD 移动    左键 射击    右键 瞄准    R 换弹    Esc 暂停","WASD MOVE    LMB FIRE    RMB AIM    R RELOAD    ESC PAUSE"),Color.white,15);
             Color dot=hit>0?Gold:Color.white;

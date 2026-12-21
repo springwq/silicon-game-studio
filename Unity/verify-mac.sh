@@ -35,6 +35,7 @@ if grep -Ei 'exception|error|unable to load font|can.t generate mesh' "$log"; th
 test -s "$FRONTLINE_QA/menu.png"
 if [[ "$mode" == crossfire ]]; then
   for frame in start left sync end restart defeat storm counter exposed storm-end; do test -s "$FRONTLINE_QA/$frame.png"; done
+  for cue in rifle sync clear rewind-dash echo incoming; do test -s "$FRONTLINE_QA/$cue.wav"; done
   grep -q '"action":"victory"' "$FRONTLINE_QA/route.jsonl"
   grep -q '"action":"restart"' "$FRONTLINE_QA/route.jsonl"
 fi

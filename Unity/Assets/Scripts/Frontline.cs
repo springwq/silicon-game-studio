@@ -52,7 +52,9 @@ namespace Skyport
                 gradient.SetPixel(i, 0, new Color(.02f,.055f,.12f, Mathf.SmoothStep(.93f, 0, i / 172f)));
             gradient.Apply();
             Debug.Log($"FRONTLINE BOOT {Application.version} {SystemInfo.graphicsDeviceType} {Screen.width}x{Screen.height}");
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-crossfire") >= 0)
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-input") >= 0)
+                ObserveInput();
+            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-crossfire") >= 0)
                 StartCoroutine(CrossfireRun());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-boot") >= 0)
             {
@@ -98,6 +100,12 @@ namespace Skyport
             return GUI.Button(box, GUIContent.none, GUIStyle.none);
         }
 
+        void SwitchLanguage()
+        {
+            english=!english;
+            PlayerPrefs.SetInt("english",english?1:0);
+        }
+
         void OnGUI()
         {
             float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
@@ -113,11 +121,7 @@ namespace Skyport
             Text(new Rect(x, y-8, 550, 40), L("云  端  港     /     0 1", "S K Y P O R T    /    0 1"), 17, Ice);
             Text(new Rect(x-5, y+18, 630, 120), L("交叉火力", "CROSSFIRE"), 87, Color.white);
             Text(new Rect(x, y+136, 580, 46), L("回到 18 秒前，和自己并肩作战。", "Rewind 18 seconds. Fight beside yourself."), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
-            if (Button(new Rect(w-156,30,102,42), L("EN", "中文"), false, 16))
-            {
-                english = !english;
-                PlayerPrefs.SetInt("english", english ? 1 : 0);
-            }
+            if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();
             if (Button(new Rect(x,h-210,320,63), L("进入战场    →","DEPLOY    →"),true,25)) Deploy();
             if (Button(new Rect(x,h-133,199,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);
             if (Button(new Rect(x+212,h-133,108,50), L("退出", "QUIT"))) Application.Quit();

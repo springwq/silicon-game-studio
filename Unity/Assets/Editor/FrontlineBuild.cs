@@ -28,7 +28,7 @@ public static class FrontlineBuild
 
         PlayerSettings.companyName = "Skyport";
         PlayerSettings.productName = "Frontline";
-        PlayerSettings.bundleVersion = "0.7.1";
+        PlayerSettings.bundleVersion = "0.7.2";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.springwq.frontline.unity");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         PlayerSettings.fullScreenMode = FullScreenMode.Windowed;

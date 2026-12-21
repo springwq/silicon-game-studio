@@ -51,14 +51,25 @@ namespace Skyport
         float strikeAt, hintUntil;
         string hint;
         int hp, ammo, core;
-        bool qa, sight;
+        bool qa, sight, waitForRelease;
+        double lastFrame;
+        static bool Firing => Input.GetMouseButton(0) || Input.GetKey(KeyCode.Space);
+        static int Axis(KeyCode positive,KeyCode negative) =>
+            (Input.GetKey(positive)?1:0)-(Input.GetKey(negative)?1:0);
         bool Exposed => elapsed<shieldUntil;
         int Round => history.Count+1;
         Vector3 Aim => Quaternion.Euler(pitch,yaw,0)*Vector3.forward;
 
         void SetStage(Stage next)
         {
+            if(next==Stage.Playing)
+            {
+                waitForRelease=!qa && stage!=Stage.Playing && Firing;
+                lastFrame=Time.realtimeSinceStartupAsDouble;
+            }
+            if(next==Stage.Paused) queuedDash=null;
             stage=next;
+            if(observe) Trace(next.ToString());
             bool lockMouse=stage==Stage.Playing && !qa;
             Cursor.lockState=lockMouse?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!lockMouse;
@@ -94,6 +105,7 @@ namespace Skyport
             elapsed=yaw=shieldUntil=damageFlash=recoil=hit=rate=reload=dash=stride=hintUntil=0;
             pitch=-7;
             eye=new Vector3(0,1.72f,-12);
+            mouseTravel=0;
             core=Armour;
             hp=3;
             ammo=Clip;
@@ -118,14 +130,39 @@ namespace Skyport
             Tone(3);
         }
 
+        void ReturnToMenu()
+        {
+            speaker.Stop();
+            Destroy(world.gameObject);
+            Destroy(rifle.gameObject);
+            SetStage(Stage.Menu);
+        }
+
+        void SuspendBattle()
+        {
+            if(!qa && stage==Stage.Playing) SetStage(Stage.Paused);
+        }
+
         void OnApplicationFocus(bool focused)
         {
-            if (!focused && stage==Stage.Playing && !qa) SetStage(Stage.Paused);
+            if(observe) Trace(focused?"focus":"blur");
+            if(!focused) SuspendBattle();
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if(paused) SuspendBattle();
         }
 
         void Update()
         {
             if(qa) return;
+            if(stage!=Stage.Menu && stage!=Stage.Playing && Input.GetKeyDown(KeyCode.M))
+            {
+                ReturnToMenu();
+                return;
+            }
+            if(stage==Stage.Menu && Input.GetKeyDown(KeyCode.L)) SwitchLanguage();
             if(stage==Stage.Menu || stage==Stage.Defeat || stage==Stage.Victory)
             {
                 if(Input.GetKeyDown(KeyCode.Return)) Deploy(stage!=Stage.Menu && storm);
@@ -138,15 +175,26 @@ namespace Skyport
                 return;
             }
             if(stage!=Stage.Playing) return;
-            if(Cursor.lockState!=CursorLockMode.Locked) { SetStage(Stage.Paused); return; }
+            double now=Time.realtimeSinceStartupAsDouble;
+            if(!Application.isFocused || Cursor.lockState!=CursorLockMode.Locked || now-lastFrame>1)
+            {
+                SuspendBattle();
+                return;
+            }
+            lastFrame=now;
+            if(!Firing) waitForRelease=false;
             bool zoom=Input.GetMouseButton(1);
+            float dt=Mathf.Min(.06f,Time.deltaTime);
+            var mouse=new Vector2(Input.GetAxisRaw("Mouse X"),-Input.GetAxisRaw("Mouse Y"));
+            var arrows=new Vector2(Axis(KeyCode.RightArrow,KeyCode.LeftArrow),Axis(KeyCode.DownArrow,KeyCode.UpArrow));
+            if(observe) mouseTravel+=mouse.magnitude;
             var c=new Controls {
-                move=new Vector2(Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical")),
-                look=new Vector2(Input.GetAxisRaw("Mouse X"),-Input.GetAxisRaw("Mouse Y"))*(zoom?1.1f:2.1f),
-                shoot=Input.GetMouseButton(0), dash=Input.GetKeyDown(KeyCode.LeftShift),
+                move=new Vector2(Axis(KeyCode.D,KeyCode.A),Axis(KeyCode.W,KeyCode.S)),
+                look=mouse*(zoom?1.1f:2.1f)+arrows*dt*(zoom?22:55),
+                shoot=Firing && !waitForRelease, dash=Input.GetKeyDown(KeyCode.LeftShift),
                 rewind=Input.GetKeyDown(KeyCode.E), reload=Input.GetKeyDown(KeyCode.R), zoom=zoom
             };
-            Step(c,Mathf.Min(.06f,Time.deltaTime));
+            Step(c,dt);
         }
 
         void Step(Controls c,float dt)
@@ -250,6 +298,7 @@ namespace Skyport
             Vector3 muzzle=f.eye+right*(live?.21f:.34f)-Vector3.up*.17f+f.direction*.85f;
             Beam(muzzle,end,live?Lamp:Aqua);
             Tone(live?0:4);
+            if(observe || qa) TraceShot(source,target);
             if(target<0 || counter) return;
             if(target==2)
             {

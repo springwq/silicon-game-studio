@@ -15,3 +15,9 @@ After a Mac build, run `bash Unity/verify-mac.sh crossfire`. The standalone play
 ### Storm trial
 
 Press 2 in the menu or after the first victory. The Warden flies a repeatable path. Shooting both locks triggers a counterattack at your location. Move three metres clear or dash with WASD and Shift, even during the cut. If hit, dodge the next counter. Once a strike misses, track the exposed core and land 16 shots in six seconds. Enter replays the current challenge. The offline replay also verifies damage during the counter, immunity before the dodge, movement during the exposed phase, a dash queued during the cut and a clean restart.
+
+### Input and audio checks
+
+L switches languages in the menu. M returns to the menu from pause or a result. The arrow keys aim and Space fires if a mouse is unavailable. The `crossfire` run exports individual mono PCM cues from the player's AudioClips, plus `shots.jsonl` with per-shot damage. This does not measure the output device.
+
+For an unscripted session, set `FRONTLINE_QA` to a new directory and launch the built player with `-qa-input`. Focus and ordinary controls remain active. This writes only game frames, battle events and aim/shot statistics to the local evidence directory. Without the flag normal play does not capture these files.

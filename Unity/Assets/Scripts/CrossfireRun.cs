@@ -10,10 +10,12 @@ namespace Skyport
         string evidence;
         void Trace(string action)
         {
-            if(!qa) return;
+            if(!qa && !observe) return;
             string line=FormattableString.Invariant(
                 $"{{\"action\":\"{action}\",\"round\":{Round},\"time\":{elapsed:F3},\"hp\":{hp},\"core\":{core},\"ammo\":{ammo},\"shieldOpen\":{(Exposed?"true":"false")}}}");
             File.AppendAllText(Path.Combine(evidence,"route.jsonl"),line+"\n");
+            if(observe && action!="blur" && action!="focus")
+                StartCoroutine(Frame($"{Time.frameCount}-{action}"));
         }
         IEnumerator Frame(string name)
         {
@@ -35,6 +37,7 @@ namespace Skyport
             evidence=Environment.GetEnvironmentVariable("FRONTLINE_QA");
             if (string.IsNullOrEmpty(evidence)) { Application.Quit(2); yield break; }
             Directory.CreateDirectory(evidence);
+            if(!ExportCues()) { Debug.LogError("Sound export failed"); Application.Quit(2); yield break; }
             yield return new WaitForSecondsRealtime(.45f);
             yield return Frame("menu");
             Deploy();
