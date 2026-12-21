@@ -29,3 +29,9 @@ The score loops every 16 bars at 128 BPM. The same local stereo layers run in sy
 Use `FRONTLINE_MIX=1 bash Unity/verify-mac.sh crossfire` to also capture Unity's own listener mix before device playback. The probe silences its output and never reads a microphone. Compare `mix.wav` with the three stereo stems and twelve mono cues. The regular game never attaches this probe.
 
 Use the pause screen's minus and plus controls to set mouse speed from 50% to 200%. The end card sums combat time across all loops, excluding freezes and pauses. Core hits count the player's hits and shots while the core was exposed, excluding reflections and echoes. Outlined gold and blue hit marks distinguish player and echo damage. When recording a mix, match `mix.csv` sample positions against `mix.wav` using the WAV sample rate. The three synchronized score layers run at 48 kHz.
+
+### Skyfall
+
+Press Enter or 3 for Skyfall, 1 for training or 2 for Storm. Clear three airborne jammers each loop. Each kill restores ammunition. Follow the side markers after the third jammer, hit one wing five times and press E. Record the opposite wing in sync with the echo, then use E again. Fight from the centre on the last loop. Hit the central seal while both echoes are linked. Dash clear, shoot the two escorts and finish the exposed Warden within twelve seconds. E can retake a missed recording before the counter starts.
+
+See `Assets/Harbor-Credits.txt` for the CC0 meshes and sound clips, original files and digests. The custom editor importer packs triangle surfaces into vertex-colored Unity meshes at build time. No asset download is required at runtime.

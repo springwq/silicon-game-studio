@@ -20,7 +20,7 @@ namespace Skyport
         }
         IEnumerator ResultFrame()
         {
-            yield return new WaitForSecondsRealtime(.25f);
+            yield return new WaitForSecondsRealtime(ClearDelay+.05f);
             if(stage==Stage.Victory) yield return Frame($"{Time.frameCount}-results");
         }
         IEnumerator Frame(string name)
@@ -266,6 +266,8 @@ namespace Skyport
             }
             Deploy();
             ok &= !storm && core==12 && Round==1 && !counter;
+            yield return RaidRun();
+            ok &= raidPassed;
             Debug.Log("FRONTLINE CROSSFIRE "+(ok?"OK":"FAILED"));
             Application.Quit(ok?0:1);
         }

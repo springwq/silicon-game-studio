@@ -28,7 +28,7 @@ public static class FrontlineBuild
 
         PlayerSettings.companyName = "Skyport";
         PlayerSettings.productName = "Frontline";
-        PlayerSettings.bundleVersion = "0.7.4";
+        PlayerSettings.bundleVersion = "0.8.0";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.springwq.frontline.unity");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
@@ -55,5 +55,6 @@ public sealed class FrontlineArt : BuildPlayerProcessor
         string root = Directory.GetParent(Application.dataPath).Parent.FullName;
         context.AddAdditionalPathToStreamingAssets(Path.Combine(root, "frontline/art"), "Skyport");
         context.AddAdditionalPathToStreamingAssets(Path.Combine(Application.dataPath, "OFL.txt"), "Skyport/OFL.txt");
+        context.AddAdditionalPathToStreamingAssets(Path.Combine(Application.dataPath, "Harbor-Credits.txt"), "Skyport/Harbor-Credits.txt");
     }
 }

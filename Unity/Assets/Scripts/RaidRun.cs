@@ -1,0 +1,101 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Skyport
+{
+    public sealed partial class Frontline
+    {
+        bool raidPassed;
+        Controls Approach(int lane)
+        {
+            float dir=lane==0?-1:lane==1?1:0;
+            bool strafe=dir!=0 && dir*eye.x<7;
+            Vector3 target=Jamming && InRange?PatrolAt(elapsed):Anchor(lane);
+            var v=Quaternion.LookRotation(target-eye).eulerAngles;
+            bool shooting=Jamming ? InRange && elapsed-patrolIndex*Interval>1.02f : elapsed>10.8f;
+            var c=new Controls {shoot=shooting,move=strafe?new Vector2(dir,0):Vector2.zero,
+                look=new Vector2(Mathf.Clamp(Mathf.DeltaAngle(yaw,v.y),-1.7f,1.7f),
+                                 Mathf.Clamp(Mathf.DeltaAngle(pitch,v.x),-1.7f,1.7f))};
+            if(danger.gameObject.activeSelf && Threatened && strikeAt-elapsed<.88f)
+            {
+                c.move=elapsed<6?Vector2.up:Vector2.down;
+                c.dash=elapsed<9;
+            }
+            return c;
+        }
+        IEnumerator RaidRun()
+        {
+            fastForward=true;
+            bool valid=true;
+            for(int kind=0;kind<3;kind++)
+            {
+                Deploy(true,true);
+                for(int j=0;j<1200 && stage==Stage.Playing && Round==1;j++)
+                {
+                    var c=kind==0 ? new Controls {shoot=true,move=Vector2.left} :
+                        kind==1 ? Approach(0) : Track(2,0,true);
+                    Step(c,1f/60);
+                    valid &= !counter && !Exposed;
+                }
+                if(kind==1)
+                {
+                    valid &= Round==2;
+                    for(int j=0;j<1200 && stage==Stage.Playing;j++) Step(default,1f/60);
+                }
+                valid &= stage==Stage.Defeat;
+                Trace(new[]{"fixed-aim-rejected","one-tape-rejected","stationary-rejected"}[kind]);
+                yield return null;
+            }
+            Deploy(true,true);
+            for(int i=0;i<50;i++) Step(default,1f/60);
+            Step(new Controls{rewind=true},1f/60);
+            valid &= Round==1 && elapsed==0;
+            yield return Frame("skyfall");
+            Deploy(true,true);
+            for(int side=0;side<2;side++)
+            {
+                for(int j=0;j<752 && stage==Stage.Playing && Round==side+1;j++)
+                {
+                    Step(Approach(side),1f/60);
+                    if(j==63 && side==0) yield return Frame("jammer");
+                    if(j==295 && side==1) yield return Frame("relay");
+                }
+                valid &= recording.bank==side && (side==0 || linked) && !counter;
+                yield return Frame(side==0?"arm":"pair");
+                Step(new Controls{rewind=true},1f/60);
+            }
+            valid &= Round==3;
+            for(int i=0;i<900 && !counter && stage==Stage.Playing;i++) Step(Approach(2),1f/60);
+            valid &= counter && cut>0 && owner[2]==2;
+            yield return Frame("triple");
+            for(int i=0;i<180 && !intercept;i++)
+            {
+                bool dodge=cut<=0 && counter && strikeAt-elapsed<.35f && Threatened;
+                Step(new Controls {move=dodge?Vector2.left:Vector2.zero,dash=dodge},1f/60);
+            }
+            valid &= intercept && !Exposed && hp==3 && core==12;
+            for(int i=0;i<28;i++) Step(Track(2,0,true),1f/60);
+            valid &= core==12 && hull[0]==EscortHP && hull[1]==EscortHP;
+            yield return Frame("escorts");
+            for(int i=0;i<250 && intercept;i++)
+            {
+                int target=hull[0]>0?0:1;
+                var v=Quaternion.LookRotation(EscortAt(target,elapsed)-eye).eulerAngles;
+                Step(new Controls {shoot=true,look=new Vector2(Mathf.Clamp(Mathf.DeltaAngle(yaw,v.y),-1.4f,1.4f),
+                    Mathf.Clamp(Mathf.DeltaAngle(pitch,v.x),-1.4f,1.4f))},1f/60);
+            }
+            valid &= Exposed && hull[0]+hull[1]==0;
+            yield return Frame("breach");
+            for(int i=0;i<280 && stage==Stage.Playing;i++) Step(Track(2,0,true),1f/60);
+            valid &= stage==Stage.Victory && core==0;
+            yield return new WaitForSecondsRealtime(.43f);
+            yield return Frame("blast");
+            yield return new WaitForSecondsRealtime(.77f);
+            yield return Frame("skyfall-end");
+            Debug.Log($"SKYFALL result={stage} valid={valid} active={priorTime+elapsed:F2}");
+            Deploy();
+            raidPassed=valid && !skyfall && !intercept && history.Count==0 && core==12;
+            fastForward=false;
+        }
+    }
+}

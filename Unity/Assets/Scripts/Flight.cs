@@ -42,12 +42,13 @@ namespace Skyport
             GUI.matrix=saved;
         }
 
+        float ClearDelay => skyfall?1.1f:.20f;
         void FlightHud(float w,float h)
         {
             float cx=w/2, cy=h/2;
-            if(stage==Stage.Victory && Time.unscaledTime-clearAt<.20f)
+            if(stage==Stage.Victory && Time.unscaledTime-clearAt<ClearDelay)
             {
-                Reticle(cx,cy,.095f);
+                if(Time.unscaledTime-clearAt<.17f) Reticle(cx,cy,.095f);
                 return;
             }
             if(stage!=Stage.Playing)
@@ -62,10 +63,11 @@ namespace Skyport
                 Text(new Rect(0,cy-63,w,42),stats,20,Ice,TextAnchor.MiddleCenter);
                 if(Button(new Rect(cx-150,cy+10,300,52),paused?L("继续","RESUME"):L("再次挑战","PLAY AGAIN"),true))
                 {
-                    if(paused) SetStage(Stage.Playing); else Deploy(storm);
+                    if(paused) SetStage(Stage.Playing); else Deploy(storm,skyfall);
                 }
-                bool offerStorm=stage==Stage.Victory && !storm;
-                if(offerStorm && Button(new Rect(cx-150,cy+75,300,52),L("2   风暴试炼","2   STORM TRIAL"))) Deploy(true);
+                bool offerStorm=stage==Stage.Victory && !skyfall;
+                if(offerStorm && storm && Button(new Rect(cx-150,cy+75,300,52),L("3   天穹决战","3   SKYFALL"))) Deploy(true,true);
+                if(offerStorm && !storm && Button(new Rect(cx-150,cy+75,300,52),L("2   风暴试炼","2   STORM TRIAL"))) Deploy(true);
                 if(Button(new Rect(cx-150,cy+(offerStorm?140:75),300,52),L("M   返回主菜单","M   MAIN MENU"))) ReturnToMenu();
                 if(paused)
                 {
@@ -81,8 +83,8 @@ namespace Skyport
             {
                 Panel(new Rect(0,0,w,68),Ink);
                 Panel(new Rect(0,h-68,w,68),Ink);
-                Text(new Rect(0,0,w,68),storm?L("双翼同步   /   反击来袭","CROSSFIRE   /   INCOMING"):L("双翼同步   /   护盾击破","CROSSFIRE   /   SHIELD DOWN"),26,Gold,TextAnchor.MiddleCenter);
-                for(int i=0;i<2;i++)
+                Text(new Rect(0,0,w,68),skyfall?L("三路同步   /   反击来袭","TRIPLE SYNC   /   INCOMING"):storm?L("双翼同步   /   反击来袭","CROSSFIRE   /   INCOMING"):L("双翼同步   /   护盾击破","CROSSFIRE   /   SHIELD DOWN"),26,Gold,TextAnchor.MiddleCenter);
+                for(int i=0;i<Seals;i++)
                 {
                     bool live=owner[i]==history.Count;
                     Vector3 p=view.WorldToScreenPoint(hits[i].eye+Vector3.up*.87f);
@@ -94,14 +96,16 @@ namespace Skyport
             }
             if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
             Panel(new Rect(30,28,200,56),Ink);
-            Text(new Rect(45,29,180,54),(storm?L("风暴  ","STORM  "):L("回溯  ","LOOP  "))+Round+"  /  3",22,Color.white);
+            Text(new Rect(45,29,180,54),(skyfall?L("决战  ","SKYFALL  "):storm?L("风暴  ","STORM  "):L("回溯  ","LOOP  "))+Round+"  /  3",22,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(30+i*67,82,64,4),i<Round?Ice:Steel);
             Panel(new Rect(cx-166,27,332,60),Ink);
-            Text(new Rect(cx-166,27,332,56),Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":counter?L("守卫   /   反击","WARDEN   /   COUNTER"):L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
+            Text(new Rect(cx-166,27,332,56),Jamming?L("空域封锁   ","JAMMERS   ")+patrolIndex+" / 3":intercept?L("拦截护航机","INTERCEPT"):Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":counter?L("守卫   /   反击","WARDEN   /   COUNTER"):L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
             Panel(new Rect(cx-166,81,332f*core/Armour,6),Exposed?Gold:Ice);
-            Label(w-115,53,164,(Limit-elapsed).ToString("00.0")+" s",Color.white,21);
+            Label(w-115,53,164,(endAt-elapsed).ToString("00.0")+" s",Color.white,21);
             float scale=Screen.height/h;
-            for(int i=0;i<3;i++)
+            bool raidGuide=skyfall && !counter && !Exposed;
+            if(raidGuide) RaidHud(w,h,scale);
+            for(int i=0;!raidGuide && i<3;i++)
             {
                 if(counter || Exposed!=(i==2)) continue;
                 var p=view.WorldToScreenPoint(Anchor(i));
@@ -150,7 +154,7 @@ namespace Skyport
                 }
             }
             if(elapsed<reflectUntil) Label(cx,cy+82,338,L("完美反射    -4    弹匣补满","REFLECT    -4    MAG REFILLED"),Gold,19);
-            if(goal!=null) Label(cx,Round==1?h-105:h-64,500,goal,Gold,18);
+            if(goal!=null && !raidGuide) Label(cx,Round==1?h-105:h-64,500,goal,Gold,18);
             Panel(new Rect(32,h-93,174,55),Ink);
             Text(new Rect(46,h-89,156,44),L("飞隼","KESTREL"),21,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(32+i*59,h-41,55,6),hp>i?Ice:Steel);

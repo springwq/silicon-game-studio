@@ -1,0 +1,90 @@
+using UnityEngine;
+
+namespace Skyport
+{
+    public sealed partial class Frontline
+    {
+        const int PatrolCount=3, PatrolHP=8;
+        const float Interval=4.4f;
+        int patrolIndex,patrolHealth;
+        Transform patrol;
+        float endAt;
+        bool Jamming => skyfall && patrolIndex<PatrolCount;
+        bool InRange => Jamming && elapsed>=patrolIndex*Interval;
+        Vector3 PatrolAt(float time)
+        {
+            float t=time-patrolIndex*Interval;
+            float side=(patrolIndex+Round)%2==1?-1:1;
+            return new Vector3(side*(6.3f*Mathf.Cos(t*1.13f)+2*Mathf.Sin(Round*2)),
+                7.3f+2.25f*Mathf.Sin(t*1.6f+patrolIndex*2),
+                4.5f+Mathf.Cos(t*1.85f));
+        }
+        void BuildPatrol()
+        {
+            patrol=new GameObject("Jammer").transform;
+            patrol.SetParent(world,false);
+            var hullModel=Craft("spaceCraft6",Vector3.zero,.27f,0);
+            hullModel.SetParent(patrol,false);
+            hullModel.localPosition=new Vector3(0,-.6f,3.2f);
+            Wheel(Ruby,0,0,.12f,1.43f,.115f);
+            for(int s=-1;s<=1;s+=2) Plate(Lamp,s*1.65f,0,0,.68f,.14f,.18f);
+            Plate(Navy,0,0,0,1.75f,1.75f,.27f,45);
+            Plate(Lamp,0,0,-.15f,1.24f,1.24f,.17f,45);
+            Plate(Pearl,0,0,-.28f,.54f,.54f,.12f,45);
+            Assemble("Jammer lens",patrol,Vector3.zero);
+        }
+        void RenderPatrol()
+        {
+            patrol.gameObject.SetActive(InRange);
+            if(!InRange) return;
+            patrol.localPosition=PatrolAt(elapsed);
+            patrol.localRotation=Quaternion.Euler(0,0,18*Mathf.Sin(elapsed*2.6f));
+        }
+        void PatrolShot(Sample f,int source,Vector3 muzzle)
+        {
+            float along=90;
+            bool connected=false;
+            if(InRange && f.direction.z>.01f)
+            {
+                var offset=PatrolAt(f.time)-f.eye;
+                float plane=offset.z/f.direction.z;
+                connected=plane>0 && (offset-f.direction*plane).sqrMagnitude<=1.54f*1.54f;
+                if(connected) along=plane;
+            }
+            Beam(muzzle,f.eye+f.direction*along,Lamp);
+            if(observe || qa) TraceShot(source,connected?5:-1,0);
+            if(!connected) return;
+            hit=.1f;
+            Tone(Cue.Link);
+            if(--patrolHealth>0) return;
+            Burst(PatrolAt(f.time),1.8f);
+            HullSound(true);
+            patrolIndex++;
+            patrolHealth=PatrolHP;
+            ammo=Clip;
+            reload=0;
+            Trace("jammer-"+patrolIndex);
+        }
+
+        void PatrolHud(float w,float h,float scale)
+        {
+            float cx=w/2;
+            if(InRange)
+            {
+                var p=view.WorldToScreenPoint(patrol.position);
+                if(p.z>0 && p.x>=0 && p.x<=Screen.width)
+                {
+                    float x=Mathf.Clamp(p.x/scale,85,w-85),y=Mathf.Clamp(h-p.y/scale-84,128,h-168);
+                    Label(x,y,148,L("干扰机   ","JAMMER   ")+(patrolIndex+1)+" / 3",Gold);
+                    for(int j=0;j<PatrolHP;j++) Panel(new Rect(x-72+j*18,y+17,16,5),j<patrolHealth?Gold:Ink);
+                }
+                else Label(cx+(p.x>Screen.width/2?1:-1)*(cx-110),h/2,150,
+                    p.x>Screen.width/2?L("向右   >","RIGHT   >"):L("<   向左","<   LEFT"),Gold);
+            }
+            string task=InRange?L("瞄准空中金色光锁，击落干扰机","TRACK AND SHOOT THE GOLD AIRBORNE LOCK"):
+                L("干扰机接近   /   ","INBOUND   /   ")+(patrolIndex*Interval-elapsed).ToString("0.0")+"s";
+            if(Threatened && danger.gameObject.activeSelf) task=L("轰击来袭    /    Shift 闪避","INCOMING    /    SHIFT TO DASH");
+            Label(cx,Round==1?h-110:h-66,520,task,Gold,18);
+        }
+    }
+}

@@ -121,6 +121,7 @@ namespace Skyport
                 float x=Mathf.Sin(a)*r,z=Mathf.Cos(a)*r;
                 float h=-4+Mathf.Sin(a*7)*9;
                 if(Mathf.Abs(x)<r*.45f && z>0) h-=12;
+                if(z< -16 && Mathf.Abs(x)<24) continue;
                 Box(new Color32(65,83,118,255),x,h-22,z,8,44,8,45);
                 for(int j=1;j<=7;j++) Box(Steel,x,h-j*4,z,8.3f,.45f,8.3f,45);
                 Box(Pearl,x,h,z,8.8f,1.2f,8.8f,45);
@@ -136,12 +137,14 @@ namespace Skyport
                 {
                     float a=j*2.4f;
                     float x=Mathf.Sin(a)*36,z=Mathf.Cos(a)*35;
+                    if(z< -16 && Mathf.Abs(x)<24) continue;
                     Box(Navy,x,1,z,1.5f,22,1.5f,0,9);
                     Box(Ruby,x-1.92f,13,z,.25f,4,.25f,0,9);
                 }
                 Assemble("Warning pylons",world,Vector3.zero);
             }
             BuildGuardian();
+            BuildHarbor();
             BuildRifle();
             for(int i=0;i<44;i++)
             {
@@ -365,8 +368,37 @@ namespace Skyport
 
         void Burst(Vector3 p,float size)
         {
-            for(int i=0;i<14;i++) Box(i%2==0?Lamp:Ruby,0,0,0,size*.1f,size*.11f,size*1.45f,i*43,i*56);
-            Temporary(Assemble("Blast",world,p),.24f);
+            bool finale=core==0 && p.y>1;
+            int count=finale?96:22;
+            for(int i=0;i<count;i++)
+            {
+                float y=1-2*(i+.5f)/count;
+                float r=Mathf.Sqrt(1-y*y),a=i*2.399963f;
+                var ray=new Vector3(r*Mathf.Cos(a),y,r*Mathf.Sin(a));
+                var tint=i%5==0?Pearl:i%3==0?Ruby:Lamp;
+                Part(plate,tint,ray*(.35f+.12f*(i%6))*size,
+                    new Vector3(.034f,.034f,.11f+.045f*(i%7))*size,Quaternion.LookRotation(ray));
+            }
+            var sparks=Assemble("Shrapnel",world,p);
+            float duration=finale?1.15f:.30f;
+            sparks.AddComponent<Debris>().Init(duration,finale?2.4f:1.45f);
+            Temporary(sparks,duration);
+            if(!finale) return;
+            Wheel(Lamp,0,0,0,3,.066f,80);
+            Wheel(Aqua,0,0,0,2.87f,.03f,80);
+            var wave=Assemble("Pressure wave",world,p);
+            wave.AddComponent<Debris>().Init(.65f,5.3f);
+            Temporary(wave,.65f);
+            for(int i=0;i<36;i++)
+            {
+                float a=i*2.39996f;
+                var dir=new Vector3(Mathf.Sin(a),Mathf.Cos(a),-.22f-.07f*(i%7));
+                Plate(i%2==0?Pearl:Navy,0,0,0,.56f+(.18f*(i%4)),.48f,.43f,i*32);
+                Box(i%2==0?Ruby:Aqua,0,0,-.23f,.45f,.06f,.05f);
+                var fragment=Assemble("Hull fragment",world,p+dir*2.45f);
+                fragment.AddComponent<Debris>().Init(1.2f,1,dir*(5+i%8),i%2==0?240:-310);
+                Temporary(fragment,1.2f);
+            }
         }
 
         // Reconstruct the two successful shots from their original poses. The shot
@@ -377,7 +409,7 @@ namespace Skyport
             tableau=new GameObject("Synchronized breach").transform;
             tableau.SetParent(world,false);
             foreach(var tape in history) tape.actor.gameObject.SetActive(false);
-            for(int i=0;i<2;i++)
+            for(int i=0;i<Seals;i++)
             {
                 var frame=hits[i];
                 bool live=owner[i]==history.Count;
@@ -416,6 +448,7 @@ namespace Skyport
         void RenderBattle(float dt)
         {
             guardian.localPosition=Offset(elapsed);
+            TrafficFrame();
             rifle.gameObject.SetActive(cut<=0);
             muzzleFlash.gameObject.SetActive(recoil>.62f);
             muzzleFlash.localScale=Vector3.one*recoil;
@@ -432,6 +465,30 @@ namespace Skyport
             ring.localRotation=Quaternion.Euler(0,0,elapsed*(Exposed?145:22));
             guardian.gameObject.SetActive(core>0);
             if(elapsed==0) danger.gameObject.SetActive(false);
+        }
+    }
+    sealed class Debris : MonoBehaviour
+    {
+        Vector3 start,velocity;
+        float age,lifetime,scale,spin;
+        public void Init(float seconds,float expansion,Vector3 impulse=default,float rotation=0)
+        {
+            start=transform.position;
+            lifetime=seconds;
+            scale=expansion;
+            spin=rotation;
+            velocity=impulse;
+            transform.localScale=Vector3.one*(spin==0?.18f:1);
+        }
+        void Update()
+        {
+            age+=Time.deltaTime;
+            float t=Mathf.Clamp01(age/lifetime);
+            float growth=spin==0?Mathf.Lerp(.18f,scale,1-(1-t)*(1-t)):1;
+            transform.localScale=Vector3.one*(growth*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.80f,1,t))));
+            if(spin==0) return;
+            transform.position=start+velocity*age+Vector3.down*(4.905f*age*age);
+            transform.localRotation=Quaternion.Euler(age*spin,age*spin*.57f,age*spin*1.4f);
         }
     }
     sealed class PortGeometry : MonoBehaviour

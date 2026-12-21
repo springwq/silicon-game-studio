@@ -124,9 +124,10 @@ namespace Skyport
             Text(new Rect(x, y+136, 580, 46), L("回到 18 秒前，和自己并肩作战。", "Rewind 18 seconds. Fight beside yourself."), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
             ScoreButton(w-316,30);
             if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();
-            if (Button(new Rect(x,h-210,320,63), L("进入战场    →","DEPLOY    →"),true,25)) Deploy();
-            if (Button(new Rect(x,h-133,199,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);
-            if (Button(new Rect(x+212,h-133,108,50), L("退出", "QUIT"))) Application.Quit();
+            if (Button(new Rect(x,h-210,416,63), L("3    天穹决战    →","3    SKYFALL    →"),true,25)) Deploy(true,true);
+            if (Button(new Rect(x,h-133,136,50), L("1   入门训练", "1   TRAINING"),false,17)) Deploy();
+            if (Button(new Rect(x+146,h-133,168,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);
+            if (Button(new Rect(x+324,h-133,92,50), L("退出", "QUIT"))) Application.Quit();
             Text(new Rect(x,h-56,500,25),"SKYPORT    /    " + Application.version, 14, Ice);
         }
     }

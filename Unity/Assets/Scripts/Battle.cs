@@ -15,7 +15,7 @@ namespace Skyport
         {
             public float time;
             public Vector3 eye, direction;
-            public bool fired;
+            public bool fired, patrolShot;
         }
         class Tape
         {
@@ -39,8 +39,8 @@ namespace Skyport
         };
         readonly List<Tape> history=new List<Tape>();
         readonly float[] contact={-10,-10};
-        readonly int[] owner={-1,-1};
-        readonly Sample[] hits=new Sample[2];
+        readonly int[] owner={-1,-1,-1};
+        readonly Sample[] hits=new Sample[3];
         float cut;
         Vector2? queuedDash;
         Transform tableau;
@@ -79,6 +79,11 @@ namespace Skyport
                 lastFrame=Time.realtimeSinceStartupAsDouble;
             }
             if(next==Stage.Paused) queuedDash=null;
+            if(flyby && detonation)
+            {
+                if(next==Stage.Paused) { flyby.Pause(); detonation.Pause(); }
+                else if(stage==Stage.Paused && next==Stage.Playing) { flyby.UnPause(); detonation.UnPause(); }
+            }
             if(next==Stage.Victory) clearAt=Time.unscaledTime;
             stage=next;
             if(observe) Trace(next.ToString());
@@ -87,9 +92,10 @@ namespace Skyport
             Cursor.visible=!lockMouse;
         }
 
-        void Deploy(bool challenge=false)
+        void Deploy(bool challenge=false,bool raid=false)
         {
-            storm=challenge;
+            skyfall=raid;
+            storm=challenge || raid;
             if (world) Destroy(world.gameObject);
             if (rifle) Destroy(rifle.gameObject);
             world=new GameObject("Skyport").transform;
@@ -106,6 +112,7 @@ namespace Skyport
             effects.Clear();
             if(tableau) Destroy(tableau.gameObject);
             cut=0;
+            ResetRaid();
             counter=reflecting=false;
             reflectUntil=breakdown=0;
             queuedDash=null;
@@ -140,6 +147,7 @@ namespace Skyport
                 Trace("defeat");
                 return;
             }
+            if(skyfall && !StoreRaidTape()) return;
             priorTime+=elapsed;
             recording.actor=Ghost();
             history.Add(recording);
@@ -183,7 +191,9 @@ namespace Skyport
             if(stage==Stage.Menu && Input.GetKeyDown(KeyCode.L)) SwitchLanguage();
             if(stage==Stage.Menu || stage==Stage.Defeat || stage==Stage.Victory)
             {
-                if(Input.GetKeyDown(KeyCode.Return)) Deploy(stage!=Stage.Menu && storm);
+                if(Input.GetKeyDown(KeyCode.Return)) Deploy(stage!=Stage.Menu && storm,stage==Stage.Menu || skyfall);
+                else if(Input.GetKeyDown(KeyCode.Alpha1)) Deploy();
+                else if(Input.GetKeyDown(KeyCode.Alpha3)) Deploy(true,true);
                 else if(Input.GetKeyDown(KeyCode.Alpha2) && (stage==Stage.Menu || stage==Stage.Victory)) Deploy(true);
                 return;
             }
@@ -205,6 +215,8 @@ namespace Skyport
                 return;
             }
             lastFrame=now;
+            if(skyfall && Round==3 && !counter && !Exposed && !intercept &&
+                Input.GetKeyDown(KeyCode.Return)) { Deploy(true,true); return; }
             if(!Firing) waitForRelease=false;
             bool zoom=Input.GetMouseButton(1);
             float dt=Mathf.Min(.06f,Time.deltaTime);
@@ -236,9 +248,17 @@ namespace Skyport
                 else RenderCut();
                 return;
             }
+            if(c.rewind && skyfall && Round==3 && !counter && !Exposed && !intercept && elapsed>.45f)
+            {
+                priorTime+=elapsed;
+                NewLoop();
+                Tone(Cue.Rewind);
+                Trace("retake-centre");
+                return;
+            }
             if(c.rewind && elapsed>.45f && Round<3) { Rewind(); return; }
             elapsed+=dt;
-            if(elapsed>=Limit) { Rewind(); return; }
+            if(elapsed>=endAt) { Rewind(); return; }
             if(queuedDash.HasValue)
             {
                 c.move=queuedDash.Value;
@@ -274,7 +294,7 @@ namespace Skyport
             for(int i=0;i<history.Count;i++) Replay(history[i],i);
             if(stage!=Stage.Playing || cut>0) { RenderBattle(dt); return; }
             bool fire=c.shoot && rate<=0 && reload<=0;
-            var frame=new Sample {time=elapsed,eye=eye,direction=Aim,fired=fire};
+            var frame=new Sample {time=elapsed,eye=eye,direction=Aim,fired=fire,patrolShot=Jamming};
             recording.frames.Add(frame);
             if(fire)
             {
@@ -305,6 +325,7 @@ namespace Skyport
             // The three locks are discs on the Warden's face. Test the same
             // plane the player sees, even for close, oblique shots.
             if(dir.z<=0) {end=from+dir*distance; return -1;}
+            if(intercept) return InterceptTarget(from,dir,time,out end);
             int chosen=-1;
             for(int i=0;i<3;i++)
             {
@@ -325,9 +346,19 @@ namespace Skyport
             int target=Target(f.eye,f.direction,f.time,out Vector3 end);
             var right=Vector3.Cross(Vector3.up,f.direction).normalized;
             Vector3 muzzle=f.eye+right*(live?.21f:.34f)-Vector3.up*.17f+f.direction*.85f;
-            Beam(muzzle,end,live?Lamp:Aqua);
             Tone(live?Cue.Rifle:Cue.Echo);
-            bool damage=target==2 && Exposed && !counter;
+            if(f.patrolShot)
+            {
+                if(live) PatrolShot(f,source,muzzle);
+                else
+                {
+                    Beam(muzzle,f.eye+f.direction*18,Aqua);
+                    if(observe || qa) TraceShot(source,-1,0);
+                }
+                return;
+            }
+            Beam(muzzle,end,live?Lamp:Aqua);
+            bool damage=target==2 && Exposed && !counter && (!skyfall || live);
             if(Exposed && !counter && live)
             {
                 coreAttempts++;
@@ -345,6 +376,8 @@ namespace Skyport
             }
             if(observe || qa) TraceShot(source,target,before-core);
             if(target<0 || counter) return;
+            if(intercept) { if(live && target>=3) HitEscort(target-3); return; }
+            if(skyfall && target==2 && !Exposed) { if(live) CentreShot(f); return; }
             if(target==2)
             {
                 if(!Exposed)
@@ -355,6 +388,7 @@ namespace Skyport
 
                 if(core==0)
                 {
+                    HullSound(true);
                     Burst(Anchor(2),5);
                     Tone(Cue.Clear);
                     SetStage(Stage.Victory);
@@ -368,6 +402,7 @@ namespace Skyport
                 if(live) Hint(target==0?L("A   移到左侧蓝线外","A   MOVE LEFT OF THE LINE"):L("D   移到右侧蓝线外","D   MOVE RIGHT OF THE LINE"));
                 return;
             }
+            if(skyfall) { RaidWing(f,source,target); return; }
             if(live && recording.firstHit<0) { Tone(Cue.Link); recording.firstHit=elapsed; recording.bank=target; }
             if(live) hit=.12f;
             if(contact[target]<0) Trace((live?"self":"echo")+(target==0?"-left":"-right"));
@@ -376,24 +411,27 @@ namespace Skyport
             owner[target]=source;
             int other=1-target;
             if(owner[other]>=0 && owner[other]!=source && Mathf.Abs(contact[other]-f.time)<=Window)
+                BreakLocks();
+        }
+
+        void BreakLocks()
+        {
+            if(storm)
             {
-                if(storm)
-                {
-                    counter=true;
-                    strikeAt=elapsed+1.35f;
-                    strikePoint=new Vector3(eye.x,0,eye.z);
-                    danger.position=strikePoint;
-                    danger.gameObject.SetActive(true);
-                    Trace("counter");
-                }
-                else shieldUntil=elapsed+6;
-                hintUntil=0;
-                Burst(Anchor(0),1.7f);
-                Burst(Anchor(1),1.7f);
-                Tone(Cue.Sync);
-                BeginCut();
-                Trace("sync");
+                counter=true;
+                strikeAt=elapsed+1.35f;
+                strikePoint=new Vector3(eye.x,0,eye.z);
+                danger.position=strikePoint;
+                danger.gameObject.SetActive(true);
+                Trace("counter");
             }
+            else shieldUntil=elapsed+6;
+            hintUntil=0;
+            for(int i=0;i<Seals;i++) Burst(Anchor(i),1.7f);
+            HullSound(false);
+            Tone(Cue.Sync);
+            BeginCut();
+            Trace("sync");
         }
 
         void Hint(string message) { hint=message; hintUntil=elapsed+.72f; }
@@ -421,7 +459,14 @@ namespace Skyport
             if(counter && !Threatened)
             {
                 counter=false;
-                shieldUntil=elapsed+6;
+                if(skyfall)
+                {
+                    endAt=elapsed+12;
+                    intercept=true;
+                    escortStart=elapsed;
+                    Trace("intercept");
+                }
+                else shieldUntil=elapsed+6;
                 if(reflecting)
                 {
                     core=Mathf.Max(1,core-4);
