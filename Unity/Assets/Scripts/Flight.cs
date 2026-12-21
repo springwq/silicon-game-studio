@@ -54,6 +54,15 @@ namespace Skyport
             if(stage!=Stage.Playing)
             {
                 Panel(new Rect(0,0,w,h),new Color(.01f,.03f,.08f,.8f));
+                if(stage==Stage.Recover)
+                {
+                    Text(new Rect(0,cy-142,w,88),L("回放已保留","ECHOES SAVED"),54,Ice,TextAnchor.MiddleCenter);
+                    string saved=L("第 ","LOOP ")+Round+" / 3     ·     "+L("剩余重试 ","RETRIES LEFT  ")+retries;
+                    Text(new Rect(0,cy-63,w,42),saved,23,Color.white,TextAnchor.MiddleCenter);
+                    if(Button(new Rect(cx-180,cy+10,360,52),L("E   重录本轮","E   RETRY THIS LOOP"),true)) RestoreLoop();
+                    if(Button(new Rect(cx-180,cy+75,360,52),L("M   返回主菜单","M   MAIN MENU"))) ReturnToMenu();
+                    return;
+                }
                 bool paused=stage==Stage.Paused;
                 if(paused && Button(new Rect(w-385,30,171,42),AimLabel,false,16)) ToggleAim();
                 ScoreButton(w-202,30);
@@ -99,10 +108,23 @@ namespace Skyport
             Panel(new Rect(30,28,200,56),Ink);
             Text(new Rect(45,29,180,54),(skyfall?L("决战  ","SKYFALL  "):storm?L("风暴  ","STORM  "):L("回溯  ","LOOP  "))+Round+"  /  3",22,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(30+i*67,82,64,4),i<Round?Ice:Steel);
-            Panel(new Rect(cx-166,27,332,60),Ink);
-            Text(new Rect(cx-166,27,332,56),Jamming && !InRange?L("下一架   ","INBOUND   ")+(patrolIndex*Interval-elapsed).ToString("0.0")+"s":
-                Jamming?L("空域封锁   ","JAMMERS   ")+patrolIndex+" / 3":intercept?L("拦截护航机","INTERCEPT"):Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":counter?L("守卫   /   反击","WARDEN   /   COUNTER"):L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
-            Panel(new Rect(cx-166,81,332f*core/Armour,6),Exposed?Gold:Ice);
+            bool alarm=skyfall && !counter && danger.gameObject.activeSelf && Threatened;
+            if(alarm)
+            {
+                float remaining=Mathf.Max(0,strikeAt-elapsed);
+                Panel(new Rect(cx-166,27,332,60),new Color(.65f,.065f,.08f,.97f));
+                Text(new Rect(cx-166,27,332,56),L("轰击  /  移动躲避   ","STRIKE  /  MOVE   ")+remaining.ToString("0.0")+" s",21,Color.white,TextAnchor.MiddleCenter);
+                Panel(new Rect(cx-166,81,332f*remaining/1.35f,6),Gold);
+                for(int side=0;side<2;side++) Panel(new Rect(side*(w-8),0,8,h),Red);
+            }
+            else
+            {
+                Panel(new Rect(cx-166,27,332,60),Ink);
+                Text(new Rect(cx-166,27,332,56),Jamming && !InRange?L("下一架   ","INBOUND   ")+(patrolIndex*Interval-elapsed).ToString("0.0")+"s":
+                    Jamming?L("空域封锁   ","JAMMERS   ")+patrolIndex+" / 3":intercept?L("拦截护航机","INTERCEPT"):Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":counter?L("守卫   /   反击","WARDEN   /   COUNTER"):L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
+                Panel(new Rect(cx-166,81,332f*core/Armour,6),Exposed?Gold:Ice);
+            }
+            if(skyfall && Round>1) Label(w-115,95,164,L("重试  ","RETRIES  ")+retries,Ice);
             Label(w-115,53,164,(endAt-elapsed).ToString("00.0")+" s",Color.white,21);
             float scale=Screen.height/h;
             bool raidGuide=skyfall && !counter && !Exposed;

@@ -5,7 +5,7 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        enum Stage { Menu, Playing, Paused, Victory, Defeat }
+        enum Stage { Menu, Playing, Paused, Victory, Recover, Defeat }
         struct Controls
         {
             public Vector2 move, look;
@@ -95,6 +95,7 @@ namespace Skyport
             if (rifle) Destroy(rifle.gameObject);
             world=new GameObject("Skyport").transform;
             priorTime=0;
+            retries=MaxRetries;
             coreHits=coreAttempts=0;
             history.Clear();
             BuildPort();
@@ -118,7 +119,7 @@ namespace Skyport
                 tape.actor.gameObject.SetActive(false);
             }
             contact[0]=contact[1]=-10;
-            owner[0]=owner[1]=-1;
+            owner[0]=owner[1]=owner[2]=-1;
             impactFlash=0;
             elapsed=yaw=shieldUntil=damageFlash=recoil=hit=rate=reload=dash=stride=hintUntil=0;
             pitch=-7;
@@ -127,7 +128,7 @@ namespace Skyport
             core=Armour;
             hp=3;
             ammo=Clip;
-            strikeAt=4.8f;
+            strikeAt=skyfall && Round==1?6.2f:4.8f;
             sight=false;
             SetStage(Stage.Playing);
             RenderBattle(0);
@@ -138,8 +139,7 @@ namespace Skyport
         {
             if(Round==3)
             {
-                SetStage(Stage.Defeat);
-                Trace("defeat");
+                EndAttempt();
                 return;
             }
             if(skyfall && !StoreRaidTape()) return;
@@ -186,6 +186,11 @@ namespace Skyport
                 return;
             }
             if(stage==Stage.Menu && Input.GetKeyDown(KeyCode.L)) SwitchLanguage();
+            if(stage==Stage.Recover)
+            {
+                if(Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return)) RestoreLoop();
+                return;
+            }
             if(stage==Stage.Menu || stage==Stage.Defeat || stage==Stage.Victory)
             {
                 if(Input.GetKeyDown(KeyCode.Return)) Deploy(stage!=Stage.Menu && storm,stage==Stage.Menu || skyfall);

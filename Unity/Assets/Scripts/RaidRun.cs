@@ -78,11 +78,12 @@ namespace Skyport
             string name=new[]{"fixed-aim","one-tape","late-centre"}[kind];
             Deploy(true,true);
             bool valid=true;
-            for(int attempt=0;attempt<3;attempt++)
+            int attempts=kind==0?3:3+MaxRetries;
+            for(int attempt=0;attempt<attempts;attempt++)
             {
                 int lane=Mathf.Min(attempt,kind==2?2:0);
                 bool record=attempt<kind;
-                int ticks=record?752:attempt==2?1100:1060;
+                int ticks=record?752:attempt>=2?1100:1060;
                 int early=0,late=0,dodged=0;
                 for(int i=0;i<ticks && stage==Stage.Playing;i++)
                 {
@@ -113,9 +114,10 @@ namespace Skyport
                     Step(c,1f/60);
                     if(strikeAt>before) dodged++;
                     valid &= hp==3 && core==16 && !counter && !Exposed && !intercept && cut==0;
+                    if(kind==0 && attempt==0 && i==303) yield return Frame("strike-warning");
                     if(i%240==239) yield return null;
                 }
-                valid &= dodged>=(record?3:5) && history.Count==Mathf.Min(attempt,kind);
+                valid &= dodged>=(record?3:Round==1?4:5) && history.Count==Mathf.Min(attempt,kind);
                 if(kind==0) valid &= recording.bank<0 && Jamming && yaw==0 && pitch== -7;
                 else valid &= !Jamming;
                 if(kind==1 && attempt>0) valid &= !linked && recording.bank<0 && owner[0]==0;
@@ -127,8 +129,24 @@ namespace Skyport
                     Step(new Controls{rewind=true},1f/60);
                     valid &= history.Count==Mathf.Min(attempt+1,kind) && elapsed==0;
                 }
+                else if(attempt+1<attempts)
+                {
+                    valid &= stage==Stage.Recover && retries==MaxRetries-(attempt-2) && elapsed>=Limit;
+                    if(kind==2 && attempt==2)
+                    {
+                        yield return Frame("retry");
+                        english=!english;
+                        yield return Frame("retry-alt");
+                        english=!english;
+                    }
+                    var saved=history.ToArray();
+                    RestoreLoop();
+                    valid &= retries==MaxRetries-(attempt-1) && stage==Stage.Playing && elapsed==0 &&
+                        owner[2]<0 && hp==3 && ammo==Clip && patrolIndex==0 && !linked && recording.bank<0;
+                    for(int n=0;n<saved.Length;n++) valid &= history[n]==saved[n] && history[n].cursor==0;
+                }
             }
-            valid &= stage==Stage.Defeat && elapsed>=Limit && hp==3 && history.Count==kind;
+            valid &= stage==Stage.Defeat && elapsed>=Limit && hp==3 && history.Count==kind && retries==(kind==0?MaxRetries:0);
             Trace(name+(valid?"-rejected":"-invalid"));
             raidPassed=valid;
         }
@@ -146,11 +164,16 @@ namespace Skyport
             Deploy(true,true);
             for(int i=0;i<50;i++) Step(default,1f/60);
             Step(new Controls{rewind=true},1f/60);
-            valid &= Round==1 && elapsed==0;
+            valid &= Round==1 && elapsed==0 && retries==MaxRetries;
             yield return Frame("skyfall");
+            var comeback=WinningRaid(false,true);
+            while(comeback.MoveNext()) if(comeback.Current!=null) yield return comeback.Current;
+            valid &= raidPassed && retries==0 && stage==Stage.Victory;
+            Debug.Log($"RECOVERY result={stage} retries={retries} valid={raidPassed} active={priorTime+elapsed:F2}");
+            yield return null;
             var run=WinningRaid(false);
             while(run.MoveNext()) if(run.Current!=null) yield return run.Current;
-            valid &= raidPassed;
+            valid &= raidPassed && retries==MaxRetries;
             yield return new WaitForSecondsRealtime(.43f);
             yield return Frame("blast");
             yield return new WaitForSecondsRealtime(.77f);
@@ -163,7 +186,7 @@ namespace Skyport
 
         // Every null advances one fixed gameplay tick. The regression route
         // drains ticks immediately, while the demo follows the listener clock.
-        IEnumerator WinningRaid(bool movie)
+        IEnumerator WinningRaid(bool movie,bool comeback=false)
         {
             bool valid=true;
             if(movie)
@@ -173,29 +196,53 @@ namespace Skyport
                 NewLoop();
             }
             else Deploy(true,true);
+            bool capture=!movie && !comeback;
             for(int side=0;side<2;side++)
             {
                 for(int j=0;j<752 && stage==Stage.Playing && Round==side+1;j++)
                 {
                     Step(Approach(side),1f/60);
                     yield return null;
-                    if(!movie && j==63 && side==0) yield return Frame("jammer");
-                    if(!movie && j==295 && side==1) yield return Frame("relay");
+                    if(capture && j==63 && side==0) yield return Frame("jammer");
+                    if(capture && j==295 && side==1) yield return Frame("relay");
                 }
                 valid &= recording.bank==side && (side==0 || linked) && !counter;
-                if(!movie) yield return Frame(side==0?"arm":"pair");
+                if(capture) yield return Frame(side==0?"arm":"pair");
                 Step(new Controls{rewind=true},1f/60);
                 yield return null;
+                if(comeback)
+                {
+                    // Lose the second loop to bombardment and the third to the
+                    // counterattack. The saved echoes must still win together.
+                    if(side==1)
+                    {
+                        for(int j=0;j<940 && !counter && stage==Stage.Playing;j++)
+                        {
+                            Step(Approach(2),1f/60);
+                            if(j%240==239) yield return new WaitForEndOfFrame();
+                        }
+                        valid &= counter && cut>0;
+                    }
+                    for(int j=0;j<1080 && stage==Stage.Playing;j++)
+                    {
+                        Step(default,1f/60);
+                        if(j%240==239) yield return new WaitForEndOfFrame();
+                    }
+                    valid &= stage==Stage.Recover && hp==0 && retries==MaxRetries-side;
+                    RestoreLoop();
+                    valid &= Round==side+2 && elapsed==0 && hp==3 && !counter && !linked &&
+                        retries==MaxRetries-side-1 && owner[2]<0 && !Exposed;
+                }
             }
             valid &= Round==3;
             for(int i=0;i<900 && !counter && stage==Stage.Playing;i++)
             {
                 Step(Approach(2),1f/60);
-                if(!movie && i==176) yield return Frame("centre-cell");
+                if(capture && i==176) yield return Frame("centre-cell");
                 yield return null;
             }
             valid &= counter && cut>0 && owner[2]==2;
-            if(!movie) yield return Frame("triple");
+            if(capture) yield return Frame("triple");
             for(int i=0;i<180 && !intercept;i++)
             {
                 bool dodge=cut<=0 && counter && strikeAt-elapsed<.35f && Threatened;
@@ -209,7 +256,7 @@ namespace Skyport
                 yield return null;
             }
             valid &= core==12 && hull[0]==EscortHP && hull[1]==EscortHP;
-            if(!movie) yield return Frame("escorts");
+            if(capture) yield return Frame("escorts");
             for(int i=0;i<250 && intercept;i++)
             {
                 int target=hull[0]>0?0:1;
@@ -219,7 +266,7 @@ namespace Skyport
                 yield return null;
             }
             valid &= Exposed && hull[0]+hull[1]==0;
-            if(!movie) yield return Frame("breach");
+            if(capture) yield return Frame("breach");
             for(int i=0;i<280 && stage==Stage.Playing;i++)
             {
                 Step(Track(2,0,true),1f/60);

@@ -5,7 +5,25 @@ namespace Skyport
     public sealed partial class Frontline
     {
         bool skyfall,linked,intercept;
-        const int Charge=5,EscortHP=4;
+        const int Charge=5,EscortHP=4,MaxRetries=2;
+        int retries;
+
+        void EndAttempt()
+        {
+            bool saved=skyfall && Round>1 && retries>0;
+            SetStage(saved?Stage.Recover:Stage.Defeat);
+            Trace(saved?"echo-preserved":"defeat");
+        }
+
+        void RestoreLoop()
+        {
+            if(stage!=Stage.Recover || retries<=0) return;
+            retries--;
+            priorTime+=elapsed;
+            NewLoop();
+            Tone(Cue.Rewind);
+            Trace("restore-loop");
+        }
         const float RelayWindow=1.6f;
         readonly int[] locks=new int[2], hull=new int[2];
         readonly Transform[] escorts=new Transform[2];
@@ -30,13 +48,9 @@ namespace Skyport
             if(Round==3) return false;
             bool save=Round==1 ? recording.firstHit>=0 : linked;
             if(save) return true;
-            // An early E lets the player replace a missed recording. Waiting
-            // for the limit or running out of hull still loses the encounter.
-            if(elapsed>=Limit || hp<=0)
-            {
-                SetStage(Stage.Defeat);
-                Trace("defeat");
-            }
+            // Voluntary retakes cost time only. A failed attempt uses a
+            // recovery if there is a saved echo to protect.
+            if(elapsed>=Limit || hp<=0) EndAttempt();
             else
             {
                 priorTime+=elapsed;
