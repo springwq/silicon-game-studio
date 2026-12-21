@@ -8,7 +8,7 @@ Skyport Sans is a static weight 600 subset of [Noto Sans SC](https://github.com/
 
 ### Five stops
 
-Enter resumes the first unfinished stop. Keys 1–5 select any mission. On victory Enter advances. On defeat it retries. In Beacon Bay (1), light the gold signals in order. On Arc Bridge (3), use A/D to enter the marked area, then dash out before lightning strikes. Complete three discharges. These two encounters have no mission timer.
+Enter resumes the first unfinished stop. Keys 1–6 select any mission. On victory Enter advances. On defeat it retries. In Beacon Bay (1), light the gold signals in order. On Arc Bridge (3), use A/D to enter the marked area, then dash out before lightning strikes. Complete three discharges. These two encounters have no mission timer.
 
 ### Twin Docks (2)
 
@@ -55,3 +55,9 @@ Skyfall 0.8.2 adds an optional blue cell after each of the first two early jamme
 Move the mouse to turn in the default mode. Press T from the menu or while paused to switch to drag aim. Hold the left button and drag to turn and shoot. Release it to reposition between turns. Space fires independently. Both modes use the same sensitivity, zoom and aim controls. The setting persists in normal play.
 
 The Mac build script uses Xcode command line tools to compile a universal plug-in from `Native/SkyportAim.m`. It reads only left-button drags inside the active game window while drag aim is enabled. The plug-in ignores other windows and never injects input. Windows uses Unity drag events. The optional `-qa-input` log includes pointer position, mouse axes, aim angles and cursor lock state for local diagnostics.
+
+### Freight (6)
+
+Tern 07 is clear, but one technician is stranded. Choose 1 Cinder, 2 Pylon or 3 Egret before each 18-second loop. Q fires a precise heavy round, projects a shield or heals and accelerates, respectively. Each pilot gets one use per loop. Hold beside the gold marker for 1.25 seconds, then hold either green exit for 1.85 seconds. Shoot from the west ramp, rewind with E and take the east lane while your echo draws the hunters away. Echoes repeat skills and fire but cannot carry the tech. The fastest total across loops is saved locally. Winning rotates the next rescue site.
+
+Run `bash Unity/verify-mac.sh yard` for just this arena, or `bash Unity/verify-mac.sh crossfire` for the campaign. Use `bash Unity/record-mac.sh /absolute/new/folder signal` to capture an offline two-pilot run.

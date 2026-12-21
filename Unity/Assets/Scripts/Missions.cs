@@ -4,7 +4,7 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        enum Mission { Lighthouse=1, Dock, Bridge, Storm, Rescue }
+        enum Mission { Lighthouse=1, Dock, Bridge, Storm, Rescue, Signal }
         Mission mission;
         int cleared, objectives;
         bool Lighthouse => mission==Mission.Lighthouse;
@@ -15,13 +15,13 @@ namespace Skyport
         static readonly float[] Columns={-7,7,0};
         const string ProgressKey="tern.completed";
         bool Done(Mission m) => (cleared & (1<<(int)m))!=0;
-        Mission Next => mission==Mission.Rescue?mission:mission+1;
+        Mission Next => mission==Mission.Signal?mission:mission+1;
         Mission Recommended
         {
             get
             {
-                for(var m=Mission.Lighthouse;m<Mission.Rescue;m++) if(!Done(m)) return m;
-                return Mission.Rescue;
+                for(var m=Mission.Lighthouse;m<Mission.Signal;m++) if(!Done(m)) return m;
+                return Mission.Signal;
             }
         }
         string MapName(Mission m)
@@ -32,6 +32,7 @@ namespace Skyport
                 case Mission.Dock: return L("双翼船坞","Twin Docks");
                 case Mission.Bridge: return L("引雷桥","Arc Bridge");
                 case Mission.Storm: return L("风暴环门","Storm Gate");
+                case Mission.Signal: return L("浮空货场","Freight");
                 default: return L("离港甲板","Skyfall");
             }
         }
@@ -43,6 +44,7 @@ namespace Skyport
                 case Mission.Dock: return L("与自己合击","Echo sync");
                 case Mission.Bridge: return L("引雷清障","Draw lightning");
                 case Mission.Storm: return L("冲出反击圈","Dodge the strike");
+                case Mission.Signal: return L("营救维修员","Extract the tech");
                 default: return L("护送燕鸥号","Escort Tern 07");
             }
         }
@@ -55,12 +57,14 @@ namespace Skyport
                 case Mission.Dock: return L("船坞已开启","DOCK OPEN");
                 case Mission.Bridge: return L("桥面已畅通","BRIDGE CLEAR");
                 case Mission.Storm: return L("环门已突破","GATE OPEN");
+                case Mission.Signal: return L("维修员获救","TECH RESCUED");
                 default: return L("216 人脱险","216 RESCUED");
             }
         }
         void SaveMission()
         {
             cleared|=1<<(int)mission;
+            if(SignalMission) SaveSignal();
             if(qa || observe) return;
             PlayerPrefs.SetInt(ProgressKey,cleared);
             PlayerPrefs.Save();
@@ -84,6 +88,11 @@ namespace Skyport
                     return;
                 }
                 Panel(new Rect(u,h-83,89,3),Done(m)?Ice:m==next?Gold:Steel);
+            }
+            if(Button(new Rect(x,h-265,469,43),L("6    浮空货场    /    自由营救","6    FREIGHT    /    EXTRACTION"),false,18))
+            {
+                Launch(Mission.Signal);
+                return;
             }
             if(Button(new Rect(x+383,h-63,86,34),L("退出","EXIT"),false,15)) Application.Quit();
         }

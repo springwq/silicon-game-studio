@@ -9,8 +9,10 @@ import wave
 folder = Path(sys.argv[1]).resolve()
 events = [json.loads(row)["action"] for row in (folder / "route.jsonl").read_text().splitlines()]
 expected = iter(events)
+signal = (folder / "signal.wav").exists()
 training = (folder / "training.wav").exists()
-milestones = (
+milestones = ["deploy-1", "raise-dome", "shield-block", "deploy-2", "echo-dome",
+              "echo-divert", "pickup", "rush", "echo-takedown", "evac-east", "victory"] if signal else (
     ["beacon-1", "beacon-2", "beacon-3", "victory", "self-left", "echo-left", "self-right", "sync", "victory",
      "conductor-1", "conductor-2", "conductor-3", "victory", "sync", "perfect", "victory"]
     if training else
@@ -20,13 +22,13 @@ milestones = (
 for event in milestones:
     if event not in expected:
         raise SystemExit(f"Missing milestone: {event}")
-if "defeat" in events or events.count("jammer-3") != (0 if training else 3):
+if "defeat" in events or events.count("jammer-3") != (0 if training or signal else 3):
     raise SystemExit("Incomplete raid")
-sound = folder / ("training.wav" if training else "skyfall.wav")
+sound = folder / ("signal.wav" if signal else "training.wav" if training else "skyfall.wav")
 with wave.open(str(sound)) as wav:
     rate = wav.getframerate()
     duration = wav.getnframes() / rate
-    if wav.getnchannels() != 2 or not (28 < duration < 43 if training else 42 < duration < 57):
+    if wav.getnchannels() != 2 or not (13 < duration < 34 if signal else 28 < duration < 43 if training else 42 < duration < 57):
         raise SystemExit("Invalid stereo capture")
 frames = list(csv.reader((folder / "frames.csv").read_text().splitlines()))
 times = [int(sample) / rate for _, sample in frames] + [duration]
@@ -44,7 +46,7 @@ with timeline.open("w") as target:
             raise SystemExit("Invalid frame name")
         target.write(f"file {name}\noption framerate 1000\nduration {gap:.6f}\n")
     target.write(f"file {name}\noption framerate 1000\n")
-movie = folder.parent / ("Training.mp4" if training else "Skyfall.mp4")
+movie = folder.parent / ("Signal.mp4" if signal else "Training.mp4" if training else "Skyfall.mp4")
 subprocess.run(["ffmpeg", "-nostdin", "-n", "-loglevel", "error", "-f", "concat", "-safe", "0",
                 "-i", timeline, "-i", sound, "-vf", "fps=30", "-pix_fmt", "yuv420p",
                 "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-c:a", "aac",

@@ -142,11 +142,14 @@ namespace Skyport
 
         void LateUpdate()
         {
+            if(stage==Stage.Briefing)
+                for(int i=0;i<3;i++)
+                    operators[i].localRotation=Quaternion.Euler(0,(i-1)*21+Mathf.Sin(Time.unscaledTime*1.4f+i)*6,0);
             if(stage==Stage.Victory && skyfall) Departure(Time.unscaledTime-clearAt);
             float dt=Time.unscaledDeltaTime;
             breakdown-=dt;
             bool active=stage==Stage.Playing && breakdown<=0 && cut<=0;
-            bool intense=active && (counter || Exposed || focusLeft>0);
+            bool intense=active && (counter || Exposed || focusLeft>0 || (SignalMission && carrying));
             bool mute=(qa ? !probe : !Application.isFocused) || !musicOn || stage==Stage.Paused;
             for(int i=0;i<3;i++)
             {

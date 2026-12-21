@@ -94,6 +94,7 @@ namespace Skyport
             BuildGuardian();
             BuildHarbor();
             BuildRifle();
+            if(SignalMission) BuildFreight();
             for(int i=0;i<44;i++)
             {
                 float a=i*Mathf.PI/22;
@@ -418,7 +419,7 @@ namespace Skyport
             rifle.localPosition=new Vector3(sight?.14f:.297f,-.277f+bob-tilt*.13f,.61f-recoil*.052f);
             rifle.localRotation=Quaternion.Euler(-recoil*4.5f+tilt*22,sight?-3:-9,tilt*-46);
             ring.localRotation=Quaternion.Euler(0,0,elapsed*(Exposed?145:22));
-            guardian.gameObject.SetActive(!Solo && core>0);
+            guardian.gameObject.SetActive(!Solo && !SignalMission && core>0);
             if(elapsed==0) danger.gameObject.SetActive(false);
         }
     }

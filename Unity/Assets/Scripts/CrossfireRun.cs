@@ -278,6 +278,8 @@ namespace Skyport
             ok &= !storm && core==12 && Round==1 && !counter;
             yield return RaidRun();
             ok &= raidPassed;
+            yield return SignalRun();
+            ok &= raidPassed;
             Debug.Log("FRONTLINE CROSSFIRE "+(ok?"OK":"FAILED"));
             Application.Quit(ok?0:1);
         }

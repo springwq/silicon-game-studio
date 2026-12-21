@@ -61,6 +61,8 @@ namespace Skyport
                 StartCoroutine(SpatialRun());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-showcase") >= 0)
                 StartCoroutine(Showcase());
+            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-yard") >= 0)
+                StartCoroutine(VerifyYard());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-crossfire") >= 0)
                 StartCoroutine(CrossfireRun());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-boot") >= 0)

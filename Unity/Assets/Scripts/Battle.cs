@@ -5,7 +5,7 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        enum Stage { Menu, Playing, Paused, Victory, Recover, Defeat }
+        enum Stage { Menu, Briefing, Playing, Paused, Victory, Recover, Defeat }
         struct Controls
         {
             public Vector2 move, look;
@@ -15,7 +15,7 @@ namespace Skyport
         {
             public float time;
             public Vector3 eye, direction;
-            public bool fired, patrolShot;
+            public bool fired, patrolShot,skill;
         }
         class Tape
         {
@@ -23,7 +23,7 @@ namespace Skyport
             public int cursor;
             public Transform actor;
             public float firstHit=-1;
-            public int bank=-1, assists;
+            public int bank=-1, assists,role;
             public readonly float[] tagTime={-1,-1,-1};
         }
 
@@ -99,6 +99,7 @@ namespace Skyport
         void Launch(Mission destination)
         {
             mission=destination;
+            if(SignalMission) sortie=qa || observe?0:Mathf.Clamp(PlayerPrefs.GetInt(SortieKey,0),0,2);
             objectives=0;
             skyfall=mission==Mission.Rescue;
             storm=mission==Mission.Storm || skyfall;
@@ -145,8 +146,10 @@ namespace Skyport
             ammo=Clip;
             strikeAt=Bridge?0:skyfall && Round==1?6.2f:4.8f;
             sight=false;
+            if(SignalMission) ResetSignal();
             SetStage(Stage.Playing);
             RenderBattle(0);
+            if(SignalMission) Brief();
             Trace("start");
         }
 
@@ -159,7 +162,7 @@ namespace Skyport
             }
             if(skyfall && !StoreRaidTape()) return;
             priorTime+=elapsed;
-            recording.actor=Ghost();
+            recording.actor=SignalMission?Suit(role,world,true):Ghost();
             history.Add(recording);
             NewLoop();
             Tone(Cue.Rewind);
@@ -205,6 +208,13 @@ namespace Skyport
                 return;
             }
             if(stage==Stage.Menu && Input.GetKeyDown(KeyCode.L)) SwitchLanguage();
+            if(stage==Stage.Briefing)
+            {
+                for(int i=1;i<=3;i++)
+                    if(Input.GetKeyDown(KeyCode.Alpha0+i)) { SelectPilot(i-1); return; }
+                if(Input.GetKeyDown(KeyCode.Return)) SelectPilot(0);
+                return;
+            }
             if(stage==Stage.Recover)
             {
                 if(Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return)) RestoreLoop();
@@ -217,7 +227,7 @@ namespace Skyport
                     if(stage==Stage.Menu) StartRecommended();
                     else Launch(stage==Stage.Victory?Next:mission);
                 }
-                else for(int i=1;i<=5;i++)
+                else for(int i=1;i<=6;i++)
                     if(Input.GetKeyDown(KeyCode.Alpha0+i)) { Launch((Mission)i); break; }
                 return;
             }
@@ -312,7 +322,8 @@ namespace Skyport
             var motion=Quaternion.Euler(0,yaw,0)*Vector3.ClampMagnitude(new Vector3(c.move.x,0,c.move.y),1);
             bool canReflect=counter && danger.gameObject.activeSelf && Threatened &&
                 strikeAt>=elapsed && strikeAt-elapsed<=ReflectWindow;
-            eye+=motion*dt*(sight?4:8.8f);
+            var from=eye;
+            eye+=motion*dt*(sight?4:SignalMission?YardSpeed:8.8f);
             stride+=motion.magnitude*dt*12;
             dash-=dt;
             if(c.dash && dash<=0)
@@ -322,8 +333,12 @@ namespace Skyport
                 reflecting=canReflect;
                 Tone(Cue.Dash);
             }
-            eye.x=Mathf.Clamp(eye.x,Bridge?-13:-14,Bridge?13:14);
-            eye.z=Mathf.Clamp(eye.z,-17,2);
+            if(SignalMission) CrossYard(from);
+            else
+            {
+                eye.x=Mathf.Clamp(eye.x,Bridge?-13:-14,Bridge?13:14);
+                eye.z=Mathf.Clamp(eye.z,-17,2);
+            }
             if(reflecting && Threatened) reflecting=false;
             impactFlash=Mathf.Max(0,impactFlash-dt);
             hit=Mathf.Max(0,hit-dt);
@@ -334,9 +349,11 @@ namespace Skyport
             if(c.reload && reload<=0 && ammo<Clip) { reload=1.15f; Tone(Cue.Reload); }
             for(int i=0;i<history.Count;i++) Replay(history[i],i);
             if(stage!=Stage.Playing || cut>0) { RenderBattle(dt); return; }
-            bool fire=c.shoot && rate<=0 && reload<=0;
-            var frame=new Sample {time=elapsed,eye=eye,direction=Aim,fired=fire,patrolShot=Jamming};
+            bool skill=SignalMission && c.focus && !skillSpent;
+            bool fire=!skill && c.shoot && rate<=0 && reload<=0;
+            var frame=new Sample {time=elapsed,eye=eye,direction=Aim,fired=fire,skill=skill,patrolShot=Jamming};
             if(!Solo) recording.frames.Add(frame);
+            if(skill) Ability(frame,history.Count);
             if(fire)
             {
                 rate=.093f;
@@ -344,9 +361,10 @@ namespace Skyport
                 recoil=1;
                 if(Lighthouse) Calibrate(frame); else Shoot(frame,history.Count);
             }
-            if(Bridge) Lightning();
+            if(SignalMission) SignalTick(dt);
+            else if(Bridge) Lightning();
             else if(storm && stage==Stage.Playing && cut<=0) Bombard();
-            RenderBattle(dt);
+            if(stage!=Stage.Briefing) RenderBattle(dt);
         }
 
         void Replay(Tape tape,int source)
@@ -354,8 +372,9 @@ namespace Skyport
             while(tape.cursor<tape.frames.Count && tape.frames[tape.cursor].time<=elapsed && stage==Stage.Playing)
             {
                 var f=tape.frames[tape.cursor++];
+                if(f.skill) Ability(f,source);
                 if(f.fired) Shoot(f,source);
-                tape.actor.SetPositionAndRotation(f.eye-Vector3.up*1.72f,Quaternion.Euler(0,Quaternion.LookRotation(f.direction).eulerAngles.y,0));
+                tape.actor.SetPositionAndRotation(f.eye-Vector3.up*1.72f,Quaternion.Euler(0,Quaternion.LookRotation(f.direction).eulerAngles.y+(SignalMission?180:0),0));
             }
             tape.actor.gameObject.SetActive(tape.cursor>0 && tape.cursor<tape.frames.Count &&
                 Vector3.Distance(tape.actor.position,eye-Vector3.up*1.72f)>1.25f);
@@ -384,6 +403,7 @@ namespace Skyport
 
         void Shoot(Sample f,int source)
         {
+            if(SignalMission) { SignalShot(f,source); return; }
             bool live=source==history.Count;
             int target=Target(f.eye,f.direction,f.time,out Vector3 end);
             var right=Vector3.Cross(Vector3.up,f.direction).normalized;

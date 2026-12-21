@@ -46,6 +46,7 @@ namespace Skyport
         void FlightHud(float w,float h)
         {
             float cx=w/2, cy=h/2;
+            if(stage==Stage.Briefing) { BriefingHud(w,h); return; }
             if(stage==Stage.Victory && Time.unscaledTime-clearAt<ClearDelay)
             {
                 if(Time.unscaledTime-clearAt<.17f) Reticle(cx,cy,.095f);
@@ -74,13 +75,14 @@ namespace Skyport
                 if(paused && Button(new Rect(w-385,30,171,42),AimLabel,false,16)) ToggleAim();
                 ScoreButton(w-202,30);
                 if(skyfall && stage==Stage.Victory) MedalHud(cx,cy);
+                if(SignalMission && !paused) SignalResult(cx,cy);
                 string title=paused?MapName(mission):Result();
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
                 string stats=L("第 ","LOOP ")+Round+"  /  3     ·     "+(priorTime+elapsed).ToString("0.00")+" s";
                 if(Solo) stats=Order(mission)+"    "+objectives+" / 3";
                 if(coreAttempts>0) stats+=L("     ·     核心命中 ","     ·     CORE HITS ")+coreHits+" / "+coreAttempts;
                 Text(new Rect(0,cy-63,w,42),stats,20,Ice,TextAnchor.MiddleCenter);
-                bool advance=stage==Stage.Victory && !skyfall;
+                bool advance=stage==Stage.Victory && !SignalMission;
                 string action=paused?L("Esc   继续","Esc   RESUME"):advance?L("下一站    ","NEXT    ")+MapName(Next)+"    →":L("再次挑战","PLAY AGAIN");
                 if(Button(new Rect(cx-174,cy+10,348,52),action,true))
                 {
@@ -101,6 +103,11 @@ namespace Skyport
                         return;
                     }
                     Text(new Rect(0,cy+197,w,36),L("WASD 移动    Shift 冲刺    E 回溯    R 换弹","WASD MOVE    SHIFT DASH    E REWIND    R RELOAD"),16,Ice,TextAnchor.MiddleCenter);
+                    if(SignalMission)
+                    {
+                        Text(new Rect(0,cy+265,w,32),L("靠近维修员，站稳接应。去任一绿区留守至撤离。","HOLD AT THE TECHNICIAN, THEN HOLD EITHER GREEN EXIT"),16,Ice,TextAnchor.MiddleCenter);
+                        Text(new Rect(0,cy+297,w,32),L("回放枪声能吸引守卫，侧后方伤害三倍。","ECHOES DRAW FIRE   /   SIDE AND REAR HITS DEAL TRIPLE DAMAGE"),16,Ice,TextAnchor.MiddleCenter);
+                    }
                     if(skyfall)
                     {
                         Text(new Rect(0,cy+265,w,32),L("Q 减速或 F 格挡，共用一格能量    蓝色电池补充","Q SLOW OR F GUARD    /    ONE CHARGE    /    CELLS REFILL"),16,Ice,TextAnchor.MiddleCenter);
@@ -126,6 +133,7 @@ namespace Skyport
                 return;
             }
             if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
+            if(SignalMission) { SignalHud(w,h); return; }
             if(Solo) { SoloHud(w,h); return; }
             Panel(new Rect(30,28,200,56),Ink);
             Text(new Rect(40,29,187,54),MapName(mission)+"  "+Round+" / 3",18,Color.white);
