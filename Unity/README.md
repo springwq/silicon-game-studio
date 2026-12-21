@@ -21,3 +21,9 @@ Press 2 in the menu or after the first victory. The Warden flies a repeatable pa
 L switches languages in the menu. M returns to the menu from pause or a result. The arrow keys aim and Space fires if a mouse is unavailable. The `crossfire` run exports individual mono PCM cues from the player's AudioClips, plus `shots.jsonl` with per-shot damage. This does not measure the output device.
 
 For an unscripted session, set `FRONTLINE_QA` to a new directory and launch the built player with `-qa-input`. Focus and ordinary controls remain active. This writes only game frames, battle events and aim/shot statistics to the local evidence directory. Without the flag normal play does not capture these files.
+
+### Wake Vector
+
+The score loops every 16 bars at 128 BPM. The same local stereo layers run in sync throughout each session. B toggles music independently of effects. Rewind drops the drums and the exposed phase adds a fast arpeggio. In Storm Trial, dash out from inside the target zone during the final gold 0.45 seconds and stay out. A successful reflection deals four damage and refills the magazine. Early dodges are still safe.
+
+Use `FRONTLINE_MIX=1 bash Unity/verify-mac.sh crossfire` to also capture Unity's own listener mix before device playback. The probe silences its output and never reads a microphone. Compare `mix.wav` with the three stereo stems and twelve mono cues. The regular game never attaches this probe.

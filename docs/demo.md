@@ -1,6 +1,6 @@
 # 云端港 · 交叉火力
 
-当前 Unity 游戏的规则、输入、验收失败条件和构建命令见[第一人称演示](../Unity/Crossfire.md)。以下只保留旧版归档。
+当前 Unity 游戏的规则、输入、验收失败条件和构建命令见[第一人称演示](../Unity/Crossfire.md)。本地运行 `bash Unity/build.sh mac` 后用 `bash Unity/verify-mac.sh crossfire` 验证。风暴关双翼同步后在金色窗口内 Shift 冲出，核心应剩 12 点，弹匣补满。按 B 独立切换配乐。以下只保留旧版归档。
 
 ---
 

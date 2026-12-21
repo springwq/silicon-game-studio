@@ -37,11 +37,32 @@ namespace Skyport
             evidence=Environment.GetEnvironmentVariable("FRONTLINE_QA");
             if (string.IsNullOrEmpty(evidence)) { Application.Quit(2); yield break; }
             Directory.CreateDirectory(evidence);
+            if(Environment.GetEnvironmentVariable("FRONTLINE_MIX")=="1")
+            {
+                probe=view.gameObject.AddComponent<MixProbe>();
+                musicOn=true;
+            }
+            bool initialLanguage=english;
             if(!ExportCues()) { Debug.LogError("Sound export failed"); Application.Quit(2); yield break; }
             yield return new WaitForSecondsRealtime(.45f);
             yield return Frame("menu");
+            if(probe)
+            {
+                yield return new WaitForSecondsRealtime(2);
+                if(stems[0].volume<.31f || stems[1].volume>0) { Application.Quit(3); yield break; }
+                musicOn=false;
+                yield return new WaitForSecondsRealtime(.4f);
+                if(stems[0].volume>0) { Application.Quit(4); yield break; }
+                musicOn=true;
+            }
+            english=!initialLanguage;
+            yield return Frame("menu-alt");
+            english=initialLanguage;
             Deploy();
             yield return Frame("start");
+            english=!initialLanguage;
+            yield return Frame("start-alt");
+            english=initialLanguage;
             while(elapsed<2.5f)
             {
                 Step(Track(0,eye.x> -7?-1:0,elapsed>1.2f),Mathf.Min(.05f,Time.deltaTime));
@@ -64,6 +85,9 @@ namespace Skyport
             }
             ok &= stage==Stage.Victory && snapped && core==0 && history.Count==1;
             yield return Frame("end");
+            english=!initialLanguage;
+            yield return Frame("end-alt");
+            english=initialLanguage;
             Deploy();
             ok &= history.Count==0 && hp==3 && ammo==Clip && core==Armour && !Exposed;
             SetStage(Stage.Paused);
@@ -73,6 +97,9 @@ namespace Skyport
             Trace("restart");
             yield return Frame("restart");
 
+            // The next checks fast-forward multiple rounds in a single frame.
+            // Do not stack their synthetic gunshots onto the real-time mix.
+            fastForward=true;
             // A single track cannot open both locks. Late contact on the next track must fail too.
             for(int i=0;i<145;i++)
             {
@@ -93,10 +120,14 @@ namespace Skyport
             for(int i=0;i<1100 && stage==Stage.Playing;i++) Step(default,1f/60);
             ok &= stage==Stage.Defeat;
             yield return Frame("defeat");
+            fastForward=false;
             // The harder flight path is deterministic on both passes. The
             // player first tanks a counter, then escapes the second one.
             Deploy(true);
             yield return Frame("storm");
+            english=!initialLanguage;
+            yield return Frame("storm-alt");
+            english=initialLanguage;
             while(elapsed<2.5f)
             {
                 Step(Track(0,eye.x> -7?-1:0,elapsed>1.2f),Mathf.Min(.05f,Time.deltaTime));
@@ -132,6 +163,11 @@ namespace Skyport
             }
             ok &= warned && escaped && stage==Stage.Victory && hp==2 && core==0;
             yield return Frame("storm-end");
+            english=!initialLanguage;
+            yield return Frame("storm-end-alt");
+            english=initialLanguage;
+            if(probe) yield return new WaitForSecondsRealtime(1.65f);
+            fastForward=true;
             Deploy(storm);
             ok &= storm && Round==1 && !counter && core==16 && !Exposed;
             // A dash pressed during the frozen cut must survive the transition.
@@ -147,8 +183,52 @@ namespace Skyport
                 }
                 else Step(Track(1,!counter && eye.x<7?1:0,!counter && elapsed>1.23f),1f/60);
             }
-            ok &= buffered && Exposed && hp==3;
+            ok &= buffered && Exposed && hp==3 && core==16;
             Trace("buffered-dodge");
+
+            // Deliberately stay in danger to return the blast, then finish the encounter.
+            fastForward=false;
+            Deploy(true);
+            for(int i=0;i<148;i++)
+            {
+                Step(Track(0,eye.x> -7?-1:0,elapsed>1.2f),1f/60);
+                if(probe) yield return new WaitForSecondsRealtime(1f/60);
+            }
+            Step(new Controls{rewind=true},.01f);
+            bool timed=false;
+            for(int i=0;i<270 && !Exposed;i++)
+            {
+                var c=Track(counter?2:1,!counter && eye.x<7?1:0,!counter && elapsed>1.23f);
+                if(counter && cut<=0 && Threatened && strikeAt-elapsed<.35f && !timed)
+                {
+                    timed=true;
+                    yield return Frame("gold");
+                    float clock=elapsed;
+                    SetStage(Stage.Paused);
+                    Step(new Controls {dash=true},.5f);
+                    ok &= elapsed==clock && dash<=0;
+                    SetStage(Stage.Playing);
+                    c.move=Vector2.left;
+                    c.dash=true;
+                }
+                Step(c,1f/60);
+                if(probe) yield return new WaitForSecondsRealtime(1f/60);
+            }
+            ok &= timed && Exposed && hp==3 && core==12 && ammo==Clip && reload<=0;
+            yield return Frame("perfect");
+            for(int i=0;i<160 && stage==Stage.Playing;i++)
+            {
+                Step(Track(2,0,true),1f/60);
+                if(probe) yield return new WaitForSecondsRealtime(1f/60);
+            }
+            ok &= stage==Stage.Victory && core==0 && hp==3;
+            if(probe)
+            {
+                yield return new WaitForSecondsRealtime(1.64f);
+                float[] mix=probe.Snapshot(out int channels);
+                ok &= mix.Length>0 && channels>0 && ExportWave("mix",mix,channels,AudioSettings.outputSampleRate);
+                Destroy(probe);
+            }
             Deploy();
             ok &= !storm && core==12 && Round==1 && !counter;
             Debug.Log("FRONTLINE CROSSFIRE "+(ok?"OK":"FAILED"));

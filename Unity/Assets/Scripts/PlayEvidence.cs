@@ -7,6 +7,7 @@ namespace Skyport
     public sealed partial class Frontline
     {
         bool observe;
+        MixProbe probe;
         float mouseTravel;
 
         // This opt-in mode runs the ordinary input path. Only the game state
@@ -36,37 +37,68 @@ namespace Skyport
         // are evidence of the assets, not a recording of the output device.
         bool ExportCues()
         {
-            string[] names={"rifle","sync","clear","rewind-dash","echo","incoming"};
-            for(int i=0;i<sounds.Length;i++)
+            for(int i=0;i<sounds.Length+stems.Length;i++)
             {
-                var clip=sounds[i];
+                var clip=i<sounds.Length?sounds[i]:stems[i-sounds.Length].clip;
                 var samples=new float[clip.samples*clip.channels];
                 if(!clip.GetData(samples,0)) return false;
-                using var writer=new BinaryWriter(File.Create(Path.Combine(evidence,names[i]+".wav")));
-                int bytes=samples.Length*2;
-                writer.Write("RIFF".ToCharArray());
-                writer.Write(36+bytes);
-                writer.Write("WAVEfmt ".ToCharArray());
-                writer.Write(16);
-                writer.Write((short)1);
-                writer.Write((short)clip.channels);
-                writer.Write(clip.frequency);
-                writer.Write(clip.frequency*clip.channels*2);
-                writer.Write((short)(clip.channels*2));
-                writer.Write((short)16);
-                writer.Write("data".ToCharArray());
-                writer.Write(bytes);
-                float peak=0;
-                foreach(float sample in samples)
-                {
-                    if(float.IsNaN(sample) || Mathf.Abs(sample)>=1) return false;
-                    peak=Mathf.Max(peak,Mathf.Abs(sample));
-                    writer.Write((short)Mathf.RoundToInt(sample*32767));
-                }
-                if(peak<.001f) return false;
-                Debug.Log($"CUE {names[i]} samples={clip.samples} peak={peak:F4}");
+                if(!ExportWave(clip.name,samples,clip.channels,clip.frequency)) return false;
             }
             return true;
+        }
+        bool ExportWave(string name,float[] samples,int channels,int frequency)
+        {
+            using var writer=new BinaryWriter(File.Create(Path.Combine(evidence,name+".wav")));
+            int bytes=samples.Length*2;
+            writer.Write("RIFF".ToCharArray());
+            writer.Write(36+bytes);
+            writer.Write("WAVEfmt ".ToCharArray());
+            writer.Write(16);
+            writer.Write((short)1);
+            writer.Write((short)channels);
+            writer.Write(frequency);
+            writer.Write(frequency*channels*2);
+            writer.Write((short)(channels*2));
+            writer.Write((short)16);
+            writer.Write("data".ToCharArray());
+            writer.Write(bytes);
+            float peak=0;
+            foreach(float sample in samples)
+            {
+                if(float.IsNaN(sample) || Mathf.Abs(sample)>=1) return false;
+                peak=Mathf.Max(peak,Mathf.Abs(sample));
+                writer.Write((short)Mathf.RoundToInt(sample*32767));
+            }
+            if(peak<.001f) return false;
+            Debug.Log($"CUE {name} samples={samples.Length/channels} peak={peak:F4}");
+            return true;
+        }
+    }
+
+    // QA only. Tap Unity's listener mix before the device and silence the
+    // captured buffer. No microphone, other applications or system settings.
+    sealed class MixProbe : MonoBehaviour
+    {
+        float[] pcm;
+        int channels;
+        volatile int written;
+        void Awake() => pcm=new float[AudioSettings.outputSampleRate*2*60];
+        void OnAudioFilterRead(float[] data,int count)
+        {
+            if(pcm!=null && written+data.Length<=pcm.Length)
+            {
+                channels=count;
+                Array.Copy(data,0,pcm,written,data.Length);
+                written+=data.Length;
+            }
+            Array.Clear(data,0,data.Length);
+        }
+        public float[] Snapshot(out int count)
+        {
+            var result=new float[written];
+            count=channels;
+            Array.Copy(pcm,result,result.Length);
+            return result;
         }
     }
 }

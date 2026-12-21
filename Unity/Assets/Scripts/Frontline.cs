@@ -121,6 +121,7 @@ namespace Skyport
             Text(new Rect(x, y-8, 550, 40), L("云  端  港     /     0 1", "S K Y P O R T    /    0 1"), 17, Ice);
             Text(new Rect(x-5, y+18, 630, 120), L("交叉火力", "CROSSFIRE"), 87, Color.white);
             Text(new Rect(x, y+136, 580, 46), L("回到 18 秒前，和自己并肩作战。", "Rewind 18 seconds. Fight beside yourself."), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
+            ScoreButton(w-316,30);
             if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();
             if (Button(new Rect(x,h-210,320,63), L("进入战场    →","DEPLOY    →"),true,25)) Deploy();
             if (Button(new Rect(x,h-133,199,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);

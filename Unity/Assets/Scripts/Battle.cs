@@ -28,7 +28,9 @@ namespace Skyport
 
         const float Limit=18, Window=1.6f, Lane=4.3f;
         const int Clip=32;
-        bool storm, counter;
+        bool storm, counter, reflecting;
+        const float ReflectWindow=.45f;
+        float reflectUntil;
         int Armour => storm ? 16 : 12;
         Vector3 Offset(float t) => storm ? new Vector3(3.8f*Mathf.Sin(t*1.08f),1.2f*Mathf.Sin(t*1.58f),0) : Vector3.zero;
         Vector3 Anchor(int index) => Targets[index]+Offset(elapsed);
@@ -92,7 +94,8 @@ namespace Skyport
             effects.Clear();
             if(tableau) Destroy(tableau.gameObject);
             cut=0;
-            counter=false;
+            counter=reflecting=false;
+            reflectUntil=breakdown=0;
             queuedDash=null;
             recording=new Tape();
             foreach(var tape in history)
@@ -127,7 +130,7 @@ namespace Skyport
             recording.actor=Ghost();
             history.Add(recording);
             NewLoop();
-            Tone(3);
+            Tone(Cue.Rewind);
         }
 
         void ReturnToMenu()
@@ -157,6 +160,7 @@ namespace Skyport
         void Update()
         {
             if(qa) return;
+            if(Input.GetKeyDown(KeyCode.B)) ToggleScore();
             if(stage!=Stage.Menu && stage!=Stage.Playing && Input.GetKeyDown(KeyCode.M))
             {
                 ReturnToMenu();
@@ -207,6 +211,7 @@ namespace Skyport
                 if(cut<=0)
                 {
                     Destroy(tableau.gameObject);
+                    if(counter) Tone(Cue.Incoming);
                     RenderBattle(0);
                 }
                 else RenderCut();
@@ -225,6 +230,8 @@ namespace Skyport
             pitch=Mathf.Clamp(pitch+c.look.y,-78,73);
             sight=c.zoom;
             var motion=Quaternion.Euler(0,yaw,0)*Vector3.ClampMagnitude(new Vector3(c.move.x,0,c.move.y),1);
+            bool canReflect=counter && danger.gameObject.activeSelf && Threatened &&
+                strikeAt>=elapsed && strikeAt-elapsed<=ReflectWindow;
             eye+=motion*dt*(sight?4:8.8f);
             stride+=motion.magnitude*dt*12;
             dash-=dt;
@@ -232,16 +239,18 @@ namespace Skyport
             {
                 eye+=(motion.sqrMagnitude>.01f?motion.normalized:Quaternion.Euler(0,yaw,0)*Vector3.forward)*4.8f;
                 dash=2.2f;
-                Tone(3);
+                reflecting=canReflect;
+                Tone(Cue.Dash);
             }
             eye.x=Mathf.Clamp(eye.x,-14,14);
             eye.z=Mathf.Clamp(eye.z,-17,2);
+            if(reflecting && Threatened) reflecting=false;
             hit=Mathf.Max(0,hit-dt);
             recoil=Mathf.Max(0,recoil-dt*9);
             damageFlash=Mathf.Max(0,damageFlash-dt*2);
             rate-=dt;
             if(reload>0 && (reload-=dt)<=0) ammo=Clip;
-            if(c.reload && reload<=0 && ammo<Clip) reload=1.15f;
+            if(c.reload && reload<=0 && ammo<Clip) { reload=1.15f; Tone(Cue.Reload); }
             for(int i=0;i<history.Count;i++) Replay(history[i],i);
             if(stage!=Stage.Playing || cut>0) { RenderBattle(dt); return; }
             bool fire=c.shoot && rate<=0 && reload<=0;
@@ -250,7 +259,7 @@ namespace Skyport
             if(fire)
             {
                 rate=.093f;
-                if(--ammo==0) reload=1.15f;
+                if(--ammo==0) { reload=1.15f; Tone(Cue.Reload); }
                 recoil=1;
                 Shoot(frame,history.Count);
             }
@@ -297,7 +306,7 @@ namespace Skyport
             var right=Vector3.Cross(Vector3.up,f.direction).normalized;
             Vector3 muzzle=f.eye+right*(live?.21f:.34f)-Vector3.up*.17f+f.direction*.85f;
             Beam(muzzle,end,live?Lamp:Aqua);
-            Tone(live?0:4);
+            Tone(live?Cue.Rifle:Cue.Echo);
             if(observe || qa) TraceShot(source,target);
             if(target<0 || counter) return;
             if(target==2)
@@ -307,12 +316,12 @@ namespace Skyport
                     if(live) Hint(L("先同步击中两翼","SYNC BOTH WINGS FIRST"));
                     return;
                 }
-                if(live) hit=.12f;
+                if(live) { hit=.12f; Tone(Cue.Impact); }
                 core--;
                 if(core==0)
                 {
                     Burst(Anchor(2),5);
-                    Tone(2);
+                    Tone(Cue.Clear);
                     SetStage(Stage.Victory);
                     Trace("victory");
                 }
@@ -324,7 +333,7 @@ namespace Skyport
                 if(live) Hint(target==0?L("A   移到左侧蓝线外","A   MOVE LEFT OF THE LINE"):L("D   移到右侧蓝线外","D   MOVE RIGHT OF THE LINE"));
                 return;
             }
-            if(live && recording.firstHit<0) { recording.firstHit=elapsed; recording.bank=target; }
+            if(live && recording.firstHit<0) { Tone(Cue.Link); recording.firstHit=elapsed; recording.bank=target; }
             if(live) hit=.12f;
             if(contact[target]<0) Trace((live?"self":"echo")+(target==0?"-left":"-right"));
             contact[target]=f.time;
@@ -346,7 +355,7 @@ namespace Skyport
                 hintUntil=0;
                 Burst(Anchor(0),1.7f);
                 Burst(Anchor(1),1.7f);
-                Tone(1);
+                Tone(Cue.Sync);
                 BeginCut();
                 Trace("sync");
             }
@@ -361,7 +370,7 @@ namespace Skyport
                 strikePoint=new Vector3(eye.x,0,eye.z);
                 danger.position=strikePoint;
                 danger.gameObject.SetActive(true);
-                Tone(5);
+                Tone(Cue.Incoming);
             }
             if(elapsed<strikeAt) return;
             danger.gameObject.SetActive(false);
@@ -371,15 +380,28 @@ namespace Skyport
             {
                 hp--;
                 damageFlash=1;
+                Tone(Cue.Hurt);
                 Trace("hurt");
             }
             if(counter && !Threatened)
             {
                 counter=false;
                 shieldUntil=elapsed+6;
-                Tone(1);
+                if(reflecting)
+                {
+                    core=Mathf.Max(1,core-4);
+                    ammo=Clip;
+                    reload=0;
+                    reflectUntil=elapsed+1.25f;
+                    Beam(strikePoint,Anchor(2),Lamp,.34f);
+                    Burst(Anchor(2),1.75f);
+                    Tone(Cue.Reflect);
+                    Trace("perfect");
+                }
+                else Tone(Cue.Sync);
                 Trace("dodge");
             }
+            reflecting=false;
             strikeAt+=counter?1.75f:3.15f;
             if(hp<=0) Rewind();
         }

@@ -4,32 +4,6 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        AudioSource speaker;
-        readonly AudioClip[] sounds=new AudioClip[6];
-        void PrepareAudio()
-        {
-            speaker=gameObject.AddComponent<AudioSource>();
-            var rng=new System.Random(41);
-            for(int i=0;i<sounds.Length;i++)
-            {
-                int count=i==2?36000:i==1?16000:i==3?12000:5400;
-                var samples=new float[count];
-                float phase=0;
-                for(int j=0;j<count;j++)
-                {
-                    float t=(float)j/count;
-                    float freq=i switch { 0=>320-265*t,1=>520+940*t,2=>170+510*t,3=>950-790*t,4=>460-280*t,_=>710 };
-                    phase+=freq*Mathf.PI*2/44100;
-                    float noise=(float)rng.NextDouble()*2-1;
-                    samples[j]=(Mathf.Sin(phase)*.47f+noise*(i==0||i==4?.44f:.035f))*Mathf.Pow(1-t,3);
-                }
-                var clip=AudioClip.Create("Pulse"+i,count,1,44100,false);
-                clip.SetData(samples,0);
-                sounds[i]=clip;
-            }
-        }
-        void Tone(int i) { if(!qa) speaker.PlayOneShot(sounds[i],i==4?.11f:.3f); }
-
         void Label(float x,float y,float w,string value,Color c,int size=16)
         {
             Panel(new Rect(x-w/2,y-17,w,34),new Color(.018f,.044f,.094f,.9f));
@@ -43,6 +17,7 @@ namespace Skyport
             {
                 Panel(new Rect(0,0,w,h),new Color(.01f,.03f,.08f,.8f));
                 bool paused=stage==Stage.Paused;
+                ScoreButton(w-202,30);
                 string title=paused?L("暂停","PAUSED"):stage==Stage.Victory?L("封锁解除","SKYPORT CLEAR"):L("回溯耗尽","OUT OF TIME");
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
                 Text(new Rect(0,cy-63,w,42),L("第 ","LOOP ")+Round+"  /  3     ·     "+elapsed.ToString("0.00")+" s",20,Ice,TextAnchor.MiddleCenter);
@@ -68,7 +43,7 @@ namespace Skyport
                     Label(p.x*h/Screen.height,h-p.y*h/Screen.height,118,
                         live?L("飞隼","KESTREL"):L("回放  ","ECHO  ")+(owner[i]+1),live?Gold:Ice);
                 }
-                Text(new Rect(0,h-68,w,68),storm?(queuedDash.HasValue?L("闪避就绪","DASH QUEUED"):L("方向键 WASD + Shift   闪避反击","WASD + SHIFT    DODGE THE COUNTER")):L("下一枪，击中核心","NEXT SHOT   /   HIT THE CORE"),19,Color.white,TextAnchor.MiddleCenter);
+                Text(new Rect(0,h-68,w,68),storm?(queuedDash.HasValue?L("闪避就绪","DASH QUEUED"):L("WASD + Shift 闪避    /    金色时冲刺可反射","WASD + SHIFT TO DODGE    /    DASH ON GOLD TO REFLECT")):L("下一枪，击中核心","NEXT SHOT   /   HIT THE CORE"),19,Color.white,TextAnchor.MiddleCenter);
                 return;
             }
             if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
@@ -116,13 +91,19 @@ namespace Skyport
                 if(unsafeZone && dash>0) goal=L("A / D    持续移动，躲开轰击","A / D    KEEP MOVING");
                 float fraction=Mathf.Clamp01((strikeAt-elapsed)/1.35f);
                 Panel(new Rect(cx-180,106,360,7),Ink);
-                Panel(new Rect(cx-180,106,360*fraction,7),unsafeZone?Red:Ice);
+                bool ready=unsafeZone && dash<=0 && strikeAt-elapsed<=ReflectWindow;
+                if(ready) goal=L("现在按 Shift    /    反射轰击","SHIFT NOW    /    REFLECT");
+                if(reflecting && !unsafeZone) goal=L("保持圈外    /    反射就绪","STAY CLEAR    /    REFLECT ARMED");
+                Panel(new Rect(cx-180,106,360*fraction,7),unsafeZone?(ready?Gold:Red):Ice);
+                Panel(new Rect(cx-180,116,360*ReflectWindow/1.35f,3),Gold);
+                if(ready) Label(cx,cy+72,236,L("Shift   反射","SHIFT   REFLECT"),Gold,23);
                 if(unsafeZone)
                 {
                     Panel(new Rect(0,0,9,h),Red);
                     Panel(new Rect(w-9,0,9,h),Red);
                 }
             }
+            if(elapsed<reflectUntil) Label(cx,cy+82,338,L("完美反射    -4    弹匣补满","REFLECT    -4    MAG REFILLED"),Gold,19);
             Label(cx,h-105,500,goal,Gold,18);
             Panel(new Rect(32,h-93,174,55),Ink);
             Text(new Rect(46,h-89,156,44),L("飞隼","KESTREL"),21,Color.white);
