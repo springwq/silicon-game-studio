@@ -40,12 +40,15 @@ namespace Skyport
             Plate(Lamp,0,0,-.15f,1.24f,1.24f,.17f,45);
             Plate(Pearl,0,0,-.28f,.54f,.54f,.12f,45);
             Assemble("Jammer lens",patrol,Vector3.zero);
+            BuildLink();
         }
         void RenderPatrol()
         {
             RenderCell();
             patrol.gameObject.SetActive(InRange);
             if(!InRange) return;
+            linkHalo.gameObject.SetActive(Resonating);
+            if(Resonating) linkHalo.localRotation=Quaternion.Euler(0,0,elapsed*140);
             patrol.localPosition=PatrolAt(elapsed);
             patrol.localRotation=Quaternion.Euler(0,0,18*Mathf.Sin(elapsed*2.6f));
         }
@@ -65,9 +68,23 @@ namespace Skyport
             if(observe || qa) TraceShot(source,connected?5:-1,0);
             if(!connected) return;
             hit=.1f;
-            Tone(Cue.Link);
-            if(--patrolHealth>0) return;
-            var position=PatrolAt(f.time);
+            if(recording.tagTime[patrolIndex]<0) recording.tagTime[patrolIndex]=f.time;
+            int pilot=LinkedPilot;
+            if(pilot>=0) LinkHit(pilot,PatrolAt(f.time));
+            else Tone(Cue.Link);
+            patrolHealth=Mathf.Max(0,patrolHealth-(pilot>=0?2:1));
+            if(patrolHealth==0) DestroyJammer(PatrolAt(f.time));
+        }
+
+        void DestroyJammer(Vector3 position)
+        {
+            if(linkedDamage)
+            {
+                recording.assists++;
+                assisted++;
+                Trace("echo-kill");
+            }
+            linkedDamage=false;
             Burst(position,1.8f);
             HullSound(position);
             patrolIndex++;
@@ -88,23 +105,27 @@ namespace Skyport
                 if(p.z>0 && p.x>=0 && p.x<=Screen.width)
                 {
                     float x=Mathf.Clamp(p.x/scale,85,w-85),y=MarkerHeight(x,h-p.y/scale,w,h);
-                    Label(x,y,148,L("干扰机   ","JAMMER   ")+(patrolIndex+1)+" / 3",Gold);
+                    bool linkedNow=Resonating;
+                    Label(x,y,148,linkedNow?L("回放联击 x2","ECHO x2"):
+                        L("干扰机   ","JAMMER   ")+(patrolIndex+1)+" / 3",linkedNow?Ice:Gold);
                     float step=144f/PatrolHP;
-                    for(int j=0;j<PatrolHP;j++) Panel(new Rect(x-72+j*step,y+17,step-2,5),j<patrolHealth?Gold:Ink);
+                    for(int j=0;j<PatrolHP;j++) Panel(new Rect(x-72+j*step,y+17,step-2,5),j<patrolHealth?(linkedNow?Ice:Gold):Ink);
                 }
                 else Label(cx+(p.x>Screen.width/2?1:-1)*(cx-110),h/2,150,
                     p.x>Screen.width/2?L("向右   >","RIGHT   >"):L("<   向左","<   LEFT"),Gold);
             }
             string task=InRange?L("瞄准空中金色光锁，击落干扰机","TRACK THE GOLD AIRBORNE LOCK"):
                 L("干扰机接近   /   ","INBOUND   /   ")+(patrolIndex*Interval-elapsed).ToString("0.0")+"s";
+            if(Resonating)
+                task=L("跟着过去的你开火    /    双倍伤害","FIRE WITH YOUR ECHO    /    DOUBLE DAMAGE");
             if(CanPulse)
             {
                 PulseHud(w,h,scale);
-                task=L("可选   /   射中蓝色电池 2 发，下一架耐久减半","BLUE CELL x2   /   HALVE JAMMER HP");
+                task=L("电池 2 发   /   充能 Q，下一架耐久减半","CELL x2   /   REFILL Q + HALVE JAMMER HP");
             }
             else if(!InRange && cellHits==2)
                 task=L("脉冲命中   /   冲刺已恢复，下一架只需 ","EMP   /   DASH READY   /   ")+(PatrolHP/2)+L(" 发"," HITS NEXT");
-            if(Threatened && danger.gameObject.activeSelf) task=L("轰击来袭    /    Shift 闪避","INCOMING    /    SHIFT TO DASH");
+            if(Threatened && danger.gameObject.activeSelf) task=StrikeTip;
             Label(cx,Round==1?h-110:h-66,520,task,Gold,18);
         }
     }

@@ -1,13 +1,25 @@
-# FRONTLINE · 前线指挥官
+# 云端港 · 交叉火力 / Skyport Crossfire
 
-一局离线的 3D 战术射击。云端港上空，指挥装甲部队佯攻，再亲自接管飞隼绕后。炸毁电厂，让炮塔和总部护盾失效 32 秒。接管期间，其他部队仍然执行命令。
+风暴封港。载着 216 人的燕鸥号等着起飞。解除封锁需要三个岗位同时开火，甲板上却只剩你。
+
+单人离线的 Unity 第一人称射击。重返同一段 18 秒，把前两轮的自己留在左右两翼，第三轮由你在中路完成合击。
+
+**[最后一班船 · 世界观与玩法](docs/design.md)**　·　[操作指南](Unity/Crossfire.md)　·　[演示与验收](docs/demo.md)
 
 ![飞隼和云端港](frontline/art/kestrel.png)
 
-[安装 Frontline 客户端](docs/desktop.md) 后即可离线游玩。支持 macOS（Apple 芯片和 Intel）及 Windows x64，使用键盘鼠标，可切换中英文以及标准、精英难度。
+## 在本地玩
 
-本地开发使用 Node.js 24。在仓库根目录运行 `npm ci` 和 `npm start`。合并到 main 后，GitHub Actions 自动构建两个 DMG 和一个 Windows 安装程序。
+macOS 打开 `Frontline.app`，Windows x64 打开完整目录中的 `Frontline.exe`。按 L 切换语言，回车开始入门训练，按 3 直接救援。WASD 移动，鼠标瞄准，左键射击，E 回溯，左 Shift 冲刺。决战中 Q 时间减速、F 格挡，共用一格能量。
 
-[玩法、演示和复验](docs/demo.md) · [美术创作记录](docs/art-prompts.md) · [项目技能](.agents/skills/README.md)
+## 构建
 
-历史题材的经营原型位于 demo/。本游戏的发行包不包含该原型。
+在安装了 [项目对应版本](Unity/ProjectSettings/ProjectVersion.txt) Unity 及目标平台支持的 Mac 上，从仓库根目录运行以下命令。
+
+```sh
+bash Unity/build.sh mac
+FRONTLINE_MIX=1 bash Unity/verify-mac.sh crossfire
+bash Unity/build.sh win
+```
+
+本地输出在 `output/unity/`。Windows 构建需要单独在 Windows 机器上试玩。现有 Electron 打包流程适用于[早期原型](docs/legacy-frontline.md)。[美术创作记录](docs/art-prompts.md) · [项目技能](.agents/skills/README.md)

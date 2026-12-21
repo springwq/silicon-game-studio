@@ -139,10 +139,11 @@ namespace Skyport
             Panel(screen, Color.white, gradient);
             float x = w * .065f, y = h * .47f - 130;
             Panel(new Rect(x, 46, 42, 5), Gold);
-            Text(new Rect(x+56, 29, 500, 36), "F R O N T L I N E", 16, Color.white);
+            Text(new Rect(x+56, 29, 500, 36), L("最后一班船    /    燕鸥号","LAST DEPARTURE    /    TERN 07"), 16, Color.white);
             Text(new Rect(x, y-8, 550, 40), L("云  端  港     /     0 1", "S K Y P O R T    /    0 1"), 17, Ice);
             Text(new Rect(x-5, y+18, 630, 120), L("交叉火力", "CROSSFIRE"), 87, Color.white);
-            Text(new Rect(x, y+136, 580, 46), L("回到 18 秒前，和自己并肩作战。", "Rewind 18 seconds. Fight beside yourself."), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
+            Text(new Rect(x, y+136, 580, 46), L("飞隼，船上 216 人。我们还能离港吗？", "Kestrel, 216 aboard. Can you get us out?"), 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Normal);
+            Text(new Rect(x,y+185,550,32),L("三处光锁，只有你一人。回溯 18 秒，与自己合击。","Three locks. One pilot. Rewind 18 seconds to fight alongside yourself."),18,Ice);
             if(Button(new Rect(w-499,30,171,42),AimLabel,false,16)) ToggleAim();
             ScoreButton(w-316,30);
             if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();

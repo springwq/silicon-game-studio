@@ -154,8 +154,10 @@ namespace Skyport
         IEnumerator RaidRun()
         {
             fastForward=true;
-            yield return PulseRun();
+            yield return ResonanceRun();
             bool valid=raidPassed;
+            yield return PulseRun();
+            valid &= raidPassed;
             for(int kind=0;kind<3;kind++)
             {
                 yield return RejectRaid(kind);
@@ -168,16 +170,29 @@ namespace Skyport
             yield return Frame("skyfall");
             var comeback=WinningRaid(false,true);
             while(comeback.MoveNext()) if(comeback.Current!=null) yield return comeback.Current;
-            valid &= raidPassed && retries==0 && stage==Stage.Victory;
+            valid &= raidPassed && retries==0 && stage==Stage.Victory && medals<3 && assisted<=6;
             Debug.Log($"RECOVERY result={stage} retries={retries} valid={raidPassed} active={priorTime+elapsed:F2}");
             yield return null;
+            var rescue=WinningRaid(false,false,true);
+            while(rescue.MoveNext()) if(rescue.Current!=null) yield return rescue.Current;
+            valid &= raidPassed && medals==3 && assisted==5;
+            Debug.Log($"TERN route={stage} links={assisted} medals={medals} valid={valid}");
             var run=WinningRaid(false);
             while(run.MoveNext()) if(run.Current!=null) yield return run.Current;
-            valid &= raidPassed && retries==MaxRetries;
+            valid &= raidPassed && retries==MaxRetries && medals==3 && assisted==6;
             yield return new WaitForSecondsRealtime(.43f);
             yield return Frame("blast");
-            yield return new WaitForSecondsRealtime(.77f);
+            yield return new WaitForSecondsRealtime(1.09f);
+            valid &= ferry && !rifle.gameObject.activeSelf && stage==Stage.Victory;
+            yield return Frame("departure");
+            yield return new WaitForSecondsRealtime(1.16f);
+            yield return Frame("departure-far");
+            yield return new WaitForSecondsRealtime(1.36f);
             yield return Frame("skyfall-end");
+            english=!english;
+            yield return Frame("skyfall-end-alt");
+            english=!english;
+            Debug.Log($"MEDALS count={medals} links={assisted}");
             Debug.Log($"SKYFALL result={stage} valid={valid} active={priorTime+elapsed:F2}");
             Deploy();
             raidPassed=valid && !skyfall && !intercept && history.Count==0 && core==12;
@@ -186,7 +201,7 @@ namespace Skyport
 
         // Every null advances one fixed gameplay tick. The regression route
         // drains ticks immediately, while the demo follows the listener clock.
-        IEnumerator WinningRaid(bool movie,bool comeback=false)
+        IEnumerator WinningRaid(bool movie,bool comeback=false,bool tactics=false)
         {
             bool valid=true;
             if(movie)
@@ -196,12 +211,25 @@ namespace Skyport
                 NewLoop();
             }
             else Deploy(true,true);
-            bool capture=!movie && !comeback;
+            bool capture=!movie && !comeback && !tactics;
+            tactics |= movie;
             for(int side=0;side<2;side++)
             {
-                for(int j=0;j<752 && stage==Stage.Playing && Round==side+1;j++)
+                int ticks=tactics && side==0?860:752;
+                for(int j=0;j<ticks && stage==Stage.Playing && Round==side+1;j++)
                 {
-                    Step(Approach(side),1f/60);
+                    var c=Approach(side);
+                    if(tactics && side==0 && j==48) c.focus=true;
+                    if(tactics && side==1 && strikeAt<5 && danger.gameObject.activeSelf)
+                    {
+                        c.move=Vector2.zero;
+                        c.dash=false;
+                        c.guard=strikeAt-elapsed<.32f;
+                    }
+                    // Guard leaves us near the aft edge. Dash forward on the next strike.
+                    if(tactics && side==1 && strikeAt>5 && strikeAt<9 && c.dash)
+                        c.move=Vector2.up;
+                    Step(c,1f/60);
                     yield return null;
                     if(capture && j==63 && side==0) yield return Frame("jammer");
                     if(capture && j==295 && side==1) yield return Frame("relay");
@@ -246,10 +274,10 @@ namespace Skyport
             for(int i=0;i<180 && !intercept;i++)
             {
                 bool dodge=cut<=0 && counter && strikeAt-elapsed<.35f && Threatened;
-                Step(new Controls {move=dodge?Vector2.left:Vector2.zero,dash=dodge},1f/60);
+                Step(new Controls {guard=true,move=dodge?Vector2.left:Vector2.zero,dash=dodge},1f/60);
                 yield return null;
             }
-            valid &= intercept && !Exposed && hp==3 && core==12;
+            valid &= intercept && !Exposed && hp==3 && core==12 && focusReady && !guarding;
             for(int i=0;i<28;i++)
             {
                 Step(Track(2,0,true),1f/60);

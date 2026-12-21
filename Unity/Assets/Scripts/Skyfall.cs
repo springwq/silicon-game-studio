@@ -195,7 +195,7 @@ namespace Skyport
                     string name=locks[i]==Charge?L("已充能","ARMED"):source+locks[i]+" / "+Charge;
                     Label(p.x/scale,h-p.y/scale-72,128,name,echo || locks[i]==Charge?Ice:Gold);
                 }
-                if(Round==1) goal=recording.bank<0?L("越过蓝线，命中同侧翼锁 5 次","CROSS THE LINE   /   HIT ONE WING 5 TIMES"):L("E   录下火力，换另一侧","E   SAVE ECHO AND SWITCH SIDES");
+                if(Round==1) goal=recording.bank<0?L("越过蓝线，命中同侧翼锁 5 次","CROSS THE LINE   /   HIT ONE WING 5 TIMES"):L("持续命中可延长配合时间    /    E 保存","KEEP HITTING TO EXTEND SYNC    /    E SAVE");
                 else if(Round==2)
                 {
                     float left=history[0].firstHit-elapsed;
@@ -213,10 +213,10 @@ namespace Skyport
                         L("持续射击中央光锁    /    ","SHOOT THE CENTRE   /   ")+Mathf.Max(0,wait).ToString("0.0")+"s";
                     var p=view.WorldToScreenPoint(Anchor(2));
                     if(p.z>0) Label(p.x/scale,h-p.y/scale-82,146,L("中央光锁","CENTRE"),Gold);
-                    if(!CentreReady && wait< -RelayWindow) goal=L("错过同步    /    E 重录中路","MISSED SYNC   /   E RETAKE CENTRE");
+                    if(!CentreReady && elapsed>Mathf.Min(history[0].frames[history[0].frames.Count-1].time,history[1].frames[history[1].frames.Count-1].time)+RelayWindow) goal=L("错过同步    /    E 重录中路","MISSED SYNC   /   E RETAKE CENTRE");
                 }
             }
-            if(danger.gameObject.activeSelf && Threatened) goal=L("轰击来袭    /    Shift 闪避","INCOMING    /    SHIFT TO DASH");
+            if(danger.gameObject.activeSelf && Threatened) goal=StrikeTip;
             Label(cx,Round==1?h-110:h-69,542,goal,Gold,19);
         }
     }

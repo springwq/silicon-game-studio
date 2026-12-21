@@ -42,13 +42,20 @@ namespace Skyport
             GUI.matrix=saved;
         }
 
-        float ClearDelay => skyfall?1.1f:.20f;
+        float ClearDelay => skyfall?3.85f:.20f;
         void FlightHud(float w,float h)
         {
             float cx=w/2, cy=h/2;
             if(stage==Stage.Victory && Time.unscaledTime-clearAt<ClearDelay)
             {
                 if(Time.unscaledTime-clearAt<.17f) Reticle(cx,cy,.095f);
+                if(skyfall && Time.unscaledTime-clearAt>=1.1f)
+                {
+                    Panel(new Rect(0,0,w,52),Ink);
+                    Panel(new Rect(0,h-72,w,72),Ink);
+                    Text(new Rect(0,0,w,52),L("07    /    燕鸥号    ·    离港许可","TERN 07    /    CLEARED FOR DEPARTURE"),19,Ice,TextAnchor.MiddleCenter);
+                    Text(new Rect(0,h-72,w,72),L("飞隼，我们穿过风暴了。谢谢你们三个。","Kestrel, we made it through. Thanks to all three of you."),23,Color.white,TextAnchor.MiddleCenter);
+                }
                 return;
             }
             if(stage!=Stage.Playing)
@@ -66,7 +73,8 @@ namespace Skyport
                 bool paused=stage==Stage.Paused;
                 if(paused && Button(new Rect(w-385,30,171,42),AimLabel,false,16)) ToggleAim();
                 ScoreButton(w-202,30);
-                string title=paused?L("暂停","PAUSED"):stage==Stage.Victory?L("封锁解除","SKYPORT CLEAR"):L("回溯耗尽","OUT OF TIME");
+                if(skyfall && stage==Stage.Victory) MedalHud(cx,cy);
+                string title=paused?L("暂停","PAUSED"):stage==Stage.Victory?(skyfall?L("216 人脱险","216 RESCUED"):L("演练通过","DRILL CLEAR")):L("回溯耗尽","OUT OF TIME");
                 Text(new Rect(0,cy-142,w,88),title,62,Color.white,TextAnchor.MiddleCenter);
                 string stats=L("第 ","LOOP ")+Round+"  /  3     ·     "+(priorTime+elapsed).ToString("0.00")+" s";
                 if(coreAttempts>0) stats+=L("     ·     核心命中 ","     ·     CORE HITS ")+coreHits+" / "+coreAttempts;
@@ -86,6 +94,11 @@ namespace Skyport
                     if(Button(new Rect(cx+106,cy+145,44,40),"+")) AdjustMouse(1);
                     Text(new Rect(cx-104,cy+145,208,40),L("鼠标灵敏度  ","MOUSE  ")+(MouseGain*100)+"%",18,Color.white,TextAnchor.MiddleCenter);
                     Text(new Rect(0,cy+197,w,36),L("WASD 移动    Shift 冲刺    E 回溯    R 换弹","WASD MOVE    SHIFT DASH    E REWIND    R RELOAD"),16,Ice,TextAnchor.MiddleCenter);
+                    if(skyfall)
+                    {
+                        Text(new Rect(0,cy+265,w,32),L("Q 减速或 F 格挡，共用一格能量    蓝色电池补充","Q SLOW OR F GUARD    /    ONE CHARGE    /    CELLS REFILL"),16,Ice,TextAnchor.MiddleCenter);
+                        Text(new Rect(0,cy+297,w,32),L("金色时格挡可反杀干扰机    跟随回放射击蓝环造成双倍伤害","GUARD ON GOLD TO COUNTER    /    FIRE ON BLUE RINGS FOR x2"),16,Ice,TextAnchor.MiddleCenter);
+                    }
                     Text(new Rect(0,cy+231,w,36),L("左键或空格射击    右键放大    方向键瞄准","LMB / SPACE FIRE    RMB ZOOM    ARROWS AIM"),16,Ice,TextAnchor.MiddleCenter);
                 }
                 return;
@@ -107,16 +120,21 @@ namespace Skyport
             }
             if(damageFlash>0) Panel(new Rect(0,0,w,h),new Color(1,.06f,.03f,damageFlash*.34f));
             Panel(new Rect(30,28,200,56),Ink);
-            Text(new Rect(45,29,180,54),(skyfall?L("决战  ","SKYFALL  "):storm?L("风暴  ","STORM  "):L("回溯  ","LOOP  "))+Round+"  /  3",22,Color.white);
+            Text(new Rect(45,29,180,54),(skyfall?L("决战  ","SKYFALL  "):storm?L("风暴  ","STORM  "):L("训练  ","DRILL  "))+Round+"  /  3",22,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(30+i*67,82,64,4),i<Round?Ice:Steel);
             bool alarm=skyfall && !counter && danger.gameObject.activeSelf && Threatened;
             if(alarm)
             {
                 float remaining=Mathf.Max(0,strikeAt-elapsed);
-                Panel(new Rect(cx-166,27,332,60),new Color(.65f,.065f,.08f,.97f));
-                Text(new Rect(cx-166,27,332,56),L("轰击  /  移动躲避   ","STRIKE  /  MOVE   ")+remaining.ToString("0.0")+" s",21,Color.white,TextAnchor.MiddleCenter);
+                bool gold=CanGuard && remaining<=ReflectWindow && InRange;
+                Color alarmColor=guarding?Blue:gold?Gold:new Color(.65f,.065f,.08f,.97f);
+                Panel(new Rect(cx-166,27,332,60),alarmColor);
+                string warning=guarding?(preciseGuard && InRange?L("反击就绪  ","COUNTER READY  "):L("格挡就绪  ","GUARDED  ")):
+                    gold?L("F   反杀干扰机  ","F   COUNTER NOW  "):
+                    CanGuard?L("F 格挡  /  Shift 闪避  ","F GUARD  /  SHIFT DASH  "):L("轰击  /  移动躲避   ","STRIKE  /  MOVE   ");
+                Text(new Rect(cx-166,27,332,56),warning+remaining.ToString("0.0")+" s",20,gold?Ink:Color.white,TextAnchor.MiddleCenter);
                 Panel(new Rect(cx-166,81,332f*remaining/1.35f,6),Gold);
-                for(int side=0;side<2;side++) Panel(new Rect(side*(w-8),0,8,h),Red);
+                for(int side=0;side<2;side++) Panel(new Rect(side*(w-8),0,8,h),gold?Gold:Red);
             }
             else
             {
@@ -125,6 +143,8 @@ namespace Skyport
                     Jamming?L("空域封锁   ","JAMMERS   ")+patrolIndex+" / 3":intercept?L("拦截护航机","INTERCEPT"):Exposed?L("核心暴露  ","EXPOSED  ")+(shieldUntil-elapsed).ToString("0.0")+"s":counter?L("守卫   /   反击","WARDEN   /   COUNTER"):L("守卫   /   双翼护盾","WARDEN   /   SHIELDED"),20,Color.white,TextAnchor.MiddleCenter);
                 Panel(new Rect(cx-166,81,332f*core/Armour,6),Exposed?Gold:Ice);
             }
+            if(skyfall && Round==1 && elapsed<3.3f)
+                Label(w-115,95,164,L("燕鸥号   待航","TERN 07   HOLD"),Ice);
             if(skyfall && Round>1) Label(w-115,95,164,L("重试  ","RETRIES  ")+retries,Ice);
             Label(w-115,53,164,(endAt-elapsed).ToString("00.0")+" s",Color.white,21);
             float scale=Screen.height/h;
@@ -157,7 +177,7 @@ namespace Skyport
             }
             if(hintUntil>elapsed) goal=hint;
             if(Exposed) goal=storm?L("追踪移动核心，持续开火","TRACK THE CORE AND KEEP FIRING"):L("瞄准中央核心，持续开火","KEEP FIRING AT THE CORE");
-            if(danger.gameObject.activeSelf && Threatened) goal=L("轰击来袭    /    Shift 闪避","INCOMING    /    SHIFT TO DASH");
+            if(danger.gameObject.activeSelf && Threatened) goal=StrikeTip;
             if(counter && !danger.gameObject.activeSelf) goal=L("准备下一次闪避","PREPARE TO DODGE AGAIN");
             if(counter && danger.gameObject.activeSelf)
             {
@@ -180,6 +200,7 @@ namespace Skyport
             }
             if(elapsed<reflectUntil) Label(cx,cy+82,338,L("完美反射    -4    弹匣补满","REFLECT    -4    MAG REFILLED"),Gold,19);
             if(goal!=null && !raidGuide) Label(cx,Round==1?h-105:h-64,500,goal,Gold,18);
+            if(skyfall) TacticsHud(w,h);
             Panel(new Rect(32,h-93,174,55),Ink);
             Text(new Rect(46,h-89,156,44),L("飞隼","KESTREL"),21,Color.white);
             for(int i=0;i<3;i++) Panel(new Rect(32+i*59,h-41,55,6),hp>i?Ice:Steel);

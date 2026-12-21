@@ -69,7 +69,7 @@ namespace Skyport
                 int target=(int)((sample-2L*hz)*60/hz);
                 while(tick<target && end==0)
                 {
-                    if(!raid.MoveNext()) end=sample+3*hz;
+                    if(!raid.MoveNext()) end=sample+(training?3:6)*hz;
                     tick++;
                 }
                 yield return rendered;

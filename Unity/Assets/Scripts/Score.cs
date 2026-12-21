@@ -5,9 +5,9 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        enum Cue { Rifle, Sync, Clear, Rewind, Echo, Incoming, Impact, Hurt, Reflect, Link, Dash, Reload }
+        enum Cue { Rifle, Sync, Clear, Rewind, Echo, Incoming, Impact, Hurt, Reflect, Link, Dash, Reload, Focus, LinkBurst }
         AudioSource speaker;
-        readonly AudioClip[] sounds=new AudioClip[12];
+        readonly AudioClip[] sounds=new AudioClip[(int)Cue.LinkBurst+1];
         readonly AudioSource[] stems=new AudioSource[3];
         bool musicOn, fastForward;
         float breakdown;
@@ -69,6 +69,13 @@ namespace Skyport
                         x=(Mathf.Sin(Tau*t*hz)+.53f*Mathf.Sin(Tau*t*hz*1.506f))*Mathf.Exp(-24*t)
                             +noise*Mathf.Exp(-108*t);
                         break;
+                    case Cue.Focus:
+                        x=Mathf.Exp(-6*t)*(.65f*Mathf.Sin(Tau*(94*t+27*(1-Mathf.Exp(-24*t))))+3*low)
+                            +.18f*Mathf.Sin(Tau*225*t)*Mathf.Sin(Mathf.PI*t/seconds);
+                        break;
+                    case Cue.LinkBurst:
+                        x=.6f*Mathf.Sin(Tau*(t<.068f?740:1109)*t)*Mathf.Exp(-18*(t<.068f?t:t-.068f));
+                        break;
                     case Cue.Incoming:
                         float pulse=t%.26f;
                         x=Mathf.Sin(Tau*(t<.26f?659:880)*pulse)*Mathf.Sin(Mathf.PI*Mathf.Min(1,pulse/.16f));
@@ -112,11 +119,11 @@ namespace Skyport
             if(cue==Cue.Rewind) breakdown=.68f;
             if(cue==Cue.Impact) impactRequests++;
             if(probe && !fastForward && (cue==Cue.Rewind || cue==Cue.Sync || cue==Cue.Incoming ||
-                cue==Cue.Reflect || cue==Cue.Clear || (!musicOn && cue==Cue.Rifle))) TraceMix(cue.ToString());
+                cue==Cue.Focus || cue==Cue.LinkBurst || cue==Cue.Reflect || cue==Cue.Clear || (!musicOn && cue==Cue.Rifle))) TraceMix(cue.ToString());
             if(qa && (!probe || fastForward)) return;
             float gain=cue switch {
                 Cue.Rifle=>.32f,Cue.Link or Cue.Impact=>.16f,
-                Cue.Reload=>.18f,Cue.Clear or Cue.Reflect=>.44f,_=>.34f };
+                Cue.LinkBurst=>.22f,Cue.Reload=>.18f,Cue.Clear or Cue.Reflect=>.44f,_=>.34f };
             speaker.PlayOneShot(sounds[(int)cue],gain);
             if(cue==Cue.Impact) impactPlayed++;
         }
@@ -135,10 +142,11 @@ namespace Skyport
 
         void LateUpdate()
         {
+            if(stage==Stage.Victory && skyfall) Departure(Time.unscaledTime-clearAt);
             float dt=Time.unscaledDeltaTime;
             breakdown-=dt;
             bool active=stage==Stage.Playing && breakdown<=0 && cut<=0;
-            bool intense=active && (counter || Exposed);
+            bool intense=active && (counter || Exposed || focusLeft>0);
             bool mute=(qa ? !probe : !Application.isFocused) || !musicOn || stage==Stage.Paused;
             for(int i=0;i<3;i++)
             {

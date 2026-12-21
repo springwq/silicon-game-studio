@@ -463,7 +463,7 @@ namespace Skyport
             else shield.gameObject.SetActive(!Exposed);
             if(cut>0) { RenderCut(); return; }
             view.transform.SetPositionAndRotation(eye,Quaternion.Euler(pitch,yaw,0));
-            view.fieldOfView=Mathf.Lerp(view.fieldOfView,sight?44:69,dt==0?1:dt*17);
+            view.fieldOfView=Mathf.Lerp(view.fieldOfView,sight?44:focusLeft>0?62:69,dt==0?1:dt*17);
             float height=920*Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f);
             cloudLayer.localScale=new Vector3(height*view.aspect,height,1);
             float bob=.009f*Mathf.Sin(stride);

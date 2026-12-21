@@ -35,8 +35,8 @@ grep "$marker" "$log"
 if grep -Ei 'exception|error|unable to load font|can.t generate mesh' "$log"; then exit 1; fi
 test -s "$FRONTLINE_QA/menu.png"
 if [[ "$mode" == crossfire ]]; then
-  for frame in start left sync end restart defeat storm counter exposed storm-end gold perfect menu-alt start-alt end-alt storm-alt storm-end-alt impact paused finisher miss skyfall jammer relay arm pair triple escorts breach blast skyfall-end battery pulse weakened second-cell second-cell-alt centre-cell strike-warning retry retry-alt trained trained-alt paused-alt; do test -s "$FRONTLINE_QA/$frame.png"; done
-  for cue in rifle sync clear rewind echo incoming impact hurt reflect link dash reload horizon drive rush; do test -s "$FRONTLINE_QA/$cue.wav"; done
+  for frame in departure departure-far parry-ready parry-armed parry-success focus pause-raid echo-window echo-window-alt skyfall-end-alt start left sync end restart defeat storm counter exposed storm-end gold perfect menu-alt start-alt end-alt storm-alt storm-end-alt impact paused finisher miss skyfall jammer relay arm pair triple escorts breach blast skyfall-end battery pulse weakened second-cell second-cell-alt centre-cell strike-warning retry retry-alt trained trained-alt paused-alt; do test -s "$FRONTLINE_QA/$frame.png"; done
+  for cue in focus linkburst rifle sync clear rewind echo incoming impact hurt reflect link dash reload horizon drive rush; do test -s "$FRONTLINE_QA/$cue.wav"; done
   if [[ "${FRONTLINE_MIX:-0}" == 1 ]]; then
     test -s "$FRONTLINE_QA/mix.wav"
     test -s "$FRONTLINE_QA/mix.csv"

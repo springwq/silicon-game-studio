@@ -47,6 +47,7 @@ namespace Skyport
             hit=.12f;
             if(++cellHits<2) { Tone(Cue.Link); return; }
             dash=reload=0;
+            focusReady=true;
             ammo=Clip;
             patrolHealth=PatrolHP/2;
             Wheel(Aqua,0,0,0,1.45f,.1f);

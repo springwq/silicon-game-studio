@@ -86,7 +86,7 @@ namespace Skyport
                 voice.spatialBlend=.9f; // Keep a quiet opposite channel on headphones.
                 voice.dopplerLevel=0;
             }
-            if(skyfall) BuildEscorts();
+            if(skyfall) { BuildEscorts(); BuildFerry(); }
         }
         void TrafficFrame()
         {

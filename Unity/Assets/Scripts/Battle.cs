@@ -9,7 +9,7 @@ namespace Skyport
         struct Controls
         {
             public Vector2 move, look;
-            public bool shoot, dash, rewind, reload, zoom;
+            public bool shoot, dash, rewind, reload, zoom, focus, guard;
         }
         struct Sample
         {
@@ -23,7 +23,8 @@ namespace Skyport
             public int cursor;
             public Transform actor;
             public float firstHit=-1;
-            public int bank=-1;
+            public int bank=-1, assists;
+            public readonly float[] tagTime={-1,-1,-1};
         }
 
         const float Limit=18, Window=1.6f, Lane=4.3f;
@@ -84,6 +85,7 @@ namespace Skyport
             if(next==Stage.Victory)
             {
                 clearAt=Time.unscaledTime;
+                if(skyfall) FinishRaid();
                 if(!storm && !trainingCleared)
                 {
                     trainingCleared=true;
@@ -108,6 +110,8 @@ namespace Skyport
             world=new GameObject("Skyport").transform;
             priorTime=0;
             retries=MaxRetries;
+            tookDamage=returnedStrike=false;
+            medals=0;
             coreHits=coreAttempts=0;
             history.Clear();
             BuildPort();
@@ -122,6 +126,7 @@ namespace Skyport
             if(tableau) Destroy(tableau.gameObject);
             cut=0;
             ResetRaid();
+            ResetTactics();
             counter=reflecting=false;
             reflectUntil=breakdown=0;
             queuedDash=null;
@@ -251,6 +256,7 @@ namespace Skyport
                 move=new Vector2(Axis(KeyCode.D,KeyCode.A),Axis(KeyCode.W,KeyCode.S)),
                 look=mouse*MouseGain*(zoom?1.1f:2.1f)+arrows*dt*(zoom?22:55),
                 shoot=Firing && !waitForRelease, dash=Input.GetKeyDown(KeyCode.LeftShift),
+                focus=Input.GetKeyDown(KeyCode.Q),guard=Input.GetKeyDown(KeyCode.F),
                 rewind=Input.GetKeyDown(KeyCode.E), reload=Input.GetKeyDown(KeyCode.R), zoom=zoom
             };
             Step(c,dt);
@@ -281,7 +287,8 @@ namespace Skyport
                 return;
             }
             if(c.rewind && elapsed>.45f && Round<3) { Rewind(); return; }
-            elapsed+=dt;
+            if(c.guard) ArmGuard();
+            elapsed+=WorldStep(c.focus,dt);
             ClearShots(false);
             if(elapsed>=endAt) { Rewind(); return; }
             if(queuedDash.HasValue)
@@ -445,6 +452,7 @@ namespace Skyport
             if(storm)
             {
                 counter=true;
+                guarding=preciseGuard=false;
                 strikeAt=elapsed+1.35f;
                 strikePoint=new Vector3(eye.x,0,eye.z);
                 danger.position=strikePoint;
@@ -475,13 +483,16 @@ namespace Skyport
             danger.gameObject.SetActive(false);
             Beam(Anchor(2),strikePoint,Ruby,.28f);
             Burst(strikePoint,2.5f);
-            if(Threatened)
+            if(guarding && Threatened && !counter) AbsorbStrike();
+            else if(Threatened)
             {
                 hp--;
+                tookDamage=true;
                 damageFlash=1;
                 Tone(Cue.Hurt);
                 Trace("hurt");
             }
+            guarding=preciseGuard=false;
             if(counter && !Threatened)
             {
                 counter=false;
@@ -495,6 +506,7 @@ namespace Skyport
                 else shieldUntil=elapsed+6;
                 if(reflecting)
                 {
+                    returnedStrike=true;
                     core=Mathf.Max(1,core-4);
                     ammo=Clip;
                     reload=0;
