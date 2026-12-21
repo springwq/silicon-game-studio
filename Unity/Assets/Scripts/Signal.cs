@@ -112,7 +112,13 @@ namespace Skyport
         bool VisibleFrom(Vector3 a,Vector3 b)
         {
             var v=b-a;
-            return SightDistance(a,v.normalized,v.magnitude)>=v.magnitude-.01f;
+            // Keep the distance calculation separate from the vector argument.
+            // The inline comparison incorrectly hides clear targets on x86_64.
+            float length=v.magnitude;
+            if(length<.01f) return true;
+            Vector3 direction=v/length;
+            float reach=SightDistance(a,direction,length);
+            return reach>=length-.01f;
         }
         void SignalShot(Sample f,int source,bool pierce=false)
         {
