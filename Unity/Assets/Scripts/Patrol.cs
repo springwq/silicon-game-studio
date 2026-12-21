@@ -57,8 +57,9 @@ namespace Skyport
             hit=.1f;
             Tone(Cue.Link);
             if(--patrolHealth>0) return;
-            Burst(PatrolAt(f.time),1.8f);
-            HullSound(true);
+            var position=PatrolAt(f.time);
+            Burst(position,1.8f);
+            HullSound(position);
             patrolIndex++;
             patrolHealth=PatrolHP;
             ammo=Clip;

@@ -5,8 +5,9 @@ bin="$root/output/unity/mac/Frontline.app/Contents/MacOS/Frontline"
 mode=${1:-boot}
 case "$mode" in
   boot) marker="FRONTLINE BOOT OK"; limit=60 ;;
+  spatial) marker="FRONTLINE SPATIAL OK"; limit=50 ;;
   crossfire) marker="FRONTLINE CROSSFIRE OK"; limit=135 ;;
-  *) echo 'Usage: bash Unity/verify-mac.sh [boot|crossfire]' >&2; exit 2 ;;
+  *) echo 'Usage: bash Unity/verify-mac.sh [boot|crossfire|spatial]' >&2; exit 2 ;;
 esac
 export FRONTLINE_QA="${FRONTLINE_QA:-$root/output/unity/$mode-$(date +%Y%m%d%H%M%S)}"
 if [[ -e "$FRONTLINE_QA/Player.log" ]]; then
@@ -43,4 +44,5 @@ if [[ "$mode" == crossfire ]]; then
   grep -q '"action":"victory"' "$FRONTLINE_QA/route.jsonl"
   grep -q '"action":"restart"' "$FRONTLINE_QA/route.jsonl"
 fi
+if [[ "$mode" == spatial ]]; then python3 "$root/Unity/spatial.py" "$FRONTLINE_QA"; fi
 echo "Verified $mode in $FRONTLINE_QA"

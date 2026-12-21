@@ -115,7 +115,7 @@ namespace Skyport
                 cue==Cue.Reflect || cue==Cue.Clear || (!musicOn && cue==Cue.Rifle))) TraceMix(cue.ToString());
             if(qa && (!probe || fastForward)) return;
             float gain=cue switch {
-                Cue.Echo=>.095f,Cue.Rifle=>.32f,Cue.Link or Cue.Impact=>.16f,
+                Cue.Rifle=>.32f,Cue.Link or Cue.Impact=>.16f,
                 Cue.Reload=>.18f,Cue.Clear or Cue.Reflect=>.44f,_=>.34f };
             speaker.PlayOneShot(sounds[(int)cue],gain);
             if(cue==Cue.Impact) impactPlayed++;

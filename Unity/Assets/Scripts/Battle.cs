@@ -79,11 +79,8 @@ namespace Skyport
                 lastFrame=Time.realtimeSinceStartupAsDouble;
             }
             if(next==Stage.Paused) queuedDash=null;
-            if(flyby && detonation)
-            {
-                if(next==Stage.Paused) { flyby.Pause(); detonation.Pause(); }
-                else if(stage==Stage.Paused && next==Stage.Playing) { flyby.UnPause(); detonation.UnPause(); }
-            }
+            if(next==Stage.Paused) PauseEffects(true);
+            else if(stage==Stage.Paused && next==Stage.Playing) PauseEffects(false);
             if(next==Stage.Victory) clearAt=Time.unscaledTime;
             stage=next;
             if(observe) Trace(next.ToString());
@@ -346,7 +343,8 @@ namespace Skyport
             int target=Target(f.eye,f.direction,f.time,out Vector3 end);
             var right=Vector3.Cross(Vector3.up,f.direction).normalized;
             Vector3 muzzle=f.eye+right*(live?.21f:.34f)-Vector3.up*.17f+f.direction*.85f;
-            Tone(live?Cue.Rifle:Cue.Echo);
+            if(live) Tone(Cue.Rifle);
+            else WorldSound(muzzle,sounds[(int)Cue.Echo],.095f);
             if(f.patrolShot)
             {
                 if(live) PatrolShot(f,source,muzzle);
@@ -388,7 +386,7 @@ namespace Skyport
 
                 if(core==0)
                 {
-                    HullSound(true);
+                    HullSound(Anchor(2));
                     Burst(Anchor(2),5);
                     Tone(Cue.Clear);
                     SetStage(Stage.Victory);
@@ -428,7 +426,7 @@ namespace Skyport
             else shieldUntil=elapsed+6;
             hintUntil=0;
             for(int i=0;i<Seals;i++) Burst(Anchor(i),1.7f);
-            HullSound(false);
+            WorldSound(Anchor(2),field,.24f);
             Tone(Cue.Sync);
             BeginCut();
             Trace("sync");

@@ -6,7 +6,9 @@ namespace Skyport
     {
         readonly Transform[] traffic=new Transform[3];
         readonly Transform[] dishes=new Transform[2];
-        AudioSource flyby,detonation;
+        AudioSource flyby;
+        // Two 10 Hz echoes with 240 ms tails, plus overlapping hull impacts.
+        readonly AudioSource[] voices=new AudioSource[12];
         AudioClip engine,crunch,field;
         Transform Craft(string name, Vector3 position,float size,float yaw)
         {
@@ -76,7 +78,14 @@ namespace Skyport
             flyby=MovingSource(traffic[0]);
             flyby.clip=engine;
             flyby.volume=.13f;
-            detonation=MovingSource(guardian);
+            for(int i=0;i<voices.Length;i++)
+            {
+                var point=new GameObject("World sound").transform;
+                point.SetParent(world,false);
+                var voice=voices[i]=MovingSource(point);
+                voice.spatialBlend=.9f; // Keep a quiet opposite channel on headphones.
+                voice.dopplerLevel=0;
+            }
             if(skyfall) BuildEscorts();
         }
         void TrafficFrame()
@@ -92,15 +101,44 @@ namespace Skyport
             if(elapsed==0)
             {
                 flyby.Stop();
-                detonation.Stop();
+                speaker.Stop();
+                foreach(var voice in voices) voice.Stop();
                 if(!qa || (probe && !fastForward)) flyby.Play();
             }
             if(skyfall) RenderEscorts();
         }
-        void HullSound(bool broken)
+        void PauseEffects(bool paused)
+        {
+            void Set(AudioSource source)
+            {
+                if(!source) return;
+                if(paused) source.Pause();
+                else source.UnPause();
+            }
+            Set(speaker);
+            Set(flyby);
+            foreach(var voice in voices) Set(voice);
+        }
+
+        void HullSound(Vector3 at) => WorldSound(at,crunch,.53f);
+
+        // Keep each origin in the arena, independent of actors that disappear
+        // on impact. Only the moving engine should follow its aircraft.
+        void WorldSound(Vector3 at,AudioClip clip,float gain)
         {
             if(qa && (!probe || fastForward)) return;
-            detonation.PlayOneShot(broken?crunch:field,broken?.53f:.24f);
+            foreach(var voice in voices)
+            {
+                if(voice.isPlaying) continue;
+                voice.transform.position=at;
+                voice.clip=clip;
+                voice.volume=gain;
+                voice.Play();
+                if(probe && clip!=sounds[(int)Cue.Echo])
+                    TraceMix(System.FormattableString.Invariant($"{clip.name}@{at.x:F2}/{at.y:F2}/{at.z:F2}"));
+                return;
+            }
+            if(qa) Debug.LogError("World sound voice limit reached");
         }
     }
 }

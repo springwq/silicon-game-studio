@@ -55,6 +55,8 @@ namespace Skyport
             Debug.Log($"FRONTLINE BOOT {Application.version} {SystemInfo.graphicsDeviceType} {Screen.width}x{Screen.height}");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-input") >= 0)
                 ObserveInput();
+            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-spatial") >= 0)
+                StartCoroutine(SpatialRun());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-showcase") >= 0)
                 StartCoroutine(Showcase());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-crossfire") >= 0)

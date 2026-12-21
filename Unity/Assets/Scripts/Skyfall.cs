@@ -105,7 +105,7 @@ namespace Skyport
             if(--hull[i]>0) return;
             var pos=EscortAt(i,elapsed);
             Burst(pos,2.1f);
-            HullSound(true);
+            HullSound(pos);
             Trace(i==0?"escort-left":"escort-right");
             if(hull[0]+hull[1]!=0) return;
             intercept=false;

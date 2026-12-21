@@ -35,3 +35,9 @@ Use the pause screen's minus and plus controls to set mouse speed from 50% to 20
 Press Enter or 3 for Skyfall, 1 for training or 2 for Storm. Clear three airborne jammers each loop. Each kill restores ammunition. Follow the side markers after the third jammer, hit one wing five times and press E. Record the opposite wing in sync with the echo, then use E again. Fight from the centre on the last loop. Hit the central seal while both echoes are linked. Dash clear, shoot the two escorts and finish the exposed Warden within twelve seconds. E can retake a missed recording before the counter starts.
 
 See `Assets/Harbor-Credits.txt` for the CC0 meshes and sound clips, original files and digests. The custom editor importer packs triangle surfaces into vertex-colored Unity meshes at build time. No asset download is required at runtime.
+
+### Directional sound
+
+In 0.8.1 the aircraft and shield use independent sound sources fixed at impact. Each replay fires from its recorded muzzle. Music, the local rifle and player feedback stay centred. B only changes music. Pause freezes world sounds, and rewinding stops old tails before the next pass.
+
+Run `bash Unity/verify-mac.sh spatial` after a Mac build. The offline player sends the same explosion to the left and right at 15 metres, then to the right at 60 metres, and plays a shot from a recorded left-side run. The test also checks pause, resume and a retake with new cues suppressed to expose leaks. Python 3 reads the captured stereo mix and writes `levels.csv`. The comparisons measure listener PCM before the physical output device.
