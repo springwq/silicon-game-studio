@@ -1,0 +1,97 @@
+using System;
+using System.IO;
+using System.Collections;
+using UnityEngine;
+
+namespace Skyport
+{
+    public sealed partial class Frontline
+    {
+        bool showcase;
+        IEnumerator TrainingReel()
+        {
+            world.gameObject.SetActive(true);
+            rifle.gameObject.SetActive(true);
+            NewLoop();
+            for(int i=0;i<212;i++)
+            {
+                Step(Track(0,eye.x> -7?-1:0,elapsed>2.1f && elapsed<2.8f),1f/60);
+                yield return null;
+            }
+            Step(new Controls{rewind=true},1f/60);
+            yield return null;
+            for(int i=0;i<420 && stage==Stage.Playing;i++)
+            {
+                var c=Track(Exposed?2:1,eye.x<7?1:0,elapsed>2.12f);
+                c.look=Vector2.ClampMagnitude(c.look,2);
+                Step(c,1f/60);
+                yield return null;
+            }
+            raidPassed=stage==Stage.Victory && Round==2 && core==0;
+        }
+
+        IEnumerator Showcase()
+        {
+            qa=showcase=musicOn=Application.runInBackground=true;
+            english=false;
+            evidence=Environment.GetEnvironmentVariable("FRONTLINE_QA");
+            if(string.IsNullOrEmpty(evidence) || Directory.Exists(evidence))
+            {
+                Debug.LogError("Showcase requires a new output directory");
+                Application.Quit(2);
+                yield break;
+            }
+            Directory.CreateDirectory(evidence);
+            // Load and render the arena before starting the recording clock.
+            // This prevents the initial asset import from skipping the approach.
+            bool training=Array.IndexOf(Environment.GetCommandLineArgs(),"-training")>=0;
+            Deploy(!training,!training);
+            yield return new WaitForEndOfFrame();
+            SetStage(Stage.Menu);
+            world.gameObject.SetActive(false);
+            rifle.gameObject.SetActive(false);
+            yield return new WaitForEndOfFrame();
+            probe=view.gameObject.AddComponent<MixProbe>();
+            File.WriteAllText(Path.Combine(evidence,"mix.csv"),"sample,event,stage,round,elapsed,horizon,drive,rush,stemSample\n");
+            var raid=training?TrainingReel():WinningRaid(true);
+            int hz=AudioSettings.outputSampleRate, tick=0, frame=0, next=0, end=0;
+            double timeout=Time.realtimeSinceStartupAsDouble+59;
+            var rendered=new WaitForEndOfFrame();
+            string timeline=Path.Combine(evidence,"frames.csv");
+            while(Time.realtimeSinceStartupAsDouble<timeout)
+            {
+                int sample=probe.Position;
+                if(sample>=hz*57) break;
+                if(sample<next) { yield return null; continue; }
+                // JPEG readback may slow a render. Keep fixed-step inputs and
+                // skip missed captures instead of letting sound drift ahead.
+                int target=(int)((sample-2L*hz)*60/hz);
+                while(tick<target && end==0)
+                {
+                    if(!raid.MoveNext()) end=sample+3*hz;
+                    tick++;
+                }
+                yield return rendered;
+                var shot=ScreenCapture.CaptureScreenshotAsTexture();
+                string file=$"f{frame++:D5}.jpg";
+                File.WriteAllBytes(Path.Combine(evidence,file),shot.EncodeToJPG(91));
+                Destroy(shot);
+                File.AppendAllText(timeline,$"{file},{sample}\n");
+                if(end>0 && sample>=end)
+                {
+                    float[] pcm=probe.Snapshot(out int channels);
+                    if(raidPassed && channels==2 && ExportWave(training?"training":"skyfall",pcm,channels,hz))
+                    {
+                        Debug.Log($"FRONTLINE SHOWCASE OK frames={frame} rate={hz} ticks={tick}");
+                        Application.Quit();
+                        yield break;
+                    }
+                    break;
+                }
+                do next+=hz/30; while(next<=sample);
+            }
+            Debug.LogError("Incomplete showcase recording");
+            Application.Quit(3);
+        }
+    }
+}

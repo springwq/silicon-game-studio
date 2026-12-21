@@ -51,43 +51,9 @@ namespace Skyport
             Step(new Controls{rewind=true},1f/60);
             valid &= Round==1 && elapsed==0;
             yield return Frame("skyfall");
-            Deploy(true,true);
-            for(int side=0;side<2;side++)
-            {
-                for(int j=0;j<752 && stage==Stage.Playing && Round==side+1;j++)
-                {
-                    Step(Approach(side),1f/60);
-                    if(j==63 && side==0) yield return Frame("jammer");
-                    if(j==295 && side==1) yield return Frame("relay");
-                }
-                valid &= recording.bank==side && (side==0 || linked) && !counter;
-                yield return Frame(side==0?"arm":"pair");
-                Step(new Controls{rewind=true},1f/60);
-            }
-            valid &= Round==3;
-            for(int i=0;i<900 && !counter && stage==Stage.Playing;i++) Step(Approach(2),1f/60);
-            valid &= counter && cut>0 && owner[2]==2;
-            yield return Frame("triple");
-            for(int i=0;i<180 && !intercept;i++)
-            {
-                bool dodge=cut<=0 && counter && strikeAt-elapsed<.35f && Threatened;
-                Step(new Controls {move=dodge?Vector2.left:Vector2.zero,dash=dodge},1f/60);
-            }
-            valid &= intercept && !Exposed && hp==3 && core==12;
-            for(int i=0;i<28;i++) Step(Track(2,0,true),1f/60);
-            valid &= core==12 && hull[0]==EscortHP && hull[1]==EscortHP;
-            yield return Frame("escorts");
-            for(int i=0;i<250 && intercept;i++)
-            {
-                int target=hull[0]>0?0:1;
-                var v=Quaternion.LookRotation(EscortAt(target,elapsed)-eye).eulerAngles;
-                Step(new Controls {shoot=true,look=new Vector2(Mathf.Clamp(Mathf.DeltaAngle(yaw,v.y),-1.4f,1.4f),
-                    Mathf.Clamp(Mathf.DeltaAngle(pitch,v.x),-1.4f,1.4f))},1f/60);
-            }
-            valid &= Exposed && hull[0]+hull[1]==0;
-            yield return Frame("breach");
-            for(int i=0;i<280 && stage==Stage.Playing;i++) Step(Track(2,0,true),1f/60);
-            valid &= stage==Stage.Victory && core==0;
+            var run=WinningRaid(false);
+            while(run.MoveNext()) if(run.Current!=null) yield return run.Current;
+            valid &= raidPassed;
             yield return new WaitForSecondsRealtime(.43f);
             yield return Frame("blast");
             yield return new WaitForSecondsRealtime(.77f);
@@ -96,6 +62,73 @@ namespace Skyport
             Deploy();
             raidPassed=valid && !skyfall && !intercept && history.Count==0 && core==12;
             fastForward=false;
+        }
+
+        // Every null advances one fixed gameplay tick. The regression route
+        // drains ticks immediately, while the demo follows the listener clock.
+        IEnumerator WinningRaid(bool movie)
+        {
+            bool valid=true;
+            if(movie)
+            {
+                world.gameObject.SetActive(true);
+                rifle.gameObject.SetActive(true);
+                NewLoop();
+            }
+            else Deploy(true,true);
+            for(int side=0;side<2;side++)
+            {
+                for(int j=0;j<752 && stage==Stage.Playing && Round==side+1;j++)
+                {
+                    Step(Approach(side),1f/60);
+                    yield return null;
+                    if(!movie && j==63 && side==0) yield return Frame("jammer");
+                    if(!movie && j==295 && side==1) yield return Frame("relay");
+                }
+                valid &= recording.bank==side && (side==0 || linked) && !counter;
+                if(!movie) yield return Frame(side==0?"arm":"pair");
+                Step(new Controls{rewind=true},1f/60);
+                yield return null;
+            }
+            valid &= Round==3;
+            for(int i=0;i<900 && !counter && stage==Stage.Playing;i++)
+            {
+                Step(Approach(2),1f/60);
+                yield return null;
+            }
+            valid &= counter && cut>0 && owner[2]==2;
+            if(!movie) yield return Frame("triple");
+            for(int i=0;i<180 && !intercept;i++)
+            {
+                bool dodge=cut<=0 && counter && strikeAt-elapsed<.35f && Threatened;
+                Step(new Controls {move=dodge?Vector2.left:Vector2.zero,dash=dodge},1f/60);
+                yield return null;
+            }
+            valid &= intercept && !Exposed && hp==3 && core==12;
+            for(int i=0;i<28;i++)
+            {
+                Step(Track(2,0,true),1f/60);
+                yield return null;
+            }
+            valid &= core==12 && hull[0]==EscortHP && hull[1]==EscortHP;
+            if(!movie) yield return Frame("escorts");
+            for(int i=0;i<250 && intercept;i++)
+            {
+                int target=hull[0]>0?0:1;
+                var v=Quaternion.LookRotation(EscortAt(target,elapsed)-eye).eulerAngles;
+                Step(new Controls {shoot=true,look=new Vector2(Mathf.Clamp(Mathf.DeltaAngle(yaw,v.y),-1.4f,1.4f),
+                    Mathf.Clamp(Mathf.DeltaAngle(pitch,v.x),-1.4f,1.4f))},1f/60);
+                yield return null;
+            }
+            valid &= Exposed && hull[0]+hull[1]==0;
+            if(!movie) yield return Frame("breach");
+            for(int i=0;i<280 && stage==Stage.Playing;i++)
+            {
+                Step(Track(2,0,true),1f/60);
+                yield return null;
+            }
+            valid &= stage==Stage.Victory && core==0;
+            raidPassed=valid;
         }
     }
 }

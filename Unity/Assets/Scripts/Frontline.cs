@@ -55,6 +55,8 @@ namespace Skyport
             Debug.Log($"FRONTLINE BOOT {Application.version} {SystemInfo.graphicsDeviceType} {Screen.width}x{Screen.height}");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-input") >= 0)
                 ObserveInput();
+            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-showcase") >= 0)
+                StartCoroutine(Showcase());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-crossfire") >= 0)
                 StartCoroutine(CrossfireRun());
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-boot") >= 0)
@@ -98,7 +100,7 @@ namespace Skyport
             bool hot = box.Contains(Event.current.mousePosition);
             Panel(box, hot ? Color.white : primary ? Gold : new Color(.04f,.12f,.22f,.92f));
             Text(box, label, size, hot || primary ? Ink : Color.white, TextAnchor.MiddleCenter);
-            return GUI.Button(box, GUIContent.none, GUIStyle.none);
+            return !qa && GUI.Button(box, GUIContent.none, GUIStyle.none);
         }
 
         void SwitchLanguage()
@@ -128,7 +130,7 @@ namespace Skyport
             if (Button(new Rect(x,h-133,136,50), L("1   入门训练", "1   TRAINING"),false,17)) Deploy();
             if (Button(new Rect(x+146,h-133,168,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);
             if (Button(new Rect(x+324,h-133,92,50), L("退出", "QUIT"))) Application.Quit();
-            Text(new Rect(x,h-56,500,25),"SKYPORT    /    " + Application.version, 14, Ice);
+            Text(new Rect(x,h-56,500,25),"SKYPORT    /    " + Application.version + (showcase ? "     /     自动操作实机演示" : ""), 14, Ice);
         }
     }
 }
