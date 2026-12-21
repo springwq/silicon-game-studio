@@ -34,7 +34,7 @@ grep "$marker" "$log"
 if grep -Ei 'exception|error|unable to load font|can.t generate mesh' "$log"; then exit 1; fi
 test -s "$FRONTLINE_QA/menu.png"
 if [[ "$mode" == crossfire ]]; then
-  for frame in start left sync end restart defeat; do test -s "$FRONTLINE_QA/$frame.png"; done
+  for frame in start left sync end restart defeat storm counter exposed storm-end; do test -s "$FRONTLINE_QA/$frame.png"; done
   grep -q '"action":"victory"' "$FRONTLINE_QA/route.jsonl"
   grep -q '"action":"restart"' "$FRONTLINE_QA/route.jsonl"
 fi

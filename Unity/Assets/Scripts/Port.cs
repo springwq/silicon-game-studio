@@ -125,6 +125,18 @@ namespace Skyport
                 Box(Lamp,x,h+5,z,.27f,5,.27f);
             }
             Assemble("Outer spires",world,Vector3.zero);
+            if(storm)
+            {
+                sun.color=new Color(.7f,.78f,1);
+                for(int j=0;j<30;j++)
+                {
+                    float a=j*2.4f;
+                    float x=Mathf.Sin(a)*36,z=Mathf.Cos(a)*35;
+                    Box(Navy,x,1,z,1.5f,22,1.5f,0,9);
+                    Box(Ruby,x-1.92f,13,z,.25f,4,.25f,0,9);
+                }
+                Assemble("Warning pylons",world,Vector3.zero);
+            }
             BuildGuardian();
             BuildRifle();
             for(int i=0;i<44;i++)
@@ -152,7 +164,7 @@ namespace Skyport
                 {
                     float x=s*(3+j*1.78f), y=5.9f+j*.84f;
                     Box(Navy,x,y,12,2.4f,3.2f,3.7f,12*s,23*s);
-                    Box(Pearl,x,y+.96f,11,2.03f,1.7f,3.3f,12*s,23*s);
+                    Box(storm?Red:Pearl,x,y+.96f,11,2.03f,1.7f,3.3f,12*s,23*s);
                     Box(Red,x,y+.58f,9.26f,1.66f,.31f,.19f,12*s,23*s);
                     Box(Ruby,x,y-.35f,10,.91f,.15f,.37f,0,23*s);
                     Box(Steel,x,y-1.8f,12,1.5f,2,2.8f,0,23*s);
@@ -280,18 +292,18 @@ namespace Skyport
                 actor.SetPositionAndRotation(frame.eye-Vector3.up*1.72f,
                     Quaternion.Euler(0,Quaternion.LookRotation(frame.direction).eulerAngles.y,0));
                 Vector3 start=actor.TransformPoint(.27f,1.33f,1.25f);
-                Vector3 delta=Targets[i]-start;
+                Vector3 delta=Anchor(i)-start;
                 var glow=live?Lamp:Aqua;
                 Box(glow,0,0,0,.105f,.105f,delta.magnitude);
                 Assemble("Crossfire",tableau,start+delta*.5f).transform.forward=delta;
                 Wheel(glow,0,0,0,2.28f,.18f);
-                Assemble("Broken seal",tableau,Targets[i]-Vector3.forward);
+                Assemble("Broken seal",tableau,Anchor(i)-Vector3.forward);
                 for(int j=0;j<28;j++)
                 {
                     float a=j*2.4f,r=2.7f+(j%5)*.25f;
                     Box(glow,Mathf.Cos(a)*r,Mathf.Sin(a)*r,-1,.15f+.23f*(j%4),.06f,.16f,0,a*Mathf.Rad2Deg);
                 }
-                Assemble("Shards",tableau,Targets[i]);
+                Assemble("Shards",tableau,Anchor(i));
             }
         }
 
@@ -309,6 +321,7 @@ namespace Skyport
 
         void RenderBattle(float dt)
         {
+            guardian.localPosition=Offset(elapsed);
             rifle.gameObject.SetActive(cut<=0);
             shield.gameObject.SetActive(!Exposed);
             if(cut>0) { RenderCut(); return; }

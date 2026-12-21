@@ -119,7 +119,8 @@ namespace Skyport
                 PlayerPrefs.SetInt("english", english ? 1 : 0);
             }
             if (Button(new Rect(x,h-210,320,63), L("进入战场    →","DEPLOY    →"),true,25)) Deploy();
-            if (Button(new Rect(x,h-133,148,50), L("退出游戏", "QUIT"))) Application.Quit();
+            if (Button(new Rect(x,h-133,199,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);
+            if (Button(new Rect(x+212,h-133,108,50), L("退出", "QUIT"))) Application.Quit();
             Text(new Rect(x,h-56,500,25),"SKYPORT    /    " + Application.version, 14, Ice);
         }
     }

@@ -27,15 +27,20 @@ namespace Skyport
         }
 
         const float Limit=18, Window=1.6f, Lane=4.3f;
-        const int Clip=32, Armour=12;
+        const int Clip=32;
+        bool storm, counter;
+        int Armour => storm ? 16 : 12;
+        Vector3 Offset(float t) => storm ? new Vector3(3.8f*Mathf.Sin(t*1.08f),1.2f*Mathf.Sin(t*1.58f),0) : Vector3.zero;
+        Vector3 Anchor(int index) => Targets[index]+Offset(elapsed);
         static readonly Vector3[] Targets={
-            new Vector3(-9,4,9), new Vector3(9,4,9), new Vector3(0,5,11)
+            new Vector3(-9,4,9), new Vector3(9,4,9), new Vector3(0,5,9)
         };
         readonly List<Tape> history=new List<Tape>();
         readonly float[] contact={-10,-10};
         readonly int[] owner={-1,-1};
         readonly Sample[] hits=new Sample[2];
         float cut;
+        Vector2? queuedDash;
         Transform tableau;
         readonly List<GameObject> effects=new List<GameObject>();
         Tape recording;
@@ -59,8 +64,9 @@ namespace Skyport
             Cursor.visible=!lockMouse;
         }
 
-        void Deploy()
+        void Deploy(bool challenge=false)
         {
+            storm=challenge;
             if (world) Destroy(world.gameObject);
             if (rifle) Destroy(rifle.gameObject);
             world=new GameObject("Skyport").transform;
@@ -75,6 +81,8 @@ namespace Skyport
             effects.Clear();
             if(tableau) Destroy(tableau.gameObject);
             cut=0;
+            counter=false;
+            queuedDash=null;
             recording=new Tape();
             foreach(var tape in history)
             {
@@ -120,7 +128,8 @@ namespace Skyport
             if(qa) return;
             if(stage==Stage.Menu || stage==Stage.Defeat || stage==Stage.Victory)
             {
-                if(Input.GetKeyDown(KeyCode.Return)) Deploy();
+                if(Input.GetKeyDown(KeyCode.Return)) Deploy(stage!=Stage.Menu && storm);
+                else if(Input.GetKeyDown(KeyCode.Alpha2) && (stage==Stage.Menu || stage==Stage.Victory)) Deploy(true);
                 return;
             }
             if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
@@ -145,6 +154,7 @@ namespace Skyport
             if(stage!=Stage.Playing) return;
             if(cut>0)
             {
+                if(counter && c.dash && dash<=0) queuedDash=c.move;
                 cut=Mathf.Max(0,cut-dt);
                 if(cut<=0)
                 {
@@ -157,6 +167,12 @@ namespace Skyport
             if(c.rewind && elapsed>.45f && Round<3) { Rewind(); return; }
             elapsed+=dt;
             if(elapsed>=Limit) { Rewind(); return; }
+            if(queuedDash.HasValue)
+            {
+                c.move=queuedDash.Value;
+                c.dash=true;
+                queuedDash=null;
+            }
             yaw+=c.look.x;
             pitch=Mathf.Clamp(pitch+c.look.y,-78,73);
             sight=c.zoom;
@@ -206,14 +222,17 @@ namespace Skyport
                 Vector3.Distance(tape.actor.position,eye-Vector3.up*1.72f)>1.25f);
         }
 
-        static int Target(Vector3 from, Vector3 dir, out Vector3 end)
+        int Target(Vector3 from, Vector3 dir, float time, out Vector3 end)
         {
             float distance=90;
+            // The three locks are discs on the Warden's face. Test the same
+            // plane the player sees, even for close, oblique shots.
+            if(dir.z<=0) {end=from+dir*distance; return -1;}
             int chosen=-1;
             for(int i=0;i<3;i++)
             {
-                var offset=Targets[i]-from;
-                float along=Vector3.Dot(offset,dir);
+                var offset=Targets[i]+Offset(time)-from;
+                float along=offset.z/dir.z;
                 float radius=i==2?2.05f:1.62f;
                 if(along<=0 || along>=distance || (offset-dir*along).sqrMagnitude>radius*radius) continue;
                 distance=along;
@@ -226,12 +245,12 @@ namespace Skyport
         void Shoot(Sample f,int source)
         {
             bool live=source==history.Count;
-            int target=Target(f.eye,f.direction,out Vector3 end);
+            int target=Target(f.eye,f.direction,f.time,out Vector3 end);
             var right=Vector3.Cross(Vector3.up,f.direction).normalized;
             Vector3 muzzle=f.eye+right*(live?.21f:.34f)-Vector3.up*.17f+f.direction*.85f;
             Beam(muzzle,end,live?Lamp:Aqua);
             Tone(live?0:4);
-            if(target<0) return;
+            if(target<0 || counter) return;
             if(target==2)
             {
                 if(!Exposed)
@@ -243,7 +262,7 @@ namespace Skyport
                 core--;
                 if(core==0)
                 {
-                    Burst(Targets[2],5);
+                    Burst(Anchor(2),5);
                     Tone(2);
                     SetStage(Stage.Victory);
                     Trace("victory");
@@ -265,10 +284,19 @@ namespace Skyport
             int other=1-target;
             if(owner[other]>=0 && owner[other]!=source && Mathf.Abs(contact[other]-f.time)<=Window)
             {
-                shieldUntil=elapsed+6;
+                if(storm)
+                {
+                    counter=true;
+                    strikeAt=elapsed+1.35f;
+                    strikePoint=new Vector3(eye.x,0,eye.z);
+                    danger.position=strikePoint;
+                    danger.gameObject.SetActive(true);
+                    Trace("counter");
+                }
+                else shieldUntil=elapsed+6;
                 hintUntil=0;
-                Burst(Targets[0],1.7f);
-                Burst(Targets[1],1.7f);
+                Burst(Anchor(0),1.7f);
+                Burst(Anchor(1),1.7f);
                 Tone(1);
                 BeginCut();
                 Trace("sync");
@@ -288,7 +316,7 @@ namespace Skyport
             }
             if(elapsed<strikeAt) return;
             danger.gameObject.SetActive(false);
-            Beam(Targets[2],strikePoint,Ruby,.28f);
+            Beam(Anchor(2),strikePoint,Ruby,.28f);
             Burst(strikePoint,2.5f);
             if(Threatened)
             {
@@ -296,7 +324,14 @@ namespace Skyport
                 damageFlash=1;
                 Trace("hurt");
             }
-            strikeAt+=3.15f;
+            if(counter && !Threatened)
+            {
+                counter=false;
+                shieldUntil=elapsed+6;
+                Tone(1);
+                Trace("dodge");
+            }
+            strikeAt+=counter?1.75f:3.15f;
             if(hp<=0) Rewind();
         }
         bool Threatened => (strikePoint-new Vector3(eye.x,0,eye.z)).sqrMagnitude<9;
