@@ -4,7 +4,8 @@ namespace Skyport
 {
     public sealed partial class Frontline
     {
-        const int PatrolCount=3, PatrolHP=8;
+        const int PatrolCount=3;
+        int PatrolHP => Round==1?6:8;
         const float Interval=4.4f;
         int patrolIndex,patrolHealth;
         Transform patrol;
@@ -88,7 +89,8 @@ namespace Skyport
                 {
                     float x=Mathf.Clamp(p.x/scale,85,w-85),y=MarkerHeight(x,h-p.y/scale,w,h);
                     Label(x,y,148,L("干扰机   ","JAMMER   ")+(patrolIndex+1)+" / 3",Gold);
-                    for(int j=0;j<PatrolHP;j++) Panel(new Rect(x-72+j*18,y+17,16,5),j<patrolHealth?Gold:Ink);
+                    float step=144f/PatrolHP;
+                    for(int j=0;j<PatrolHP;j++) Panel(new Rect(x-72+j*step,y+17,step-2,5),j<patrolHealth?Gold:Ink);
                 }
                 else Label(cx+(p.x>Screen.width/2?1:-1)*(cx-110),h/2,150,
                     p.x>Screen.width/2?L("向右   >","RIGHT   >"):L("<   向左","<   LEFT"),Gold);
@@ -101,7 +103,7 @@ namespace Skyport
                 task=L("可选   /   射中蓝色电池 2 发，下一架耐久减半","BLUE CELL x2   /   HALVE JAMMER HP");
             }
             else if(!InRange && cellHits==2)
-                task=L("脉冲命中   /   冲刺已恢复，下一架只需 4 发","EMP   /   DASH READY   /   4 HITS NEXT");
+                task=L("脉冲命中   /   冲刺已恢复，下一架只需 ","EMP   /   DASH READY   /   ")+(PatrolHP/2)+L(" 发"," HITS NEXT");
             if(Threatened && danger.gameObject.activeSelf) task=L("轰击来袭    /    Shift 闪避","INCOMING    /    SHIFT TO DASH");
             Label(cx,Round==1?h-110:h-66,520,task,Gold,18);
         }

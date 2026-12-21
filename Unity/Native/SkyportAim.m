@@ -1,20 +1,34 @@
 #import <Cocoa/Cocoa.h>
 
-// Only the player's own view, while the user has selected drag-to-aim.
+// Local coordinates for Unity menus and optional drag-to-aim in the player view.
 // The local handler returns every event unchanged. Never read global input.
 static id dragHandler;
 static __weak NSWindow *origin;
 static NSPoint previous;
 static float turnX, turnY;
 
-void SkyportDragEnable(int enabled) {
+// Keep the two endpoints separate when a press and release arrive together.
+static NSPoint endpoints[2];
+static BOOL pending[2];
+
+int SkyportMenuPoint(int release, float *x, float *y) {
+    int i = release ? 1 : 0;
+    if (!pending[i]) return 0;
+    pending[i] = NO;
+    *x = endpoints[i].x;
+    *y = endpoints[i].y;
+    return 1;
+}
+
+void SkyportDragEnable(int mode) {
     if (dragHandler) {
         [NSEvent removeMonitor:dragHandler];
         dragHandler = nil;
     }
     origin = nil;
     turnX = turnY = 0;
-    if (!enabled) return;
+    pending[0] = pending[1] = NO;
+    if (!mode) return;
     NSEventMask mask = NSEventMaskLeftMouseDown | NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp;
     dragHandler = [NSEvent addLocalMonitorForEventsMatchingMask:mask handler:^NSEvent *(NSEvent *event) {
         NSWindow *window = event.window;
@@ -25,6 +39,19 @@ void SkyportDragEnable(int enabled) {
         }
         NSPoint point = [view convertPoint:event.locationInWindow fromView:nil];
         NSRect rect = view.bounds;
+        if (mode == 2) {
+            if (event.type == NSEventTypeLeftMouseDragged) return event;
+            int i = event.type == NSEventTypeLeftMouseUp;
+            NSPoint p = NSMakePoint(-1, -1);
+            if (NSPointInRect(point,rect) && rect.size.width > 0 && rect.size.height > 0) {
+                p.x = (point.x - rect.origin.x) / rect.size.width;
+                p.y = (point.y - rect.origin.y) / rect.size.height;
+                if (!view.isFlipped) p.y = 1 - p.y;
+            }
+            endpoints[i] = p;
+            pending[i] = YES;
+            return event;
+        }
         if (event.type == NSEventTypeLeftMouseDown) {
             origin = NSPointInRect(point,rect) ? window : nil;
             previous = point;

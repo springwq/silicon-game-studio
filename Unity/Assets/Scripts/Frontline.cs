@@ -10,7 +10,8 @@ namespace Skyport
         Camera view;
         Texture2D cover, gradient;
         Font type;
-        bool english;
+        bool english,trainingCleared;
+        void StartRecommended() => Deploy(trainingCleared,trainingCleared);
         string L(string zh, string en) => english ? en : zh;
         static readonly Color Gold = new Color32(255, 188, 56, 255);
         static readonly Color Ink = new Color32(6, 17, 34, 255);
@@ -44,6 +45,7 @@ namespace Skyport
             Application.targetFrameRate = 90;
             sensitivity=Mathf.Clamp(PlayerPrefs.GetInt("mouseStep",2),0,6);
             dragAim=PlayerPrefs.GetInt("dragAim",0)!=0;
+            trainingCleared=PlayerPrefs.GetInt("trainingCleared",0)!=0;
             PrepareAudio();
             cover = Illustration("kestrel");
             type = Resources.Load<Font>("SkyportSans");
@@ -67,6 +69,7 @@ namespace Skyport
                 Application.runInBackground = true;
                 StartCoroutine(VerifyBoot());
             }
+            ResetPointer();
         }
 
         IEnumerator VerifyBoot()
@@ -98,11 +101,22 @@ namespace Skyport
             GUI.Label(box, value, style);
         }
 
+        float HudScale => Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+
         bool Button(Rect box, string label, bool primary = false, int size = 19)
         {
             bool hot = box.Contains(Event.current.mousePosition);
             Panel(box, hot ? Color.white : primary ? Gold : new Color(.04f,.12f,.22f,.92f));
             Text(box, label, size, hot || primary ? Ink : Color.white, TextAnchor.MiddleCenter);
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            if(nativeMode==2)
+            {
+                if(!clickStart.HasValue || !box.Contains(clickStart.Value) || !box.Contains(clickEnd)) return false;
+                clickStart=null;
+                Event.current.Use();
+                return true;
+            }
+#endif
             return !qa && GUI.Button(box, GUIContent.none, GUIStyle.none);
         }
 
@@ -110,12 +124,13 @@ namespace Skyport
         {
             english=!english;
             PlayerPrefs.SetInt("english",english?1:0);
+            if(observe) Trace(english?"menu-en":"menu-zh");
         }
 
         void OnGUI()
         {
             PointerEvent(Event.current);
-            float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            float scale = HudScale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float w = Screen.width / scale, h = Screen.height / scale;
             if (stage != Stage.Menu) { FlightHud(w,h); return; }
@@ -131,8 +146,10 @@ namespace Skyport
             if(Button(new Rect(w-499,30,171,42),AimLabel,false,16)) ToggleAim();
             ScoreButton(w-316,30);
             if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();
-            if (Button(new Rect(x,h-210,416,63), L("3    天穹决战    →","3    SKYFALL    →"),true,25)) Deploy(true,true);
-            if (Button(new Rect(x,h-133,136,50), L("1   入门训练", "1   TRAINING"),false,17)) Deploy();
+            string first=trainingCleared?L("3    天穹决战","3    SKYFALL"):L("1    入门训练","1    TRAINING");
+            if (Button(new Rect(x,h-210,416,63),first+"    →",true,25)) StartRecommended();
+            string other=trainingCleared?L("1   入门训练","1   TRAINING"):L("3   天穹决战","3   SKYFALL");
+            if (Button(new Rect(x,h-133,136,50),other,false,17)) Deploy(!trainingCleared,!trainingCleared);
             if (Button(new Rect(x+146,h-133,168,50), L("2   风暴试炼", "2   STORM"),false,17)) Deploy(true);
             if (Button(new Rect(x+324,h-133,92,50), L("退出", "QUIT"))) Application.Quit();
             Text(new Rect(x,h-56,500,25),"SKYPORT    /    " + Application.version + (showcase ? "     /     自动操作实机演示" : ""), 14, Ice);

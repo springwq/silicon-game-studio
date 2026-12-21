@@ -11,14 +11,19 @@ namespace Skyport
         static extern void SkyportDragEnable(int enabled);
         [System.Runtime.InteropServices.DllImport("SkyportAim")]
         static extern void SkyportDragTake(out float x,out float y);
-        bool nativeDrag;
-        void SetDragInput(bool enabled)
+        [System.Runtime.InteropServices.DllImport("SkyportAim")]
+        static extern int SkyportMenuPoint(int release,out float x,out float y);
+        int nativeMode;
+        Vector2? menuPress, clickStart;
+        Vector2 clickEnd;
+        bool nativeDrag => nativeMode==1;
+        void SetWindowInput(int mode)
         {
-            if(enabled==nativeDrag) return;
+            if(mode==nativeMode) return;
             try
             {
-                SkyportDragEnable(enabled?1:0);
-                nativeDrag=enabled;
+                SkyportDragEnable(mode);
+                nativeMode=mode;
             }
             catch(DllNotFoundException)
             {
@@ -26,9 +31,27 @@ namespace Skyport
                 Debug.LogWarning("Using Unity drag events for pointer aim");
             }
         }
-        void OnDestroy() => SetDragInput(false);
+        void OnDestroy() => SetWindowInput(0);
 #endif
-        bool dragAim, dragging;
+        bool dragAim, dragging, aimConfirmed;
+        float idleAim, aimHelp;
+
+        void UpdateAimHint(Vector2 mouse,float dt)
+        {
+            aimHelp=Mathf.Max(0,aimHelp-dt);
+            if(mouse.sqrMagnitude>0)
+            {
+                aimConfirmed=true;
+                aimHelp=0;
+            }
+            if(aimConfirmed || dragAim || cut>0) return;
+            idleAim+=dt;
+            if(idleAim<3) return;
+            aimConfirmed=true;
+            aimHelp=4;
+            if(observe) Trace("aim-hint");
+        }
+
         Vector2 dragOrigin, dragDelta;
         Vector2 lastPointer;
         float nextPointer;
@@ -37,6 +60,13 @@ namespace Skyport
         void ToggleAim()
         {
             dragAim=!dragAim;
+            aimConfirmed=true;
+            aimHelp=dragAim?3:0;
+            if(stage==Stage.Playing)
+            {
+                waitForRelease=Firing;
+                ResetPointer();
+            }
             if(!observe) PlayerPrefs.SetInt("dragAim",dragAim?1:0);
             Trace(dragAim?"drag-aim":"lock-aim");
         }
@@ -44,7 +74,8 @@ namespace Skyport
         void ResetPointer()
         {
 #if UNITY_STANDALONE_OSX && !UNITY_EDITOR
-            SetDragInput(dragAim && !qa && stage==Stage.Playing);
+            menuPress=clickStart=null;
+            SetWindowInput(qa?0:stage!=Stage.Playing?2:dragAim?1:0);
 #endif
             dragging=false;
             dragDelta=Vector2.zero;
@@ -57,7 +88,31 @@ namespace Skyport
         // raw relative axes. Releasing lets the player recenter without turning.
         void PointerEvent(Event e)
         {
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            clickStart=null;
+#endif
             if(!e.isMouse || qa) return;
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            // Read the window-local position attached to this native click.
+            // Input.mousePosition may refer to the last locked cursor location.
+            if(nativeMode==2 && Application.isFocused && e.button==0 &&
+               (e.type==EventType.MouseDown || e.type==EventType.MouseUp))
+            {
+                bool release=e.type==EventType.MouseUp;
+                if(SkyportMenuPoint(release?1:0,out float x,out float y)!=0)
+                    e.mousePosition=new Vector2(x*Screen.width,y*Screen.height);
+                // Unity's GUI clip transform can replace Event.mousePosition.
+                // Retain the two endpoints in the same design space as Button.
+                var point=e.mousePosition/HudScale;
+                if(release)
+                {
+                    clickStart=menuPress;
+                    clickEnd=point;
+                    menuPress=null;
+                }
+                else menuPress=point;
+            }
+#endif
             if(observe) PointerLog(e.type.ToString(),e.mousePosition,e.delta);
 #if UNITY_STANDALONE_OSX && !UNITY_EDITOR
             if(nativeDrag) return;

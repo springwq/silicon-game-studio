@@ -71,14 +71,15 @@ namespace Skyport
                 string stats=L("第 ","LOOP ")+Round+"  /  3     ·     "+(priorTime+elapsed).ToString("0.00")+" s";
                 if(coreAttempts>0) stats+=L("     ·     核心命中 ","     ·     CORE HITS ")+coreHits+" / "+coreAttempts;
                 Text(new Rect(0,cy-63,w,42),stats,20,Ice,TextAnchor.MiddleCenter);
-                if(Button(new Rect(cx-150,cy+10,300,52),paused?L("继续","RESUME"):L("再次挑战","PLAY AGAIN"),true))
+                if(Button(new Rect(cx-150,cy+10,300,52),paused?L("Esc   继续","Esc   RESUME"):L("再次挑战","PLAY AGAIN"),true))
                 {
                     if(paused) SetStage(Stage.Playing); else Deploy(storm,skyfall);
                 }
-                bool offerStorm=stage==Stage.Victory && !skyfall;
-                if(offerStorm && storm && Button(new Rect(cx-150,cy+75,300,52),L("3   天穹决战","3   SKYFALL"))) Deploy(true,true);
-                if(offerStorm && !storm && Button(new Rect(cx-150,cy+75,300,52),L("2   风暴试炼","2   STORM TRIAL"))) Deploy(true);
-                if(Button(new Rect(cx-150,cy+(offerStorm?140:75),300,52),L("M   返回主菜单","M   MAIN MENU"))) ReturnToMenu();
+                bool advance=stage==Stage.Victory && !skyfall;
+                if(advance && Button(new Rect(cx-150,cy+75,300,52),L("3   天穹决战","3   SKYFALL"))) Deploy(true,true);
+                if(advance && !storm && Button(new Rect(cx-150,cy+140,300,52),L("2   风暴试炼","2   STORM TRIAL"))) Deploy(true);
+                float menuY=advance?(storm?140:205):75;
+                if(Button(new Rect(cx-150,cy+menuY,300,52),L("M   返回主菜单","M   MAIN MENU"))) ReturnToMenu();
                 if(paused)
                 {
                     if(Button(new Rect(cx-150,cy+145,44,40),"-")) AdjustMouse(-1);
@@ -184,7 +185,10 @@ namespace Skyport
             for(int i=0;i<3;i++) Panel(new Rect(32+i*59,h-41,55,6),hp>i?Ice:Steel);
             if(Exposed) Label(w-121,h-105,178,L("核心  ","CORE  ")+core+" / "+Armour,Gold);
             Label(w-121,h-62,178,reload>0?L("换弹","RELOADING"):ammo+"  /  "+Clip,Color.white,22);
-            if(Round==1) Label(cx,h-56,548,L("WASD 移动    左键 射击    右键 瞄准    R 换弹    Esc 暂停","WASD MOVE    LMB FIRE    RMB AIM    R RELOAD    ESC PAUSE"),Color.white,15);
+            if(aimHelp>0) Label(cx,Round==1?h-56:h-113,548,
+                dragAim?L("按住左键拖动瞄准并开火","HOLD LEFT CLICK TO DRAG AND FIRE"):
+                    L("鼠标不动？按 T 切换拖动瞄准","MOUSE STUCK? PRESS T FOR DRAG AIM"),Ice,18);
+            else if(Round==1) Label(cx,h-56,548,L("WASD 移动    左键 射击    右键 瞄准    R 换弹    Esc 暂停","WASD MOVE    LMB FIRE    RMB AIM    R RELOAD    ESC PAUSE"),Color.white,15);
             Reticle(cx,cy,impactFlash);
         }
     }

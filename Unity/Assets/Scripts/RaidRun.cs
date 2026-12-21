@@ -26,7 +26,7 @@ namespace Skyport
         IEnumerator PulseRun()
         {
             Deploy(true,true);
-            bool valid=!CanPulse && cellHits==0;
+            bool valid=!CanPulse && cellHits==0 && patrolHealth==6;
             for(int i=0;i<142;i++) Step(Approach(0),1f/60);
             valid &= CanPulse && patrolHealth==PatrolHP;
             var miss=Track(2,0,true);
@@ -47,13 +47,13 @@ namespace Skyport
                 }
                 else
                 {
-                    valid &= cellHits==2 && !CanPulse && patrolHealth==4 && dash<=0 && core==16;
+                    valid &= cellHits==2 && !CanPulse && patrolHealth==3 && dash<=0 && core==16;
                     if(n==1) valid &= ammo==Clip;
                 }
             }
             yield return Frame("pulse");
             for(int i=0;i<540 && elapsed<5.2f;i++) Step(Approach(0),1f/60);
-            valid &= InRange && patrolIndex==1 && patrolHealth==4;
+            valid &= InRange && patrolIndex==1 && patrolHealth==3;
             yield return Frame("weakened");
             for(int i=0;i<540 && elapsed<12.5f;i++) Step(Approach(0),1f/60);
             valid &= recording.bank==0;
@@ -234,7 +234,7 @@ namespace Skyport
                         retries==MaxRetries-side-1 && owner[2]<0 && !Exposed;
                 }
             }
-            valid &= Round==3;
+            valid &= Round==3 && patrolHealth==8;
             for(int i=0;i<900 && !counter && stage==Stage.Playing;i++)
             {
                 Step(Approach(2),1f/60);

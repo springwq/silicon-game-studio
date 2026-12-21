@@ -81,7 +81,19 @@ namespace Skyport
             if(next==Stage.Paused) queuedDash=null;
             if(next==Stage.Paused) PauseEffects(true);
             else if(stage==Stage.Paused && next==Stage.Playing) PauseEffects(false);
-            if(next==Stage.Victory) clearAt=Time.unscaledTime;
+            if(next==Stage.Victory)
+            {
+                clearAt=Time.unscaledTime;
+                if(!storm && !trainingCleared)
+                {
+                    trainingCleared=true;
+                    if(!qa && !observe)
+                    {
+                        PlayerPrefs.SetInt("trainingCleared",1);
+                        PlayerPrefs.Save();
+                    }
+                }
+            }
             stage=next;
             if(observe) Trace(next.ToString());
             ResetPointer();
@@ -179,7 +191,11 @@ namespace Skyport
         {
             if(qa) return;
             if(observe) ObservePointer();
-            if((stage==Stage.Menu || stage==Stage.Paused) && Input.GetKeyDown(KeyCode.T)) ToggleAim();
+            if((stage==Stage.Menu || stage==Stage.Paused || stage==Stage.Playing) && Input.GetKeyDown(KeyCode.T))
+            {
+                ToggleAim();
+                return;
+            }
             if(Input.GetKeyDown(KeyCode.B)) ToggleScore();
             if(stage!=Stage.Menu && stage!=Stage.Playing && Input.GetKeyDown(KeyCode.M))
             {
@@ -194,7 +210,11 @@ namespace Skyport
             }
             if(stage==Stage.Menu || stage==Stage.Defeat || stage==Stage.Victory)
             {
-                if(Input.GetKeyDown(KeyCode.Return)) Deploy(stage!=Stage.Menu && storm,stage==Stage.Menu || skyfall);
+                if(Input.GetKeyDown(KeyCode.Return))
+                {
+                    if(stage==Stage.Menu) StartRecommended();
+                    else Deploy(storm,skyfall);
+                }
                 else if(Input.GetKeyDown(KeyCode.Alpha1)) Deploy();
                 else if(Input.GetKeyDown(KeyCode.Alpha3)) Deploy(true,true);
                 else if(Input.GetKeyDown(KeyCode.Alpha2) && (stage==Stage.Menu || stage==Stage.Victory)) Deploy(true);
@@ -226,6 +246,7 @@ namespace Skyport
             var mouse=ReadAim();
             var arrows=new Vector2(Axis(KeyCode.RightArrow,KeyCode.LeftArrow),Axis(KeyCode.DownArrow,KeyCode.UpArrow));
             if(observe) mouseTravel+=mouse.magnitude;
+            UpdateAimHint(mouse,dt);
             var c=new Controls {
                 move=new Vector2(Axis(KeyCode.D,KeyCode.A),Axis(KeyCode.W,KeyCode.S)),
                 look=mouse*MouseGain*(zoom?1.1f:2.1f)+arrows*dt*(zoom?22:55),

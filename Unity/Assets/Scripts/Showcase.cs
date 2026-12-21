@@ -45,6 +45,7 @@ namespace Skyport
             // Load and render the arena before starting the recording clock.
             // This prevents the initial asset import from skipping the approach.
             bool training=Array.IndexOf(Environment.GetCommandLineArgs(),"-training")>=0;
+            trainingCleared=!training;
             Deploy(!training,!training);
             yield return new WaitForEndOfFrame();
             SetStage(Stage.Menu);
