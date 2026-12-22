@@ -19,11 +19,22 @@ namespace Skyport
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            new GameObject("SkyportClient").AddComponent<Frontline>();
+#else
             new GameObject("Skyport").AddComponent<Frontline>();
+#endif
         }
 
         static Texture2D Illustration(string name)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // StreamingAssets is an HTTP URL on Web. The sky is bundled in the data file.
+            var image = new Texture2D(2, 2, TextureFormat.RGB24, false);
+            if (!image.LoadImage(Resources.Load<TextAsset>(name).bytes, true))
+                throw new InvalidDataException(name);
+            return image;
+#else
             string folder = Application.isEditor
                 ? Path.GetFullPath(Path.Combine(Application.dataPath, "../../frontline/art"))
                 : Path.Combine(Application.streamingAssetsPath, "Skyport");
@@ -31,6 +42,7 @@ namespace Skyport
             if (!image.LoadImage(File.ReadAllBytes(Path.Combine(folder, name + ".png")), true))
                 throw new InvalidDataException(name);
             return image;
+#endif
         }
 
         void Awake()
@@ -46,7 +58,12 @@ namespace Skyport
             dragAim=PlayerPrefs.GetInt("dragAim",0)!=0;
             cleared=PlayerPrefs.GetInt(ProgressKey,PlayerPrefs.GetInt("trainingCleared",0)!=0?4:0);
             PrepareAudio();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebGLInput.captureAllKeyboardInput=false;
+            dragAim=true;
+#else
             cover = Illustration("kestrel");
+#endif
             type = Resources.Load<Font>("SkyportSans");
             english = PlayerPrefs.GetInt("english", 0) != 0;
             gradient = new Texture2D(256, 1, TextureFormat.RGBA32, false);
@@ -55,6 +72,9 @@ namespace Skyport
                 gradient.SetPixel(i, 0, new Color(.02f,.055f,.12f, Mathf.SmoothStep(.93f, 0, i / 172f)));
             gradient.Apply();
             Debug.Log($"FRONTLINE BOOT {Application.version} {SystemInfo.graphicsDeviceType} {Screen.width}x{Screen.height}");
+#if UNITY_WEBGL && !UNITY_EDITOR
+            ReportWebState();
+#else
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-input") >= 0)
                 ObserveInput();
             else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-qa-spatial") >= 0)
@@ -74,6 +94,7 @@ namespace Skyport
                 Application.runInBackground = true;
                 StartCoroutine(VerifyBoot());
             }
+#endif
             ResetPointer();
         }
 
@@ -139,6 +160,9 @@ namespace Skyport
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float w = Screen.width / scale, h = Screen.height / scale;
             if (stage != Stage.Menu) { FlightHud(w,h); return; }
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return; // The responsive Site owns the menu and its keyboard shortcuts.
+#else
             var screen = new Rect(0, 0, w, h);
             GUI.DrawTexture(screen, cover, ScaleMode.ScaleAndCrop);
             Panel(screen, Color.white, gradient);
@@ -154,6 +178,7 @@ namespace Skyport
             if (Button(new Rect(w-156,30,102,42), L("L   EN", "L   中文"), false, 16)) SwitchLanguage();
             MissionMenu(x,h);
             Text(new Rect(x,h-56,378,25),"SKYPORT    /    " + Application.version + (showcase ? "     /     自动操作实机演示" : ""), 14, Ice);
+#endif
         }
     }
 }

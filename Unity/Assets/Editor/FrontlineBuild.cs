@@ -10,20 +10,32 @@ public static class FrontlineBuild
 {
     const string Scene = "Assets/Scenes/Skyport.unity";
 
-    [MenuItem("Frontline/Build active desktop target")]
+    [MenuItem("Frontline/Build active target")]
     public static void Build()
     {
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         bool mac = target == BuildTarget.StandaloneOSX;
-        if (!mac && target != BuildTarget.StandaloneWindows64)
-            throw new InvalidOperationException("Select a Mac or Windows x64 build target.");
+        bool web = target == BuildTarget.WebGL;
+        if (!web && !mac && target != BuildTarget.StandaloneWindows64)
+            throw new InvalidOperationException("Select a Mac, Windows x64 or Web build target.");
         string root = Directory.GetParent(Application.dataPath).Parent.FullName;
-        string path = Path.Combine(root, "output/unity", mac ? "mac/Frontline.app" : "win/Frontline.exe");
+        string path = Path.Combine(root, "output/unity", web ? "web" : mac ? "mac/Frontline.app" : "win/Frontline.exe");
 
         if (!File.Exists(Scene))
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             if (!EditorSceneManager.SaveScene(scene, Scene)) throw new IOException(Scene);
+        }
+
+        if (web)
+        {
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.dataCaching = false;
+            PlayerSettings.WebGL.initialMemorySize = 128;
+            PlayerSettings.WebGL.template = "APPLICATION:Minimal";
+            PlayerSettings.SetIl2CppCompilerConfiguration(NamedBuildTarget.WebGL, Il2CppCompilerConfiguration.Release);
         }
 
         PlayerSettings.companyName = "Skyport";
@@ -53,7 +65,8 @@ public sealed class FrontlineArt : BuildPlayerProcessor
     public override void PrepareForBuild(BuildPlayerContext context)
     {
         string root = Directory.GetParent(Application.dataPath).Parent.FullName;
-        context.AddAdditionalPathToStreamingAssets(Path.Combine(root, "frontline/art"), "Skyport");
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
+            context.AddAdditionalPathToStreamingAssets(Path.Combine(root, "frontline/art"), "Skyport");
         context.AddAdditionalPathToStreamingAssets(Path.Combine(Application.dataPath, "OFL.txt"), "Skyport/OFL.txt");
         context.AddAdditionalPathToStreamingAssets(Path.Combine(Application.dataPath, "Harbor-Credits.txt"), "Skyport/Harbor-Credits.txt");
     }

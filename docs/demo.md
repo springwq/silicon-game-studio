@@ -108,3 +108,15 @@ Mac 本机用独立包名运行相同脚本，设置 FRONTLINE_QA 为新目录�
 
 **本地复验**　运行 `bash Unity/build.sh mac`、`FRONTLINE_MIX=1 bash Unity/verify-mac.sh control`，核对 Player.log、route.jsonl、实机帧与声音。用 `bash Unity/verify-mac.sh crossfire` 回归原任务，`bash Unity/build.sh win` 导出 Windows x64。
 用 `bash Unity/record-mac.sh /绝对路径/新的空白目录 control` 录制自动输入的整局原声视频 Control.mp4。
+
+## 浏览器版 · 云端港
+
+**题目**　用浏览器直接玩离线版的 3 对 3 争夺与回溯战役。
+**最小演示**　打开站点，按 8、2 以桥塔出发。W 与左 Shift 进圈，按 Q 架盾、E 接管白鹭。预期据点双方进圈停表，换人后保留每名队员的生命、弹药和冷却。暂停返回菜单，按 1 可练习射击。
+**运行**　仓库根目录执行 `bash Unity/build.sh web` 后运行 `python3 -m http.server 8078 --directory output/unity/web`，访问 http://127.0.0.1:8078/。
+
+安装与工程版本一致的 Unity Web Build Support。网页入口默认选择 3 对 3。按住鼠标左键拖动射击，右键放大，T 切换瞄准，P 暂停，暂停后 M 返回。键盘 1–7 可直达战役与挑战，8 选择 3 对 3。对手和队友由本地游戏控制。
+
+**浏览器验收**　保持本地 HTTP 服务运行，在另一个终端执行 `node Unity/verify-web.cjs`。需要项目的 Playwright 依赖和可用的 Chromium，可用 `CHROMIUM_BIN` 指定浏览器路径。每次验收在 `output/web-qa/` 下保存独立的关卡截图、状态记录和控制台日志。
+
+**静态部署**　仅将 `output/unity/web/` 的内容复制到 ChatGPT Sites 静态目录 `dist/`，保留 Build 和 StreamingAssets 子目录及许可说明。无需服务端接口或密钥。请用支持 WebGL 2 的浏览器，桌面客户端仍可离线运行。

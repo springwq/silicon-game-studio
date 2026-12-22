@@ -2,11 +2,15 @@
 
 风暴封港。载着 216 人的燕鸥号等着起飞。解除封锁需要三个岗位同时开火，甲板上却只剩你。
 
-单人离线的 Unity 第一人称射击。重返同一段 18 秒，把前两轮的自己留在左右两翼，第三轮由你在中路完成合击。
+支持桌面离线版和浏览器版的单人 Unity 第一人称射击。重返同一段 18 秒，把前两轮的自己留在左右两翼，第三轮由你在中路完成合击。
 
 **[最后一班船 · 世界观与玩法](docs/design.md)**　·　[操作指南](Unity/Crossfire.md)　·　[演示与验收](docs/demo.md)
 
 ![飞隼和云端港](frontline/art/kestrel.png)
+
+## 浏览器版
+
+安装匹配的 Unity Web Build Support，执行 `bash Unity/build.sh web`。用 `python3 -m http.server 8078 --directory output/unity/web` 启动后打开 [本地游戏](http://127.0.0.1:8078/)。点击「潮汐争夺」直接选人，按 1 从灯塔湾练习射击。[浏览器验收与部署](docs/demo.md#浏览器版--云端港)
 
 ## 8 潮汐争夺 · 离线 3 对 3
 

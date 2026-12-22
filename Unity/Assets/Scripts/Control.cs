@@ -105,6 +105,9 @@ namespace Skyport
         void TakePilot(int id)
         {
             role=id;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(stage==Stage.Playing) ReportWebState();
+#endif
             var p=squad[id];
             eye=p.pos;
             yaw=p.facing;

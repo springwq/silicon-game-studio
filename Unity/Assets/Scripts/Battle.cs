@@ -89,6 +89,9 @@ namespace Skyport
                 SaveMission();
             }
             stage=next;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            ReportWebState();
+#endif
             if(observe) Trace(next.ToString());
             ResetPointer();
         }
@@ -195,6 +198,10 @@ namespace Skyport
         void Update()
         {
             if(qa) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(stage==Stage.Menu) return;
+            if(webPause) { webPause=false; SuspendBattle(); return; }
+#endif
             if(observe) ObservePointer();
             if((stage==Stage.Menu || stage==Stage.Paused || stage==Stage.Playing) && Input.GetKeyDown(KeyCode.T))
             {
@@ -243,7 +250,11 @@ namespace Skyport
             }
             if(stage!=Stage.Playing) return;
             double now=Time.realtimeSinceStartupAsDouble;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(!Application.isFocused || now-lastFrame>2)
+#else
             if(!Application.isFocused || (!dragAim && Cursor.lockState!=CursorLockMode.Locked) || now-lastFrame>1)
+#endif
             {
                 SuspendBattle();
                 return;
@@ -265,6 +276,9 @@ namespace Skyport
                 focus=Input.GetKeyDown(KeyCode.Q),guard=Input.GetKeyDown(KeyCode.F),
                 rewind=Input.GetKeyDown(KeyCode.E), reload=Input.GetKeyDown(KeyCode.R), zoom=zoom
             };
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebControls(ref c);
+#endif
             Step(c,dt);
         }
 
