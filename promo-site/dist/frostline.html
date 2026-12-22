@@ -135,7 +135,7 @@ body:has(#lounge:not([hidden])){background:radial-gradient(ellipse at 20% 50%,#1
 <div class="line" id="media"><em>FIELD FOOTAGE</em><h2>从基地到前线</h2>
 <div class="feature"><figure>
 <div class="switch"><button class="selected" onclick="movie(0,true)">宣传片　00:32</button><button onclick="movie(1,true)">实机录屏　00:53</button></div>
-<video id="player" playsinline controls preload="metadata" poster="scene4.jpg" src="trailer.mp4" aria-label="霜线指挥部游戏宣传片"></video>
+<video id="player" playsinline controls preload="metadata" poster="trailer-cover.jpg" src="trailer.mp4" aria-label="霜线指挥部游戏宣传片"></video>
 <figcaption><span id="movieText">双桥争夺 · 实机剪辑与配乐</span><a download id="downloadFilm" href="trailer.mp4">下载视频</a></figcaption>
 <p class="credit">实机节选保留操作界面，无解说。片中对局与胜利战报为两场独立试玩。</p></figure>
 </div></div>
@@ -143,7 +143,7 @@ body:has(#lounge:not([hidden])){background:radial-gradient(ellipse at 20% 50%,#1
 <div class="guide">
 <div><img src="scene1.jpg" alt="精炼厂和采矿车"><h3>建造与采矿</h3><p>点选战车工厂，在总部附近找空地放下。完工后再点工厂生产坦克。黄矿每车 200，蓝矿每车 400。</p></div>
 <div><img src="scene3.jpg" alt="蓝方坦克驶入占领区"><h3>占领与补给</h3><p>按 F 选中作战部队，右键小地图 A 点。地面部队独占 5 秒即可夺取。每座桥每 10 秒提供 100 资金。</p></div>
-<div><img src="scene6.jpg" alt="直升机越河侦察"><h3>侦察与齐射</h3><p>按 V 选择空军，派直升机探明敌军位置。火箭就绪后按 R，左键瞄准，3 秒后命中。给移动中的目标留出提前量。</p></div>
+<div><img src="salvo.jpg" alt="火箭齐射圈锁定敌方防线，倒计时 1.3 秒"><h3>侦察与齐射</h3><p>按 V 选择空军，派直升机探明敌军位置。火箭就绪后按 R，左键瞄准，3 秒后命中。给移动中的目标留出提前量。</p></div>
 </div>
 <details><summary>新手快捷键与操作</summary><p>左键框选，右键派遣或集火。按 M 后左键指定位置可以直接撤离。空格停止，H 回到总部，J 定位最近遇袭的建筑。选中受损建筑后按 K 维修。按 Esc 查看暂停菜单并调整指挥方式。</p></details>
 <details><summary>怎样抵挡第一波进攻？</summary><p>先用哨戒炮封住路口，留一支预备队在家。补给点能加快火箭装填，但敌人也能夺走它。小地图出现袭击警报时，用 J 看清状况再决定是否撤军。</p></details>
@@ -220,7 +220,7 @@ let arrivals={},handoff=0,finished=false
 function jump(id){document.getElementById(id).scrollIntoView({behavior:reduced?'instant':'smooth'})}
 function movie(i,play){
  const src=i?'gameplay.mp4':'trailer.mp4'
- if(player.getAttribute('src')!==src){player.pause();player.poster=i?'scene3.jpg':'scene4.jpg';player.src=src}
+ if(player.getAttribute('src')!==src){player.pause();player.poster=i?'scene3.jpg':'trailer-cover.jpg';player.src=src}
  player.setAttribute('aria-label',i?'实机录屏':'游戏宣传片')
  movieText.textContent=i?'双桥峡谷 · 实机节选（无声）':'双桥争夺 · 实机剪辑与配乐'
  downloadFilm.href=src
