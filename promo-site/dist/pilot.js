@@ -88,9 +88,23 @@ function screen05(s,title,desc,bubble,buttons=[],mode='像素重演'){
  $('cinema').hidden=s!=='film';if(s!=='film'){$('demo').pause();$('other').pause()}
 $('countdown').textContent='交付倒计时 '+(s==='fire'||s==='film'?'00:00':cuts[level])
 $('crew').textContent=s==='pitch'?'两款作品 · 任选一线':(snow?'雪原战略':'空港射击')+'　/　'+(lead||'Claude')+' 主创'
-if(s==='split'&&!snow){
- const a=document.createElement('button');a.className='archiveLink';a.textContent='开发档案 · 寻路复测 ↗'
- a.onclick=()=>{$('archive').click();$('log').querySelector('[data-jump="1"]').scrollIntoView({block:'center'})}
+if(s==='rated'&&!snow){
+ const commits=document.createElement('a')
+ commits.className='archiveLink'
+ commits.href='https://github.com/springwq/silicon-game-studio/commit/8b5769c7db13cb8a3a65fcfa15c7831f0c966154'
+ commits.target='_blank';commits.rel='noopener'
+ commits.textContent='看射击回放代码 ↗'
+ $('hint').append(commits)
+}
+if(s==='split'||s==='rated'){
+ const fact=document.createElement('strong')
+ fact.className='fact'
+ fact.textContent=snow?(s==='split'?'实战记录 · A 点占领后获得 100 补给。':'实战记录 · 敌方总部退入迷雾，火箭装填完也打不出去。先侦察，再齐射。'):(s==='split'?'研发记录 · Dot 发现堵车，团队改完寻路后按相同条件复测 10 局。':'研发记录 · 8b5769c 让上一轮的你开火，692d08a 让同步命中更醒目。')
+ $('hint').append(fact)
+}
+if((s==='split'||s==='rated')&&!snow){
+ const a=document.createElement('button');a.className='archiveLink';a.textContent=s==='split'?'开发档案 · 寻路复测 ↗':'开发档案 · 回溯合击 ↗'
+ a.onclick=()=>{$('archive').click();$('log').querySelector(s==='split'?'[data-jump="1"]':'[data-jump="4"]').scrollIntoView({block:'center'})}
  $('hint').append(a)
 }
 if(s==='arcade')drops.forEach(d=>d.done=false)
@@ -116,7 +130,7 @@ function start(n){
  level=n;night=false;phase=1;t=0
  if(n===0){
   incident='';revised=false;receipt=null;published=false;rating=0;bugs=0;order='';lead='';bonus=false
-  screen05('pitch','Steven，今晚先做哪一款？','展开提案对比，或直接立项。','老板，两份提案都齐了！',[],'制作会议')
+  screen05('pitch','Steven，今晚先做哪一款？','选一份提案，带队做出第一版。','老板，两份提案都齐了！',[],'制作会议')
  }
  if(n===1){
   if(snow)screen05('jam','Dot 汇报：两座桥，只有一支先遣队','Codex：抢北桥，直接压上。Claude：走南桥，绕开正面。Dot：注意另一岸的伏兵。','',[['抢北桥',()=>split05(-1)],['走南桥',()=>split05(1)]],'霜线 · 战术沙盘')
@@ -124,7 +138,7 @@ function start(n){
  }
  if(n===2){
  incident=(snow?['雪暴遮住了敌军','先遣队丢失无线电信号']:['双翼射击总是错拍','试玩家看不清破盾信号'])[Math.floor(Math.random()*2)]
- screen05('light','夜班突发 · '+incident,snow?'Dot：我能预警敌军方位。Claude：我能放大瞄准区，让齐射更稳。':'Dot：我能显示回放轨迹，延长合击窗口。Claude：我能让破盾信号更醒目。','只够赶一版，Steven 你定。',[['Dot 连夜复测',()=>shift05(0)],['Claude 打磨画面',()=>shift05(1)]])
+ screen05('light','夜班突发 · '+incident,snow?'Dot：我能预警敌军方位。Claude：我能放大瞄准区，让齐射更稳。':'Dot：我能显示回放轨迹，延长合击窗口。Claude：我能让破盾信号更醒目。','Dot：我不同意现在发布。',[['Dot 连夜复测',()=>shift05(0)],['Claude 打磨画面',()=>shift05(1)]])
  }
  if(n===3)review05()
  if(n===4){
@@ -153,7 +167,7 @@ function assign(isSnow){
 }
 function split05(d){
  branch=d
- screen05('split',snow?'先遣队已通过'+(d<0?'北桥':'南桥'):d<0?'Codex 改好了寻路':'Claude 打开了一条宽路',snow?'Dot：敌军正绕向另一座桥。记住这个情报，验收时用得上。':'Dot：复测通过。真实开发中，团队修正了寻路和守军反应，又跑了 10 局。','',[['安排夜班 →',()=>start(2)]],'Dot · 复测中')
+ screen05('split',snow?'先遣队已通过'+(d<0?'北桥':'南桥'):d<0?'Codex 改好了寻路':'Claude 打开了一条宽路',snow?'Dot：敌军正绕向另一座桥。记住这个情报，验收时用得上。':'Dot：这次车队通过了。下一关，我要测两翼能不能同步。','',[['安排夜班 →',()=>start(2)]],'Dot · 复测中')
 }
 function shift05(k){
  order=k?'ART':'QA';night=true;phase=4
@@ -161,11 +175,15 @@ function shift05(k){
 }
 function arcade(){
  paddle=240;bugs=0
- screen05('arcade','编译中 · 接住掉落的补丁','点或拖动接板，也可以用左右键。接住 3 个解锁双人联调和金色礼花，没接到也能继续。','',[['跳过等待',()=>start(3)]],'夜班小游戏')
+ screen05('arcade','编译中 · 接住掉落的补丁','点或拖动接板，左右键也行。黄 +1，蓝 +2，避开红色故障 −1。攒够 3 份可联调两版。','',[['跳过等待',()=>start(3)]],'夜班小游戏')
 }
 function score05(v){
  rating=v
- screen05('rated',snow?'你打了 '+v+' 分，团队收到反馈':'你打了 '+v+' 分，Agent 给自己 5 分',snow?(bonus||v<=5?'团队追加了辅助标记。验收时留意黄色预警和红色目标框。':'你已确认这版方案。现在亲手检查侦察和炮火配合。'):'Agent 原话「目前有创意，但还不够好玩。」创意 8 分，重玩价值只有 3 分。',bonus?'两版已合并，一起验收吧！':v<=5?'收到，再加一层提示！':snow?'直升机准备好了！':'让上一轮的你当队友！',[[snow?'验收双桥战场 →':'验收回溯合击 →',()=>start(4)]])
+ const options=[[snow?'验收双桥战场 →':'验收回溯合击 →',()=>start(4)]]
+ const retry=v<8&&!bonus
+ if(retry)options.push(['换 '+(order==='QA'?'Claude':'Dot')+' 的方案',revise05,'blue'])
+ const note=bonus?'两版已合并。':retry?'可以换一个方案，也可以直接验收。':'已确认当前方案。'
+ screen05('rated','你打了 '+v+' 分 · '+(v<5?'建议返工':v<8?'还有改进空间':'准备验收'),note+(snow?'试试看，能不能在迷雾里找到伏兵。':'真实自评 · Agent 给自己 5 分，创意 8 分，重玩价值只有 3 分。'),snow?'Dot：先确认目标，再开火。':'Agent：「目前有创意，但还不够好玩。」',options)
 }
 function scout05(k){
  scan=k;found=k===enemy
@@ -175,23 +193,27 @@ function scout05(k){
 }
 function barrage(){screen05('hit','炮兵收到，三秒后落弹','视野打开，齐射命中。你的指挥让先遣队守住了桥头。','',[],'霜线 · 火力支援')}
 function launch05(){
- receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(bonus?'，消耗 3 个补丁联调两版':rating<=5?'，追加辅助标记':'')+' → 签发'+(incident?'　｜　夜班：'+incident:'')+'　｜　接住 '+bugs+' 个补丁 · '+(assisted?'Agent 协助通过':misses+emptyScans?'调整 '+(misses+emptyScans)+' 次后通过':'一次通过')
- try{sessionStorage.setItem('kl05.report',JSON.stringify({receipt,bonus,revised,order}))}catch{}
+ const tip=snow
+  ?(emptyScans?'先遣队走过的桥是安全的。下次先查另一岸，少飞一趟。':misses||assisted?'准星会折返。成品里还要保持视野，别让侦察单位先撤。':'侦察和齐射配合成功。去双桥峡谷抢 A 点，记得留兵守矿。')
+  :(misses||assisted?'先等左翼显示已命中，再按 E。盯住回放倒计时，给核心留一梭子。':'合击成功。去双翼船坞试试反过来，先打右翼，再让过去的你接应。')
+ coaching='Dot · 先导验收复盘（自动生成）　'+tip
+ receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(bonus?'，消耗 3 个补丁联调两版':'')+' → 签发'+(incident?'　｜　夜班：'+incident:'')+'　｜　攒下 '+bugs+' 份补丁 · '+(assisted?'Agent 协助通过':misses+emptyScans?'调整 '+(misses+emptyScans)+' 次后通过':'一次通过')
+ try{sessionStorage.setItem('kl05.report',JSON.stringify({receipt,bonus,revised,order,coaching}))}catch{}
  published=true;beep(950,.55)
  const key=snow?'frostline':'skyport'
  shipped=shipped.filter(x=>x!==key);shipped.push(key)
  try{localStorage.setItem('kl05.shelf.v2',JSON.stringify(shipped))}catch{}
- screen05('fire','《'+title05()+'》发布成功！',bugs>=3?'金色礼花已解锁，全员到放映室集合！':'团队到放映室集合，看看你们做出的游戏。','Steven，我们做到了！',[['看成品 ▶',film]])
+ screen05('fire','《'+title05()+'》发布成功！',bugs>=3?'金色礼花已解锁，全员到放映室集合！':'团队到放映室集合，看看你们做出的游戏。','凌晨的想法，今天能玩了！',[['看成品 ▶',film]])
 }
 function film(){
  const a=$('demo'),b=$('other');a.src=snow?'/bridges.mp4':'/dock.mp4';b.src=snow?'/dock.mp4':'/bridges.mp4'
  a.poster=snow?'/scene6.jpg':'/sky980.jpg';b.poster=snow?'/sky980.jpg':'/scene6.jpg'
  $('mainCut').textContent='本轮发行 · '+title05();$('sideCut').textContent='同社作品 · '+(snow?'云端港':'霜线指挥部')
- screen05('film','一个工作室，两款游戏','你刚才扮演的是 Steven。游戏里的派工经过改编，眼前这两款作品都可以亲自试玩。','',[['进入发行大厅 →',()=>location.hash='hall']],'成品实录')
+ screen05('film','一个工作室，两款游戏','派工剧情取材于团队研发经历。进入发行大厅，两款成品都免登录，推荐电脑全屏体验。','',[['进入发行大厅 →',()=>location.hash='hall']],'成品实录')
  for(const v of [a,b]){v.currentTime=0;v.play().catch(()=>{})}
 }
 function shelf05(){
- if(!receipt)try{const saved=JSON.parse(sessionStorage.getItem('kl05.report'));if(saved)({receipt,bonus,revised,order}=saved)}catch{}
+ if(!receipt)try{const saved=JSON.parse(sessionStorage.getItem('kl05.report'));if(saved)({receipt,bonus,revised,order,coaching}=saved)}catch{}
  evidence05()
  const latest=published?(snow?'frostline':'skyport'):shipped.at(-1)
  for(const a of $('shelf').children){
@@ -199,7 +221,7 @@ function shelf05(){
   a.classList.toggle('featured',featured)
   a.querySelector('small').textContent=featured?'★ 最近发行':shipped.includes(key)?'✓ 已发行':'同社作品'
  }
- $('brief').textContent=(latest?'Steven，已发行 '+shipped.length+' / 2　·　':'')+'两款游戏均可试玩'
+ $('brief').textContent=(latest?'Steven，已发行 '+shipped.length+' / 2　·　':'')+'两款成品 · 免登录直接试玩'
 }
 function snowField(){
  r(0,0,480,208,'#c8e5f4')
@@ -239,17 +261,21 @@ function snowField(){
  }}
  for(let n=0;n<74;n++)r((n*59+t*.4)%480,(n*89+t)%208,2,2,'#ffffffce')
 }
-const drops=[240,120,310,195,390,265,85,300].map((x,k)=>({x,start:k*720,done:false}))
+const drops=[240,120,310,195,390,265,85,335].map((x,k)=>({
+ x,start:k*720,done:false,value:[1,1,2,-1,1,-1,2,1][k]
+}))
 function catch05(){
  r(0,0,480,208,'#171633')
  for(let k=0;k<75;k++)r(k*73%477,(t+k*17)%204,2,2,'#635589')
  for(let x=0;x<480;x+=32)r(x,0,1,208,'#333053')
- label(76,19,'补丁  '+bugs+' / 8',mint,12);r(140,10,195,7,'#363159');r(140,10,Math.floor(195*Math.min(1,age/7200)),7,gold)
+ label(76,19,'补丁  '+bugs+' / 3',mint,12);label(404,19,bugs>=3?'联调就绪':'还差 '+(3-bugs)+' 份',bugs>=3?mint:cream,12);r(140,10,195,7,'#363159');r(140,10,Math.floor(195*Math.min(1,age/7200)),7,gold)
  for(const d of drops){
   const y=(age-d.start)*.1
   if(y<0||y>220||d.done)continue
-  if(y>=161&&y<=187&&Math.abs(d.x-paddle)<48){d.done=true;bugs++;beep(380+bugs*68);continue}
-  r(d.x-9,y-9,18,18,ink);r(d.x-7,y-7,14,14,gold);label(d.x,y+4,'+',ink,14)
+  if(y>=161&&y<=190&&Math.abs(d.x-paddle)<48){d.done=true;bugs=Math.max(0,bugs+d.value);beep(d.value<0?145:380+bugs*68);continue}
+  const color=d.value<0?pink:d.value===2?'#7ae4ff':gold
+  r(d.x-14,y-11,28,22,ink);r(d.x-12,y-9,24,18,color)
+  label(d.x,y+5,d.value<0?'−1':'+'+d.value,ink,13)
  }
  r(paddle-43,173,86,15,ink);r(paddle-42,175,84,8,mint);r(paddle-32,176,64,2,cream)
  label(paddle,200,'◀  Steven  ▶',cream,10)
@@ -358,7 +384,14 @@ function paint(){
  }
  if(step==='rated'){r(174,86,132,70,ink);r(177,89,126,64,'#292553');label(240,108,'你   '+rating+' / 10',cream,13);label(240,138,snow?'已收到反馈':'Agent   5 / 10',gold,17)}
  if(level===5){
- for(let k=0;k<3;k++)bot(190+k*35,165+Math.sin(t/3+k)*4,k)
+ if(step==='fire'){
+  const p=reduced?1:Math.min(1,age/950)
+  r(132,52,216,95,ink);r(135,55,210,89,'#373156')
+  label(240,78,'STUDIO 05    /    ON AIR',gold,12)
+  label(240,106,title05(),cream,18)
+  label(240,130,['Codex · 构建完成','Dot · 验收通过','Claude · 海报就绪','Steven · 正式发行'][Math.min(3,Math.floor(age/950))],mint,13)
+  for(let k=0;k<3;k++)bot([70,380,235][k]*(1-p)+(190+35*k)*p,160+Math.sin(t/3+k)*4,k)
+ }else for(let k=0;k<3;k++)bot(190+k*35,165+Math.sin(t/3+k)*4,k)
  if(step==='fire'){
  for(let k=0;k<6;k++)sparks(55+k*73,48+k%2*42,((age+k*350)%1200)/1200)
  if(bugs>=3)for(let k=0;k<60;k++)r(k*53%480,(k*97+age*.13)%208,4,6,gold);for(let k=0;k<70;k++)r((k*53+t)%480,(k*93+age*.09)%208,3,5,[pink,gold,mint,cream][k%4])
@@ -378,14 +411,14 @@ function frame(now){
  else if(step==='both'&&age>1550)screen05('core','护盾消失，击破核心','点中间的金色目标，完成合击。','',[['击破核心',shot05]],'核心暴露')
  else if(step==='boom'&&age>1350)start(5)
  else if(step==='film'&&age>11400)location.hash='hall'
- else if(step==='fire'&&age>3200)film()
+ else if(step==='fire'&&age>4200)film()
  if(now-lastFrame>(reduced?150:40)){lastFrame=now;if(level===1||level===4||step==='arcade'||step==='review')t++;paint()}
  }
  requestAnimationFrame(frame)
 }
-let misses=0,assisted=false,incident='',retryAt=0,emptyScans=0
-const hasTrace=()=>bonus||rating<=5||order==='QA'
-const hasGlow=()=>bonus||rating<=5||order==='ART'
+let coaching='',misses=0,assisted=false,incident='',retryAt=0,emptyScans=0
+const hasTrace=()=>bonus||order==='QA'
+const hasGlow=()=>bonus||order==='ART'
 function aligned(){
  if(reduced||assisted)return true
  return step==='right'?Math.abs(age%2600-1580)<(hasTrace()?530:365):Math.abs(aimOffset())<(hasGlow()?28:19)
@@ -445,7 +478,7 @@ function roster(){
  const show=['jam','pitch','work','light','ready','night','rated'].includes(step)
  $('teamBar').hidden=!show
  if(!show)return
- const lines=step==='jam'?(snow?['建议南桥','建议北桥','侦察报告']:['建议拓宽','建议分流','复测报告']):step==='pitch'?['美术提案','技术提案','待命']:step==='work'?['绘制场景','接入玩法','检查原型']:step==='night'?(order==='QA'?['整理界面','修复问题','复测中']:['打磨光效','接入画面','复核中']):step==='light'?['提交草图','提交样机','发现问题']:step==='rated'?['收到评分','准备验收','等待验收']:['画面就绪','构建完成','验收通过']
+ const lines=step==='jam'?(snow?['建议南桥','建议北桥','侦察报告']:['建议拓宽','建议分流','复测报告']):step==='pitch'?['美术提案','技术提案','待命']:step==='work'?['绘制场景','接入玩法','检查原型']:step==='night'?(order==='QA'?['整理界面','修复问题','复测中']:['打磨光效','接入画面','复核中']):step==='light'?['看我的方案','评估工期','查看风险']:step==='rated'?['收到评分','准备验收','等待验收']:['画面就绪','构建完成','验收通过']
  $('teamBar').innerHTML=staff.map((n,k)=>'<button data-agent="'+k+'"><b>'+n+'</b> '+lines[k]+'</button>').join('')
 }
 $('teamBar').onclick=e=>{
@@ -453,13 +486,20 @@ $('teamBar').onclick=e=>{
  const k=+btn.dataset.agent
  if(step==='pitch'&&k<2){const d=drafts[1-k];d.open=!d.open}
  staffNote=age+1900
+ if(step==='light'){
+  beep()
+  $('task').textContent=staff[k]+' · '+incident
+  $('hint').textContent=(snow?['敌人一露头，我就给它套上红框，再把准星容错放宽。','今晚只够接一个功能。编译时捡够三份补丁，我就能把两版合起来。','看不见就没法打。我先查伏兵在哪边，给你标出位置。']:['合击成功却看不出来？我给两翼加一道破盾光环。','只够打一个包。接住三份补丁，我就把轨迹和光效一起接上。','我担心两枪错开。让我标出上一轮的弹道，再放宽同步时间。'])[k]
+  $('bubble').textContent=['Claude：让人一眼看懂。','Codex：我来合并。','Dot：先解决风险。'][k]
+  return
+ }
  if(step==='jam'){
   beep()
   $('task').textContent=staff[k]+' 的建议'
   $('hint').textContent=(snow?['走南桥，北边留给直升机盯防。','我带队上北桥。南边的雾里可能有伏兵。','敌人会绕路，记住你没选的那座桥。']:['拓宽中路，车队就能直达。代价是要搬走掩体。','保留掩体，改成两路绕行。我会让车队交替出发。','十局测试里出现了近四十秒的堵车。改完我再跑一轮。'])[k]
   return
  }
- const notes=step==='light'?(snow?['我把准星的命中区放宽。','我负责接入你选的方案。','我会在有伏兵的岸边打信号。']:['我把破盾瞬间画成光环。','我负责保存上一轮的枪声。','我把两枪的同步时间放宽。']):step==='night'?['轮廓和配色我来复核。','正在打包这一版。','我会把复测结果送到你桌上。']:step==='pitch'?['我想画一座悬在云上的港口。','我想让两座桥决定战局。','选好主创后，我来找漏洞。']:step==='ready'?['画面已封版。','两个成品都能在大厅打开。','验收通过，等你签发。']:snow?['我可以用颜色区分敌我。','先遣队按你的指令过桥。','敌军绕到另一侧了！']:['我可以让护盾破裂更醒目。','回溯会保留你上一轮的射击。','我会复测两翼同时命中。']
+ const notes=step==='night'?['轮廓和配色我来复核。','正在打包这一版。','我会把复测结果送到你桌上。']:step==='pitch'?['我想画一座悬在云上的港口。','我想让两座桥决定战局。','选好主创后，我来找漏洞。']:step==='ready'?['画面已封版。','两个成品都能在大厅打开。','验收通过，等你签发。']:snow?['我可以用颜色区分敌我。','先遣队按你的指令过桥。','敌军绕到另一侧了！']:['我可以让护盾破裂更醒目。','回溯会保留你上一轮的射击。','我会复测两翼同时命中。']
  $('bubble').hidden=false;$('bubble').textContent=staff[k]+'：'+notes[k]
 }
 function preview05(){
@@ -506,12 +546,12 @@ function revise05(){
  screen05('revision','Steven 已改派 '+owner(),'团队正在重做这一版，稍后由你验收。',owner()+'：我来试试另一种方案。')
 }
 function rate05(){
- screen05('score','Steven，这版你给几分？',bonus?'Dot 和 Claude 已合并两版。验收时两种提示都会出现。':'你采用了'+owner()+' 的'+delivery()+'。低于 6 分会追加一次辅助标记。','这版能签字吗？',Array.from({length:10},(_,k)=>[k+1,()=>score05(k+1),'score']))
+ screen05('score','Steven，这版你给几分？',bonus?'Dot 和 Claude 已合并两版。验收时两种提示都会出现。':'你采用了'+owner()+' 的'+delivery()+'。低于 8 分可换方案，也能直接验收。','这版能签字吗？',Array.from({length:10},(_,k)=>[k+1,()=>score05(k+1),'score']))
 }
 function annotate05(){
  if(level!==4)return
  if(step==='right'||step==='lock')targeting()
- const qa=order==='QA',assist=bonus||rating>0&&rating<=5
+ const qa=order==='QA',assist=bonus
  if(snow){
   let y=enemy?158:54
   if((qa||assist)&&step==='scout'){ring(390,y,17+Math.sin(t/4)*2,gold);label(390,y+6,'!',ink,18)}
@@ -530,7 +570,13 @@ function evidence05(){
   const share=document.createElement('button'),again=document.createElement('a')
   share.textContent='复制战报';again.href='#studio';again.textContent='再做一款 ↗'
   share.onclick=async()=>{try{await navigator.clipboard.writeText(title.textContent+'\n'+line.textContent+'\n'+location.origin+'/');share.textContent='已复制 ✓'}catch{share.textContent='请长按文字复制'}}
-  receiptBox.append(title,line,share,again)
+  receiptBox.append(title,line)
+  if(coaching){
+   const advice=document.createElement('p')
+   advice.className='advice';advice.textContent=coaching
+   receiptBox.append(advice)
+  }
+  receiptBox.append(share,again)
  }
  receiptBox.hidden=!receipt
  for(const node of $('proofs').children)node.style.order=node.dataset.key===(published?(snow?'frostline':'skyport'):shipped.at(-1))?'-1':'0'
