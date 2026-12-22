@@ -154,6 +154,7 @@ $('prev').onclick=()=>go(i-1);$('forward').onclick=()=>waiting()?revealChoice(2)
 $('speed').onclick=()=>{rate=rate===1?2:rate===2?1.5:1;$('speed').textContent=rate+'×';sync()}
 $('about').onclick=()=>{$('notes').showModal();sync()};$('notes').onclose=sync
 function route(){
+ if(location.hash==='#hall'){location.replace('/#hall');return}
  if(location.hash==='#frostline'){location.replace('/frostline');return}
  const hall=location.hash==='#hall';$('studio').hidden=hall;$('lounge').hidden=!hall
  document.title=hall?'游戏发行大厅 · 硅基游戏社':'硅基游戏社 · 云端港开发回放'

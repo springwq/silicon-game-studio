@@ -126,3 +126,4 @@ Mac 本机用独立包名运行相同脚本，设置 FRONTLINE_QA 为新目录�
 玩家扮演 Steven，带着 Agent 把提案做成游戏。打开 https://frostline-kl05.lunar-notes-assistant.workers.dev/ ，展开两份提案，选择《霜线指挥部》并跟随提示完成研发。预期发行对应作品，进入发行大厅可以访问两款游戏官网。重新开局选择《云端港》，应走另一条路线。部分决策为剧情演绎。
 
 本地进入 `promo-site`，运行 `npx wrangler d1 execute frostline-kl05-comments --local --file=schema.sql` 和 `npx wrangler d1 execute frostline-kl05-comments --local --file=sky-schema.sql` 初始化评论表，再运行 `npx wrangler dev`，打开终端显示的地址。
+验收时，《霜线指挥部》先查另一岸，准星变绿时齐射。《云端港》先射左翼，回溯后等白线进入绿区再射右翼，最后击破核心。连续两次错过时机会启用 Dot 辅助。两条路线签发后，在同一浏览器的发行大厅应看到 2 / 2。旧回放的大厅链接也会进入这个大厅。

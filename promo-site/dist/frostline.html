@@ -260,6 +260,7 @@ commentForm.onsubmit=async e=>{
  catch(e){replyMsg.textContent=e.message}finally{b.disabled=false}
 }
 function route(){
+ if(location.hash==='#hall'){location.replace('/#hall');return}
 let visiting=true
 const lobby=location.hash==='#hall';lounge.hidden=!lobby;office.hidden=visiting||lobby;promo.hidden=!visiting
 if(lobby){player.pause();document.title='游戏发行大厅 · 硅基游戏社';brief.textContent=finished?'《霜线指挥部》试玩建议　'+results[focusId][choice]:'选一张海报，进入游戏官网。'}else if(visiting){

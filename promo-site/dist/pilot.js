@@ -88,11 +88,21 @@ function screen05(s,title,desc,bubble,buttons=[],mode='像素重演'){
  $('cinema').hidden=s!=='film';if(s!=='film'){$('demo').pause();$('other').pause()}
 $('countdown').textContent='交付倒计时 '+(s==='fire'||s==='film'?'00:00':cuts[level])
 $('crew').textContent=s==='pitch'?'两款作品 · 任选一线':(snow?'雪原战略':'空港射击')+'　/　'+(lead||'Claude')+' 主创'
+if(s==='split'&&!snow){
+ const a=document.createElement('button');a.className='archiveLink';a.textContent='开发档案 · 寻路复测 ↗'
+ a.onclick=()=>{$('archive').click();$('log').querySelector('[data-jump="1"]').scrollIntoView({block:'center'})}
+ $('hint').append(a)
+}
 if(s==='arcade')drops.forEach(d=>d.done=false)
  $('chapter').textContent='0'+(level+1)+' / 06　·　'+chapters[level]
  $('track').innerHTML=chapters.map((n,k)=>'<span class="'+(k===level?'active':k<level?'passed':'')+'">'+n+'</span>').join('')
  $('buttons').replaceChildren()
- buttons.forEach(([label,fn,style])=>{let b=document.createElement('button');b.textContent=label;b.className=style||'';b.onclick=()=>{if(step===s){beep();fn()}};$('buttons').append(b)})
+ buttons.forEach(([label,fn,style])=>{let b=document.createElement('button');b.textContent=label;b.className=style||''
+ if(['work','split','night'].includes(s)){
+  b.disabled=true
+  setTimeout(()=>{b.disabled=false},s==='split'?1800:900)
+ }
+ b.onclick=()=>{if(step===s){beep();fn()}};$('buttons').append(b)})
  city.classList.toggle('hot',['review','arcade','scout','lock','jam','left','right','core'].includes(s))
  $('help').disabled=!['scout','lock','jam','left','right','core','rewind'].includes(s)
  paint()
@@ -105,16 +115,20 @@ try{shipped=JSON.parse(localStorage.getItem('kl05.shelf.v2')||'[]')}catch{}
 function start(n){
  level=n;night=false;phase=1;t=0
  if(n===0){
-  revised=false;receipt=null;published=false;rating=0;bugs=0;order='';lead='';bonus=false
+  incident='';revised=false;receipt=null;published=false;rating=0;bugs=0;order='';lead='';bonus=false
   screen05('pitch','Steven，今晚先做哪一款？','展开提案对比，或直接立项。','老板，两份提案都齐了！',[],'制作会议')
  }
  if(n===1){
-  if(snow)screen05('jam','Dot 汇报：两座桥，只有一支先遣队','拖动坦克或点选一座桥。你指定进攻方向，Codex 编队，Claude 标出敌军盲区。','',[['抢北桥',()=>split05(-1)],['走南桥',()=>split05(1)]],'霜线 · 战术沙盘')
-  else screen05('jam','Dot 跑了 10 局，坦克堵了近 40 秒','选择解决方案。让 Codex 分流车队，或让 Claude 拓宽通道。','',[['Codex 分流',()=>split05(-1),'blue'],['Claude 拓宽',()=>split05(1)]],'云端港 · 早期原型')
+  if(snow)screen05('jam','Dot 汇报：两座桥，只有一支先遣队','Codex：抢北桥，直接压上。Claude：走南桥，绕开正面。Dot：注意另一岸的伏兵。','',[['抢北桥',()=>split05(-1)],['走南桥',()=>split05(1)]],'霜线 · 战术沙盘')
+  else screen05('jam','Dot 跑了 10 局，坦克堵了近 40 秒','Codex：重写寻路，让车队分流。Claude：拓宽中路更快。Steven，你选哪版？','',[['Codex 分流',()=>split05(-1),'blue'],['Claude 拓宽',()=>split05(1)]],'云端港 · 早期原型')
  }
- if(n===2)screen05('light','谁来盯今晚的进度？','Steven 原话「我要休息了，你继续工作」。关灯前，把最后一项任务交给团队。','项目经理：今晚我来跟进。',[['Dot 连夜复测',()=>shift05(0)],['Claude 打磨画面',()=>shift05(1)]])
+ if(n===2){
+ incident=(snow?['雪暴遮住了敌军','先遣队丢失无线电信号']:['双翼射击总是错拍','试玩家看不清破盾信号'])[Math.floor(Math.random()*2)]
+ screen05('light','夜班突发 · '+incident,snow?'Dot：我能预警敌军方位。Claude：我能放大瞄准区，让齐射更稳。':'Dot：我能显示回放轨迹，延长合击窗口。Claude：我能让破盾信号更醒目。','只够赶一版，Steven 你定。',[['Dot 连夜复测',()=>shift05(0)],['Claude 打磨画面',()=>shift05(1)]])
+ }
  if(n===3)review05()
  if(n===4){
+  misses=emptyScans=retryAt=0;assisted=false
   if(snow){
    found=false;scan=-1;enemy=branch<0?1:0
    screen05('scout','先侦察，再呼叫齐射','敌军绕到了先遣队的另一侧。'+(bonus||order==='QA'?'Dot 提示：先查'+(enemy?'南':'北')+'岸。':'点一片迷雾，派直升机侦察。'),'',[['侦察北岸',()=>scout05(0)],['侦察南岸',()=>scout05(1)]],'霜线 · 实战验收')
@@ -155,12 +169,14 @@ function score05(v){
 }
 function scout05(k){
  scan=k;found=k===enemy
- if(found)screen05('lock','看到了！敌军藏在'+(enemy?'南':'北')+'岸','侦察机已标出目标。点击红色标记，命令炮兵齐射。','',[['呼叫齐射',barrage]],'目标已锁定')
+ if(!found)emptyScans++
+ if(found)screen05('lock','看到了！敌军藏在'+(enemy?'南':'北')+'岸','等金色准星移到敌军、变绿时，点目标或按齐射。','',[['呼叫齐射',attempt]],'目标已锁定')
  else screen05('scout','这里是空阵地','Dot：刚才的报告里说他们绕到了另一侧。去另一片迷雾看看。','',[[enemy?'侦察南岸':'侦察北岸',()=>scout05(enemy)]],'侦察中')
 }
 function barrage(){screen05('hit','炮兵收到，三秒后落弹','视野打开，齐射命中。你的指挥让先遣队守住了桥头。','',[],'霜线 · 火力支援')}
 function launch05(){
- receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(bonus?'，消耗 3 个补丁联调两版':rating<=5?'，追加辅助标记':'')+' → 签发'
+ receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(bonus?'，消耗 3 个补丁联调两版':rating<=5?'，追加辅助标记':'')+' → 签发'+(incident?'　｜　夜班：'+incident:'')+'　｜　接住 '+bugs+' 个补丁 · '+(assisted?'Agent 协助通过':misses+emptyScans?'调整 '+(misses+emptyScans)+' 次后通过':'一次通过')
+ try{sessionStorage.setItem('kl05.report',JSON.stringify({receipt,bonus,revised,order}))}catch{}
  published=true;beep(950,.55)
  const key=snow?'frostline':'skyport'
  shipped=shipped.filter(x=>x!==key);shipped.push(key)
@@ -175,6 +191,7 @@ function film(){
  for(const v of [a,b]){v.currentTime=0;v.play().catch(()=>{})}
 }
 function shelf05(){
+ if(!receipt)try{const saved=JSON.parse(sessionStorage.getItem('kl05.report'));if(saved)({receipt,bonus,revised,order}=saved)}catch{}
  evidence05()
  const latest=published?(snow?'frostline':'skyport'):shipped.at(-1)
  for(const a of $('shelf').children){
@@ -207,7 +224,7 @@ function snowField(){
  }
  for(let n=0;n<3;n++){
   const progress=step==='jam'?0:step==='split'?Math.min(1,age/2600):1
-  const x=142-n*32+progress*186,y=104+Math.min(1,progress*3)*branch*52
+  const x=142-n*32+progress*186+(step==='hit'?Math.max(0,age-3000)*.073:0),y=104+Math.min(1,progress*3)*branch*52
   r(x-13,y-10,26,21,ink);r(x-11,y-7,22,14,mint);r(x-6,y-5,12,10,'#337689');r(x,y-2,19,4,cream)
  }
  if(drag)line(142,104,...drag,gold,4)
@@ -242,7 +259,7 @@ document.addEventListener('keydown',e=>{if(step==='arcade'&&!$('book').open&&!$(
 
 function shot05(){
  if(step==='left'){beep(910);screen05('rewind','左翼命中，记下这一枪','按回溯，刚才的你会回来帮忙。','',[['↶　回溯',shot05]],'已记录左翼射击')}
- else if(step==='rewind'){beep(270,.4);screen05('right','这一次，瞄准右翼','点右翼开火，过去的你会同时打中左翼。','',[['攻击右翼',shot05]],'回溯 · 双人合击')}
+ else if(step==='rewind'){beep(270,.4);screen05('right','这一次，瞄准右翼','白线进入绿区时点右翼，和过去的自己一起开火。','',[['攻击右翼',attempt]],'回溯 · 双人合击')}
  else if(step==='right'){beep(1100,.3);screen05('both','两翼同步命中！','护盾正在解除。','',[],'同步命中')}
  else if(step==='core'){beep(180,.4);screen05('boom','核心击破！','验收通过，准备签发《云端港》。','',[],'船坞已开启')}
 }
@@ -257,8 +274,8 @@ function goRoute(){
 $('mute').onclick=()=>{sound=!sound;$('mute').textContent=sound?'音效开':'音效关';beep()}
 $('archive').onclick=()=>{$('demo').pause();$('other').pause();$('book').showModal()}
 $('book').onclose=()=>{if(step==='film')for(const v of [$('demo'),$('other')])v.play().catch(()=>{})}
-$('log').onclick=e=>{if(e.target.hasAttribute('data-jump')){bonus=false;bugs=0;snow=false;lead='Claude';order='QA';rating=5;branch=-1;revised=false;published=false;receipt=null;start(+e.target.dataset.jump);$('book').close()}}
-$('help').onclick=()=>{if(step==='jam')split05(-1);else if(step==='scout')scout05(enemy);else if(step==='lock')barrage();else shot05()}
+$('log').onclick=e=>{if(e.target.hasAttribute('data-jump')){incident='';misses=emptyScans=0;assisted=false;bonus=false;bugs=0;snow=false;lead='Claude';order='QA';rating=5;branch=-1;revised=false;published=false;receipt=null;start(+e.target.dataset.jump);$('book').close()}}
+$('help').onclick=()=>{if(step==='jam')split05(-1);else if(step==='scout'){assisted=true;scout05(enemy)}else if(step==='lock'||step==='right'){assisted=true;retryAt=0;attempt()}else shot05()}
 const pos=e=>{const a=city.getBoundingClientRect();return [(e.clientX-a.left)*480/a.width,(e.clientY-a.top)*208/a.height]}
 city.onpointerdown=e=>{if(!city.classList.contains('hot'))return;city.setPointerCapture(e.pointerId);drag=pos(e);if(step==='arcade')moveP(pos(e)[0])}
 city.onpointermove=e=>{if(drag)drag=pos(e);if(step==='arcade')moveP(pos(e)[0])}
@@ -268,8 +285,8 @@ city.onpointerup=e=>{
  drag=null;const [x,y]=pos(e)
  if(step==='review'){if(y>=32&&y<=187)inspectBuild(x<240?0:1)}
  else if(step==='jam')split05(y<104?-1:1)
- else if(step==='scout')scout05(y<104?0:1);else if(step==='lock')barrage();else if(step==='arcade')moveP(x)
- else if((step==='left'&&x<170)||(step==='right'&&x>310)||(step==='core'&&x>=170&&x<=310))shot05()
+ else if(step==='scout')scout05(y<104?0:1);else if((step==='lock'&&x>295&&Math.abs(y-(enemy?158:54))<52)||(step==='right'&&x>310))attempt();else if(step==='arcade')moveP(x)
+ else if((step==='left'&&x<170)||(step==='core'&&x>=170&&x<=310))shot05()
  else beep(160)
 }
 function label(x,y,str,c=cream,size=11){g.font='bold '+size+'px "Microsoft Yahei",sans-serif';g.fillStyle=c;g.textAlign='center';g.fillText(str,x,y);g.textAlign='left'}
@@ -299,7 +316,7 @@ function road(){
  if(step==='jam'){
  for(let side of [-1,1]){let y=104+side*67;ring(245,y,17+Math.sin(t*.2)*2,gold);label(245,y+5,side<0?'分流':'拓宽',ink,12)}
  if(drag)line(135,104,...drag,mint,3)
- }else label(69,25,'✓ 路线已分流',mint)
+ }else label(69,25,branch<0?'✓ 路线已分流':'✓ 通道已拓宽',mint)
 }
 function dock(){
  const grad=g.createLinearGradient(0,0,0,208);grad.addColorStop(0,'#363675');grad.addColorStop(.65,'#fe986a');grad.addColorStop(1,'#512e64');g.fillStyle=grad;g.fillRect(0,0,480,208)
@@ -352,8 +369,8 @@ function frame(now){
  const dt=Math.min(100,now-last);last=now
  if(!$('studio').hidden&&!document.hidden&&!$('book').open){
  age+=dt;elapsed+=dt
- if(step==='work'&&age>3100)start(1)
- else if(step==='split'&&age>3600)start(2)
+ if(step==='work'&&age>4600)start(1)
+ else if(step==='split'&&age>5200)start(2)
  else if(step==='night'&&age>5000)arcade()
  else if(step==='arcade'&&age>7200)start(3)
  else if(step==='revision'&&age>2000)review05()
@@ -365,6 +382,44 @@ function frame(now){
  if(now-lastFrame>(reduced?150:40)){lastFrame=now;if(level===1||level===4||step==='arcade'||step==='review')t++;paint()}
  }
  requestAnimationFrame(frame)
+}
+let misses=0,assisted=false,incident='',retryAt=0,emptyScans=0
+const hasTrace=()=>bonus||rating<=5||order==='QA'
+const hasGlow=()=>bonus||rating<=5||order==='ART'
+function aligned(){
+ if(reduced||assisted)return true
+ return step==='right'?Math.abs(age%2600-1580)<(hasTrace()?530:365):Math.abs(aimOffset())<(hasGlow()?28:19)
+}
+function aimOffset(){return 78*Math.cos(Math.PI*age/1750)}
+function attempt(){
+ if(age<retryAt&&!assisted)return
+ if(!aligned()){
+  misses++;retryAt=age+480;beep(155)
+  assisted=misses>=2
+  $('task').textContent=assisted?'Dot 已锁定，点一下完成配合':snow?'偏了一点，再等准星变绿':'两枪错开了，再跟一次残影'
+  $('hint').textContent=assisted?'这次不用卡时间，直接开火。':snow?'Codex：准星会折返，进入绿色区域时齐射。':'Dot：白线进入绿区时开火，下一轮马上开始。'
+  return
+ }
+ if(snow)barrage();else shot05()
+}
+function targeting(){
+ const ok=aligned(),c=ok?mint:gold
+ if(step==='lock'){
+  const y=enemy?158:54,x=390+(reduced||assisted?0:aimOffset()),w=hasGlow()?28:19
+  r(390-w,y-22,w*2,44,'#41f9b84d')
+  for(let j of [-1,1])r(390+j*w,y-23,2,46,mint)
+  g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.stroke()
+  line(x-22,y,x+22,y,c,2);line(x,y-22,x,y+22,c,2)
+  r(15,87,160,31,ink);label(95,108,ok?'锁定！立即齐射':'等准星移到敌军',c,14)
+ }else{
+  const d=hasTrace()?530:365,x=158+164*1580/2600
+  r(148,119,184,38,ink);r(158,143,164,7,'#4e5072')
+  r(x-164*d/2600,143,328*d/2600,7,mint)
+  r((assisted||reduced?x:158+164*(age%2600)/2600)-2,139,4,15,cream)
+  label(240,135,ok?'现在！点右翼':'等白线进绿区',c,12)
+  if(ok){line(100,155,100,70,mint,5);ring(100,70,12,cream);ring(380,70,10,mint)}
+ }
+ if(age<retryAt){r(160,42,160,26,ink);label(240,60,assisted?'Dot 接管瞄准':'未命中 · 再试一次',pink,13)}
 }
 let revised=false,reviewSide=1,staffNote=0,receipt=null
 const staff=['Claude','Codex','Dot']
@@ -387,10 +442,10 @@ function reportDesk(){
  if(step==='ready'){r(219,103,61,17,ink);label(249,115,'✓ PASS',mint,11)}
 }
 function roster(){
- const show=['pitch','work','light','ready','night','rated'].includes(step)
+ const show=['jam','pitch','work','light','ready','night','rated'].includes(step)
  $('teamBar').hidden=!show
  if(!show)return
- const lines=step==='pitch'?['美术提案','技术提案','待命']:step==='work'?['绘制场景','接入玩法','检查原型']:step==='night'?(order==='QA'?['整理界面','修复问题','复测中']:['打磨光效','接入画面','复核中']):step==='light'?['提交草图','提交样机','发现问题']:step==='rated'?['收到评分','准备验收','等待验收']:['画面就绪','构建完成','验收通过']
+ const lines=step==='jam'?(snow?['建议南桥','建议北桥','侦察报告']:['建议拓宽','建议分流','复测报告']):step==='pitch'?['美术提案','技术提案','待命']:step==='work'?['绘制场景','接入玩法','检查原型']:step==='night'?(order==='QA'?['整理界面','修复问题','复测中']:['打磨光效','接入画面','复核中']):step==='light'?['提交草图','提交样机','发现问题']:step==='rated'?['收到评分','准备验收','等待验收']:['画面就绪','构建完成','验收通过']
  $('teamBar').innerHTML=staff.map((n,k)=>'<button data-agent="'+k+'"><b>'+n+'</b> '+lines[k]+'</button>').join('')
 }
 $('teamBar').onclick=e=>{
@@ -398,7 +453,13 @@ $('teamBar').onclick=e=>{
  const k=+btn.dataset.agent
  if(step==='pitch'&&k<2){const d=drafts[1-k];d.open=!d.open}
  staffNote=age+1900
- const notes=step==='night'?['轮廓和配色我来复核。','正在打包这一版。','我会把复测结果送到你桌上。']:step==='pitch'?['我想画一座悬在云上的港口。','我想让两座桥决定战局。','选好主创后，我来找漏洞。']:step==='ready'?['画面已封版。','两个成品都能在大厅打开。','验收通过，等你签发。']:snow?['我可以用颜色区分敌我。','先遣队按你的指令过桥。','敌军绕到另一侧了！']:['我可以让护盾破裂更醒目。','回溯会保留你上一轮的射击。','我会复测两翼同时命中。']
+ if(step==='jam'){
+  beep()
+  $('task').textContent=staff[k]+' 的建议'
+  $('hint').textContent=(snow?['走南桥，北边留给直升机盯防。','我带队上北桥。南边的雾里可能有伏兵。','敌人会绕路，记住你没选的那座桥。']:['拓宽中路，车队就能直达。代价是要搬走掩体。','保留掩体，改成两路绕行。我会让车队交替出发。','十局测试里出现了近四十秒的堵车。改完我再跑一轮。'])[k]
+  return
+ }
+ const notes=step==='light'?(snow?['我把准星的命中区放宽。','我负责接入你选的方案。','我会在有伏兵的岸边打信号。']:['我把破盾瞬间画成光环。','我负责保存上一轮的枪声。','我把两枪的同步时间放宽。']):step==='night'?['轮廓和配色我来复核。','正在打包这一版。','我会把复测结果送到你桌上。']:step==='pitch'?['我想画一座悬在云上的港口。','我想让两座桥决定战局。','选好主创后，我来找漏洞。']:step==='ready'?['画面已封版。','两个成品都能在大厅打开。','验收通过，等你签发。']:snow?['我可以用颜色区分敌我。','先遣队按你的指令过桥。','敌军绕到另一侧了！']:['我可以让护盾破裂更醒目。','回溯会保留你上一轮的射击。','我会复测两翼同时命中。']
  $('bubble').hidden=false;$('bubble').textContent=staff[k]+'：'+notes[k]
 }
 function preview05(){
@@ -449,6 +510,7 @@ function rate05(){
 }
 function annotate05(){
  if(level!==4)return
+ if(step==='right'||step==='lock')targeting()
  const qa=order==='QA',assist=bonus||rating>0&&rating<=5
  if(snow){
   let y=enemy?158:54
@@ -463,9 +525,12 @@ function evidence05(){
  const receiptBox=$('receipt')
  receiptBox.textContent=''
  if(receipt){
-  const title=document.createElement('b');title.textContent='本局制作单 · 剧情模拟'
+  const title=document.createElement('b');title.textContent='★ '+(bonus?'协作型':revised?'迭代型':order==='QA'?'实测型':'视觉型')+'制作人 Steven · 本局战报（模拟）'
   const line=document.createElement('p');line.textContent=receipt
-  receiptBox.append(title,line)
+  const share=document.createElement('button'),again=document.createElement('a')
+  share.textContent='复制战报';again.href='#studio';again.textContent='再做一款 ↗'
+  share.onclick=async()=>{try{await navigator.clipboard.writeText(title.textContent+'\n'+line.textContent+'\n'+location.origin+'/');share.textContent='已复制 ✓'}catch{share.textContent='请长按文字复制'}}
+  receiptBox.append(title,line,share,again)
  }
  receiptBox.hidden=!receipt
  for(const node of $('proofs').children)node.style.order=node.dataset.key===(published?(snow?'frostline':'skyport'):shipped.at(-1))?'-1':'0'

@@ -79,3 +79,8 @@ footer{margin:10px 0 20px;gap:3px}footer button,footer a{padding:6px 8px}#help{c
 .pitchText{border-top:1px solid #fff2;margin:0 12px;padding:10px 0 0;font-size:14px}.pitchText strong{color:var(--accent)}.pitchText p{margin:3px 0 12px;color:#e2e3f0}
 @media(min-width:761px) and (max-height:800px){.proposing #city{margin-top:-6%}.proposing #bubble{top:4%}.proposing #briefing{padding:8px 16px}.proposing #chapter{display:none}}
 @media(max-width:700px){#pitches:not([hidden]){grid-template-columns:1fr;gap:8px;padding:4px 10px 12px}#pitches summary{padding:7px 10px}#pitches img{width:42px;height:63px}#pitches b{font-size:16px}#pitches em{font-size:12px}.proposing #briefing{gap:2px;padding:10px 12px 6px;display:block}.proposing #chapter{display:none}#pitches button{margin-bottom:7px;padding:6px}}
+#receipt button,#receipt a,.archiveLink{display:inline-block;color:#86f3dc;font-weight:bold;background:#202244;border:1px solid #456072;border-radius:6px;padding:7px 12px;margin:8px 8px 0 0;font-size:14px}
+.archiveLink{display:block;font-size:12px;padding:4px 8px}
+#receipt p{line-height:1.7}
+#teamBar button:focus-visible,#teamBar button:hover{color:white;background:#39335c}
+#buttons button:disabled{opacity:.55;cursor:wait;transform:none}
