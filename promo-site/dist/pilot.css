@@ -98,3 +98,12 @@ footer{margin:10px 0 20px;gap:3px}footer button,footer a{padding:6px 8px}#help{c
 #trailer form{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;margin:0}
 #trailer form button{min-height:44px;padding:8px 12px}
 #trailer video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+
+.opening{display:none}
+.proposing .opening{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;line-height:1.5;color:#dad4ec;border-left:3px solid #69e3d0;padding:6px 14px;background:linear-gradient(100deg,#30254f,transparent)}
+.opening strong{color:#fff1d5}.opening a{color:#7cf2dc;font-weight:bold;white-space:nowrap;border-bottom:1px solid}
+#shelf .firstRun{font-size:14px;line-height:1.5;color:var(--tone);font-weight:700;margin:0 auto 10px}
+#shelf .firstRun div{display:block;font-style:normal;color:#ded8ef;margin-top:4px;font-size:13px;font-weight:400}
+#hint .fact{display:block;margin-top:9px;color:#89ebda;font-size:13px;line-height:1.5;border-left:2px solid;padding-left:8px}
+@media(max-width:600px){.proposing .opening{font-size:13px;padding:4px 8px;flex-wrap:wrap;gap:3px 10px}.opening a{font-size:13px}#shelf .firstRun,#shelf .firstRun div{font-size:12px}}
+@media(max-width:460px){#studio:not(.proposing) #city{width:100%;margin-left:0}}
