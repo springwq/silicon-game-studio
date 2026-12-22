@@ -88,6 +88,14 @@ function screen05(s,title,desc,bubble,buttons=[],mode='像素重演'){
  $('cinema').hidden=s!=='film';if(s!=='film'){$('demo').pause();$('other').pause()}
 $('countdown').textContent='交付倒计时 '+(s==='fire'||s==='film'?'00:00':cuts[level])
 $('crew').textContent=s==='pitch'?'两款作品 · 任选一线':(snow?'雪原战略':'空港射击')+'　/　'+(lead||'Claude')+' 主创'
+if(s==='rated'&&!snow){
+ const commits=document.createElement('a')
+ commits.className='archiveLink'
+ commits.href='https://github.com/springwq/silicon-game-studio/commit/8b5769c7db13cb8a3a65fcfa15c7831f0c966154'
+ commits.target='_blank';commits.rel='noopener'
+ commits.textContent='看射击回放代码 ↗'
+ $('hint').append(commits)
+}
 if(s==='split'||s==='rated'){
  const fact=document.createElement('strong')
  fact.className='fact'
@@ -171,7 +179,11 @@ function arcade(){
 }
 function score05(v){
  rating=v
- screen05('rated',snow?'你打了 '+v+' 分，团队收到反馈':'你打了 '+v+' 分，Agent 给自己 5 分',snow?(bonus||v<=5?'团队追加了辅助标记。验收时留意黄色预警和红色目标框。':'你已确认这版方案。现在亲手检查侦察和炮火配合。'):'Agent 原话「目前有创意，但还不够好玩。」创意 8 分，重玩价值只有 3 分。',bonus?'两版已合并，一起验收吧！':v<=5?'收到，再加一层提示！':snow?'直升机准备好了！':'让上一轮的你当队友！',[[snow?'验收双桥战场 →':'验收回溯合击 →',()=>start(4)]])
+ const options=[[snow?'验收双桥战场 →':'验收回溯合击 →',()=>start(4)]]
+ const retry=v<8&&!bonus
+ if(retry)options.push(['换 '+(order==='QA'?'Claude':'Dot')+' 的方案',revise05,'blue'])
+ const note=bonus?'两版已合并。':retry?'可以换一个方案，也可以直接验收。':'已确认当前方案。'
+ screen05('rated','你打了 '+v+' 分 · '+(v<5?'建议返工':v<8?'还有改进空间':'准备验收'),note+(snow?'试试看，能不能在迷雾里找到伏兵。':'真实自评 · Agent 给自己 5 分，创意 8 分，重玩价值只有 3 分。'),snow?'Dot：先确认目标，再开火。':'Agent：「目前有创意，但还不够好玩。」',options)
 }
 function scout05(k){
  scan=k;found=k===enemy
@@ -181,8 +193,12 @@ function scout05(k){
 }
 function barrage(){screen05('hit','炮兵收到，三秒后落弹','视野打开，齐射命中。你的指挥让先遣队守住了桥头。','',[],'霜线 · 火力支援')}
 function launch05(){
- receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(bonus?'，消耗 3 个补丁联调两版':rating<=5?'，追加辅助标记':'')+' → 签发'+(incident?'　｜　夜班：'+incident:'')+'　｜　攒下 '+bugs+' 份补丁 · '+(assisted?'Agent 协助通过':misses+emptyScans?'调整 '+(misses+emptyScans)+' 次后通过':'一次通过')
- try{sessionStorage.setItem('kl05.report',JSON.stringify({receipt,bonus,revised,order}))}catch{}
+ const tip=snow
+  ?(emptyScans?'先遣队走过的桥是安全的。下次先查另一岸，少飞一趟。':misses||assisted?'准星会折返。成品里还要保持视野，别让侦察单位先撤。':'侦察和齐射配合成功。去双桥峡谷抢 A 点，记得留兵守矿。')
+  :(misses||assisted?'先等左翼显示已命中，再按 E。盯住回放倒计时，给核心留一梭子。':'合击成功。去双翼船坞试试反过来，先打右翼，再让过去的你接应。')
+ coaching='Dot · 先导验收复盘（自动生成）　'+tip
+ receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(bonus?'，消耗 3 个补丁联调两版':'')+' → 签发'+(incident?'　｜　夜班：'+incident:'')+'　｜　攒下 '+bugs+' 份补丁 · '+(assisted?'Agent 协助通过':misses+emptyScans?'调整 '+(misses+emptyScans)+' 次后通过':'一次通过')
+ try{sessionStorage.setItem('kl05.report',JSON.stringify({receipt,bonus,revised,order,coaching}))}catch{}
  published=true;beep(950,.55)
  const key=snow?'frostline':'skyport'
  shipped=shipped.filter(x=>x!==key);shipped.push(key)
@@ -193,11 +209,11 @@ function film(){
  const a=$('demo'),b=$('other');a.src=snow?'/bridges.mp4':'/dock.mp4';b.src=snow?'/dock.mp4':'/bridges.mp4'
  a.poster=snow?'/scene6.jpg':'/sky980.jpg';b.poster=snow?'/sky980.jpg':'/scene6.jpg'
  $('mainCut').textContent='本轮发行 · '+title05();$('sideCut').textContent='同社作品 · '+(snow?'云端港':'霜线指挥部')
- screen05('film','一个工作室，两款游戏','你刚才扮演的是 Steven。游戏里的派工经过改编，眼前这两款作品都可以亲自试玩。','',[['进入发行大厅 →',()=>location.hash='hall']],'成品实录')
+ screen05('film','一个工作室，两款游戏','派工剧情取材于团队研发经历。进入发行大厅，两款成品都免登录，推荐电脑全屏体验。','',[['进入发行大厅 →',()=>location.hash='hall']],'成品实录')
  for(const v of [a,b]){v.currentTime=0;v.play().catch(()=>{})}
 }
 function shelf05(){
- if(!receipt)try{const saved=JSON.parse(sessionStorage.getItem('kl05.report'));if(saved)({receipt,bonus,revised,order}=saved)}catch{}
+ if(!receipt)try{const saved=JSON.parse(sessionStorage.getItem('kl05.report'));if(saved)({receipt,bonus,revised,order,coaching}=saved)}catch{}
  evidence05()
  const latest=published?(snow?'frostline':'skyport'):shipped.at(-1)
  for(const a of $('shelf').children){
@@ -400,9 +416,9 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-let misses=0,assisted=false,incident='',retryAt=0,emptyScans=0
-const hasTrace=()=>bonus||rating<=5||order==='QA'
-const hasGlow=()=>bonus||rating<=5||order==='ART'
+let coaching='',misses=0,assisted=false,incident='',retryAt=0,emptyScans=0
+const hasTrace=()=>bonus||order==='QA'
+const hasGlow=()=>bonus||order==='ART'
 function aligned(){
  if(reduced||assisted)return true
  return step==='right'?Math.abs(age%2600-1580)<(hasTrace()?530:365):Math.abs(aimOffset())<(hasGlow()?28:19)
@@ -530,12 +546,12 @@ function revise05(){
  screen05('revision','Steven 已改派 '+owner(),'团队正在重做这一版，稍后由你验收。',owner()+'：我来试试另一种方案。')
 }
 function rate05(){
- screen05('score','Steven，这版你给几分？',bonus?'Dot 和 Claude 已合并两版。验收时两种提示都会出现。':'你采用了'+owner()+' 的'+delivery()+'。低于 6 分会追加一次辅助标记。','这版能签字吗？',Array.from({length:10},(_,k)=>[k+1,()=>score05(k+1),'score']))
+ screen05('score','Steven，这版你给几分？',bonus?'Dot 和 Claude 已合并两版。验收时两种提示都会出现。':'你采用了'+owner()+' 的'+delivery()+'。低于 8 分可换方案，也能直接验收。','这版能签字吗？',Array.from({length:10},(_,k)=>[k+1,()=>score05(k+1),'score']))
 }
 function annotate05(){
  if(level!==4)return
  if(step==='right'||step==='lock')targeting()
- const qa=order==='QA',assist=bonus||rating>0&&rating<=5
+ const qa=order==='QA',assist=bonus
  if(snow){
   let y=enemy?158:54
   if((qa||assist)&&step==='scout'){ring(390,y,17+Math.sin(t/4)*2,gold);label(390,y+6,'!',ink,18)}
@@ -554,7 +570,13 @@ function evidence05(){
   const share=document.createElement('button'),again=document.createElement('a')
   share.textContent='复制战报';again.href='#studio';again.textContent='再做一款 ↗'
   share.onclick=async()=>{try{await navigator.clipboard.writeText(title.textContent+'\n'+line.textContent+'\n'+location.origin+'/');share.textContent='已复制 ✓'}catch{share.textContent='请长按文字复制'}}
-  receiptBox.append(title,line,share,again)
+  receiptBox.append(title,line)
+  if(coaching){
+   const advice=document.createElement('p')
+   advice.className='advice';advice.textContent=coaching
+   receiptBox.append(advice)
+  }
+  receiptBox.append(share,again)
  }
  receiptBox.hidden=!receipt
  for(const node of $('proofs').children)node.style.order=node.dataset.key===(published?(snow?'frostline':'skyport'):shipped.at(-1))?'-1':'0'
