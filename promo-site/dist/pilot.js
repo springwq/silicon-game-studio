@@ -93,7 +93,7 @@ if(s==='arcade')drops.forEach(d=>d.done=false)
  $('track').innerHTML=chapters.map((n,k)=>'<span class="'+(k===level?'active':k<level?'passed':'')+'">'+n+'</span>').join('')
  $('buttons').replaceChildren()
  buttons.forEach(([label,fn,style])=>{let b=document.createElement('button');b.textContent=label;b.className=style||'';b.onclick=()=>{if(step===s){beep();fn()}};$('buttons').append(b)})
- city.classList.toggle('hot',['arcade','scout','lock','jam','left','right','core'].includes(s))
+ city.classList.toggle('hot',['review','arcade','scout','lock','jam','left','right','core'].includes(s))
  $('help').disabled=!['scout','lock','jam','left','right','core','rewind'].includes(s)
  paint()
 }
@@ -117,10 +117,10 @@ function start(n){
  if(n===4){
   if(snow){
    found=false;scan=-1;enemy=branch<0?1:0
-   screen05('scout','先侦察，再呼叫齐射','敌军绕到了先遣队的另一侧。'+(order==='QA'?'Dot 提示：先查'+(enemy?'南':'北')+'岸。':'点一片迷雾，派直升机侦察。'),'',[['侦察北岸',()=>scout05(0)],['侦察南岸',()=>scout05(1)]],'霜线 · 实战验收')
-  }else screen05('left','给下一秒的自己留一枪','先点亮左翼。'+(order==='QA'?'Dot 提示：回溯后瞄准右翼，两枪就能同步。':'跟随金色标记，重演自己的射击。'),'',[['攻击左翼',shot05]],'云端港 · 实战验收')
+   screen05('scout','先侦察，再呼叫齐射','敌军绕到了先遣队的另一侧。'+(bonus||order==='QA'?'Dot 提示：先查'+(enemy?'南':'北')+'岸。':'点一片迷雾，派直升机侦察。'),'',[['侦察北岸',()=>scout05(0)],['侦察南岸',()=>scout05(1)]],'霜线 · 实战验收')
+  }else screen05('left','给下一秒的自己留一枪','先点亮左翼。'+(bonus||order==='QA'?'Dot 提示：回溯后瞄准右翼，两枪就能同步。':'跟随金色标记，重演自己的射击。'),'',[['攻击左翼',shot05]],'云端港 · 实战验收')
  }
- if(n===5)screen05('ready','《'+title05()+'》等你签发',lead+' 带队，'+owner()+' 交付'+delivery()+'。你给了 '+rating+' 分，最终验收通过。','Dot：验收通过，交给你了！',[['发布游戏 ↗',launch05,'release']])
+ if(n===5)screen05('ready','《'+title05()+'》等你签发',lead+' 带队，'+(bonus?'Dot 和 Claude 联调完成':owner()+' 交付'+delivery())+'。你给了 '+rating+' 分，最终验收通过。','Dot：验收通过，交给你了！',[['发布游戏 ↗',launch05,'release']])
 }
 const drafts=Array.from($('pitches').querySelectorAll('details'))
 drafts.forEach((el,n)=>el.ontoggle=()=>{
@@ -135,23 +135,23 @@ $('pitches').onclick=e=>{
 }
 function assign(isSnow){
  snow=isSnow;lead=snow?'Codex':'Claude';branch=snow?-1:1
- screen05('work','已派给 '+lead+' · '+(snow?'双桥战场':'浮空港口'),snow?'Codex 搭建行军路线，Claude 绘制雪原。Dot 正在测试第一波进攻。':'Claude 设计浮空港的轮廓，Codex 接入战斗。Dot 正在测试坦克寻路。',lead+'：收到，开工！')
+ screen05('work','已派给 '+lead+' · '+(snow?'双桥战场':'浮空港口'),snow?'Codex 搭建行军路线，Claude 绘制雪原。Dot 正在测试第一波进攻。':'Claude 设计浮空港的轮廓，Codex 接入战斗。Dot 正在测试坦克寻路。',lead+'：收到，开工！',[['查看原型 →',()=>start(1)]])
 }
 function split05(d){
  branch=d
- screen05('split',snow?'先遣队已通过'+(d<0?'北桥':'南桥'):d<0?'Codex 改好了寻路':'Claude 打开了一条宽路',snow?'Dot：敌军正绕向另一座桥。记住这个情报，验收时用得上。':'Dot：复测通过。真实开发中，团队修正了寻路和守军反应，又跑了 10 局。','',[],'Dot · 复测中')
+ screen05('split',snow?'先遣队已通过'+(d<0?'北桥':'南桥'):d<0?'Codex 改好了寻路':'Claude 打开了一条宽路',snow?'Dot：敌军正绕向另一座桥。记住这个情报，验收时用得上。':'Dot：复测通过。真实开发中，团队修正了寻路和守军反应，又跑了 10 局。','',[['安排夜班 →',()=>start(2)]],'Dot · 复测中')
 }
 function shift05(k){
  order=k?'ART':'QA';night=true;phase=4
- screen05('night','夜班开始，Steven 下线',k?'Claude 调整光效，项目经理跟踪交付。':'Dot 复查薄弱点，验收时会给你情报。','关灯了，任务交给我。')
+ screen05('night','夜班开始，Steven 下线',k?'Claude 调整光效，项目经理跟踪交付。':'Dot 复查薄弱点，验收时会给你情报。','关灯了，任务交给我。',[['立即编译',arcade]])
 }
 function arcade(){
  paddle=240;bugs=0
- screen05('arcade','编译中 · 接住掉落的补丁','点或拖动接板，也可以用左右键。接住 3 个解锁金色礼花，没接到也能继续。','',[['跳过等待',()=>start(3)]],'夜班小游戏')
+ screen05('arcade','编译中 · 接住掉落的补丁','点或拖动接板，也可以用左右键。接住 3 个解锁双人联调和金色礼花，没接到也能继续。','',[['跳过等待',()=>start(3)]],'夜班小游戏')
 }
 function score05(v){
  rating=v
- screen05('rated',snow?'你打了 '+v+' 分，团队收到反馈':'你打了 '+v+' 分，Agent 给自己 5 分',snow?(v<=5?'团队追加了辅助标记。验收时留意黄色预警和红色目标框。':'你已确认这版方案。现在亲手检查侦察和炮火配合。'):'Agent 原话「目前有创意，但还不够好玩。」创意 8 分，重玩价值只有 3 分。',v<=5?'收到，再加一层提示！':snow?'直升机准备好了！':'让上一轮的你当队友！',[[snow?'验收双桥战场 →':'验收回溯合击 →',()=>start(4)]])
+ screen05('rated',snow?'你打了 '+v+' 分，团队收到反馈':'你打了 '+v+' 分，Agent 给自己 5 分',snow?(bonus||v<=5?'团队追加了辅助标记。验收时留意黄色预警和红色目标框。':'你已确认这版方案。现在亲手检查侦察和炮火配合。'):'Agent 原话「目前有创意，但还不够好玩。」创意 8 分，重玩价值只有 3 分。',bonus?'两版已合并，一起验收吧！':v<=5?'收到，再加一层提示！':snow?'直升机准备好了！':'让上一轮的你当队友！',[[snow?'验收双桥战场 →':'验收回溯合击 →',()=>start(4)]])
 }
 function scout05(k){
  scan=k;found=k===enemy
@@ -160,7 +160,7 @@ function scout05(k){
 }
 function barrage(){screen05('hit','炮兵收到，三秒后落弹','视野打开，齐射命中。你的指挥让先遣队守住了桥头。','',[],'霜线 · 火力支援')}
 function launch05(){
- receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(rating<=5?'，追加辅助标记':'')+' → 签发'
+ receipt=title05()+'　·　'+lead+' 主创 → '+instruction()+' → '+(revised?'改派 ':'采用 ')+owner()+' 的'+delivery()+' → '+rating+' 分'+(bonus?'，消耗 3 个补丁联调两版':rating<=5?'，追加辅助标记':'')+' → 签发'
  published=true;beep(950,.55)
  const key=snow?'frostline':'skyport'
  shipped=shipped.filter(x=>x!==key);shipped.push(key)
@@ -257,7 +257,7 @@ function goRoute(){
 $('mute').onclick=()=>{sound=!sound;$('mute').textContent=sound?'音效开':'音效关';beep()}
 $('archive').onclick=()=>{$('demo').pause();$('other').pause();$('book').showModal()}
 $('book').onclose=()=>{if(step==='film')for(const v of [$('demo'),$('other')])v.play().catch(()=>{})}
-$('log').onclick=e=>{if(e.target.hasAttribute('data-jump')){snow=false;lead='Claude';order='QA';rating=5;branch=-1;revised=false;published=false;receipt=null;start(+e.target.dataset.jump);$('book').close()}}
+$('log').onclick=e=>{if(e.target.hasAttribute('data-jump')){bonus=false;bugs=0;snow=false;lead='Claude';order='QA';rating=5;branch=-1;revised=false;published=false;receipt=null;start(+e.target.dataset.jump);$('book').close()}}
 $('help').onclick=()=>{if(step==='jam')split05(-1);else if(step==='scout')scout05(enemy);else if(step==='lock')barrage();else shot05()}
 const pos=e=>{const a=city.getBoundingClientRect();return [(e.clientX-a.left)*480/a.width,(e.clientY-a.top)*208/a.height]}
 city.onpointerdown=e=>{if(!city.classList.contains('hot'))return;city.setPointerCapture(e.pointerId);drag=pos(e);if(step==='arcade')moveP(pos(e)[0])}
@@ -266,7 +266,8 @@ city.onpointercancel=()=>drag=null
 city.onpointerup=e=>{
  if(!drag)return
  drag=null;const [x,y]=pos(e)
- if(step==='jam')split05(y<104?-1:1)
+ if(step==='review'){if(y>=32&&y<=187)inspectBuild(x<240?0:1)}
+ else if(step==='jam')split05(y<104?-1:1)
  else if(step==='scout')scout05(y<104?0:1);else if(step==='lock')barrage();else if(step==='arcade')moveP(x)
  else if((step==='left'&&x<170)||(step==='right'&&x>310)||(step==='core'&&x>=170&&x<=310))shot05()
  else beep(160)
@@ -424,22 +425,31 @@ function preview05(){
   g.restore()
   label(x+111,175,k?delivery():snow?'迷雾遮挡':'单人试射',k?mint:cream,11)
  }
- label(240,202,'STEVEN   /   版本评审',gold,10)
+ label(240,202,'点击左右样机 · 听团队讲解',gold,12)
 }
+function inspectBuild(side){
+ reviewSide=side
+ beep(side?850:440)
+ $('hint').textContent=side?reviewComment:snow?'Codex：初版只看得到桥。先遣队过河后，对岸的伏兵还藏在雾里。':'Codex：初版只能打亮一翼。把这一枪录下来，回溯后就能同时打亮两翼。'
+ paint()
+}
+let reviewComment=''
 function review05(){
+ reviewSide=1
  const comment=order==='QA'?(snow?'复测发现敌军从另一座桥绕行。我已标出可疑位置。':'我标出了上一轮的射击轨迹，回溯后你就能看见队友的落点。'):(snow?'我在侦察后给敌人加了红框，炮兵不会认错目标。':'我加了破盾光环，双翼同时亮起就是开火信号。')
- screen05('review',owner()+' 交付了「'+delivery()+'」',comment,'',[[revised?'确认新版':'采用这版',rate05],...(!revised?[['改派 '+(order==='QA'?'Claude':'Dot'),revise05,'blue']]:[])],'改编 · 样机对比')
+ reviewComment=comment
+ screen05('review',owner()+' 交付了「'+delivery()+'」',comment,'',[[revised?'确认新版':'采用这版',rate05],...(!revised?[['改派 '+(order==='QA'?'Claude':'Dot'),revise05,'blue']]:[]),...(bugs>=3?[['用 3 个补丁联调',()=>{bonus=true;rate05()}]]:[])],'改编 · 样机对比')
 }
 function revise05(){
  revised=true;order=order==='QA'?'ART':'QA'
  screen05('revision','Steven 已改派 '+owner(),'团队正在重做这一版，稍后由你验收。',owner()+'：我来试试另一种方案。')
 }
 function rate05(){
- screen05('score','Steven，这版你给几分？','你采用了'+owner()+' 的'+delivery()+'。低于 6 分会追加一次辅助标记。','这版能签字吗？',Array.from({length:10},(_,k)=>[k+1,()=>score05(k+1),'score']))
+ screen05('score','Steven，这版你给几分？',bonus?'Dot 和 Claude 已合并两版。验收时两种提示都会出现。':'你采用了'+owner()+' 的'+delivery()+'。低于 6 分会追加一次辅助标记。','这版能签字吗？',Array.from({length:10},(_,k)=>[k+1,()=>score05(k+1),'score']))
 }
 function annotate05(){
  if(level!==4)return
- const qa=order==='QA',assist=rating>0&&rating<=5
+ const qa=order==='QA',assist=bonus||rating>0&&rating<=5
  if(snow){
   let y=enemy?158:54
   if((qa||assist)&&step==='scout'){ring(390,y,17+Math.sin(t/4)*2,gold);label(390,y+6,'!',ink,18)}
