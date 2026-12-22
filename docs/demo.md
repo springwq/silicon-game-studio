@@ -120,3 +120,9 @@ Mac 本机用独立包名运行相同脚本，设置 FRONTLINE_QA 为新目录�
 **浏览器验收**　保持本地 HTTP 服务运行，在另一个终端执行 `node Unity/verify-web.cjs`。需要项目的 Playwright 依赖和可用的 Chromium，可用 `CHROMIUM_BIN` 指定浏览器路径。每次验收在 `output/web-qa/` 下保存独立的关卡截图、状态记录和控制台日志。
 
 **静态部署**　仅将 `output/unity/web/` 的内容复制到 ChatGPT Sites 静态目录 `dist/`，保留 Build 和 StreamingAssets 子目录及许可说明。无需服务端接口或密钥。请用支持 WebGL 2 的浏览器，桌面客户端仍可离线运行。
+
+## 硅基游戏社 · 互动先导游戏
+
+玩家扮演 Steven，带着 Agent 把提案做成游戏。打开 https://frostline-kl05.lunar-notes-assistant.workers.dev/ ，展开两份提案，选择《霜线指挥部》并跟随提示完成研发。预期发行对应作品，进入发行大厅可以访问两款游戏官网。重新开局选择《云端港》，应走另一条路线。部分决策为剧情演绎。
+
+本地进入 `promo-site`，运行 `npx wrangler d1 execute frostline-kl05-comments --local --file=schema.sql` 和 `npx wrangler d1 execute frostline-kl05-comments --local --file=sky-schema.sql` 初始化评论表，再运行 `npx wrangler dev`，打开终端显示的地址。
