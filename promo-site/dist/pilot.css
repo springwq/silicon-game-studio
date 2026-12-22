@@ -91,3 +91,10 @@ footer{margin:10px 0 20px;gap:3px}footer button,footer a{padding:6px 8px}#help{c
 #shelf .play:hover{color:#111629;filter:brightness(1.12)}
 #shelf .site{margin-top:8px;border:1px solid var(--tone);color:var(--tone)}
 #shelf .site:hover{background:#ffffff14;color:var(--tone)}
+#lounge #watch{display:inline-flex;align-items:center;min-height:44px;margin:0 auto 18px;padding:8px 22px;border:1px solid #ffc76a70;border-radius:22px;background:#ffc96714;color:#ffda86;font:700 15px system-ui}
+#lounge #watch:hover{background:#ffc96733}
+#trailer{width:min(1100px,94vw,calc((100svh - 110px)*16/9));max-width:none;padding:0;border:1px solid #8978ae;border-radius:12px;overflow:hidden;background:#0d0e21;color:#fff4e0}
+#trailer::backdrop{background:#05060fd9}
+#trailer form{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;margin:0}
+#trailer form button{min-height:44px;padding:8px 12px}
+#trailer video{display:block;width:100%;aspect-ratio:16/9;background:#000}

@@ -134,3 +134,5 @@ Mac 本机用独立包名运行相同脚本，设置 FRONTLINE_QA 为新目录�
 本地进入 `promo-site`，运行 `npx wrangler d1 execute frostline-kl05-comments --local --file=schema.sql` 和 `npx wrangler d1 execute frostline-kl05-comments --local --file=sky-schema.sql` 初始化评论表，再运行 `npx wrangler dev`，打开终端显示的地址。
 验收时，《霜线指挥部》先查另一岸，准星变绿时齐射。《云端港》先射左翼，回溯后等白线进入绿区再射右翼，最后击破核心。连续两次错过时机会启用 Dot 辅助。两条路线签发后，在同一浏览器的发行大厅应看到 2 / 2。旧回放的大厅链接也会进入这个大厅。
 发行大厅每张卡片有「立即试玩」和「进入官网」两个入口，前者在新标签页直接打开游戏。海报缩略图用 `*-600.webp`，「下载原图」仍指向 PNG。
+
+发行大厅顶部的「看宣传片」会弹窗播放 `studio-trailer.mp4`（48 秒，有声）。点击前不加载视频，关闭弹窗即停止。

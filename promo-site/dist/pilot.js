@@ -536,5 +536,8 @@ function evidence05(){
  for(const node of $('proofs').children)node.style.order=node.dataset.key===(published?(snow?'frostline':'skyport'):shipped.at(-1))?'-1':'0'
 }
 
-window.onhashchange=goRoute
+$('watch').onclick=()=>{$('trailer').showModal();$('trailerVideo').play().catch(()=>{})}
+$('trailer').onclose=()=>$('trailerVideo').pause()
+$('trailer').onclick=e=>{if(e.target===$('trailer'))$('trailer').close()}
+window.onhashchange=()=>{if($('trailer').open)$('trailer').close();goRoute()}
 goRoute();requestAnimationFrame(frame)
