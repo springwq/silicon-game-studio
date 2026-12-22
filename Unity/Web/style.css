@@ -3,6 +3,7 @@
 body { margin:0; overflow:hidden; user-select:none; -webkit-user-select:none; overscroll-behavior:none }
 canvas,main,#touch,#rotate { position:fixed; inset:0; width:100%; height:100%; touch-action:none }
 canvas { outline:none; display:block }
+canvas.aiming { cursor:none }
 main { background:linear-gradient(90deg,#021329aa,transparent 60%),linear-gradient(0deg,#041324aa,transparent 23%),url(kestrel.png) 64% center/cover; padding:0 var(--edge); display:flex; flex-direction:column; justify-content:space-between }
 body:not([data-stage="Menu"]) main,#touch,#rotate,[hidden] { display:none }
 header,footer,.brand,nav,.heading,button { display:flex; align-items:center }
