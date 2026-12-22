@@ -115,8 +115,14 @@ Mac 本机用独立包名运行相同脚本，设置 FRONTLINE_QA 为新目录�
 **最小演示**　打开站点，按 8、2 以桥塔出发。W 与左 Shift 进圈，按 Q 架盾、E 接管白鹭。预期据点双方进圈停表，换人后保留每名队员的生命、弹药和冷却。暂停返回菜单，按 1 可练习射击。
 **运行**　仓库根目录执行 `bash Unity/build.sh web` 后运行 `python3 -m http.server 8078 --directory output/unity/web`，访问 http://127.0.0.1:8078/。
 
-安装与工程版本一致的 Unity Web Build Support。网页入口默认选择 3 对 3。按住鼠标左键拖动射击，右键放大，T 切换瞄准，P 暂停，暂停后 M 返回。键盘 1–7 可直达战役与挑战，8 选择 3 对 3。对手和队友由本地游戏控制。
+安装与工程版本一致的 Unity Web Build Support。网页入口默认选择 3 对 3。移动鼠标瞄准，左键单击或按住连射，右键放大或治疗，T 切换拖动瞄准，P 暂停，暂停后 M 返回。键盘 1–7 可直达战役与挑战，8 选择 3 对 3。对手和队友由本地游戏控制。
 
 **浏览器验收**　保持本地 HTTP 服务运行，在另一个终端执行 `node Unity/verify-web.cjs`。需要项目的 Playwright 依赖和可用的 Chromium，可用 `CHROMIUM_BIN` 指定浏览器路径。每次验收在 `output/web-qa/` 下保存独立的关卡截图、状态记录和控制台日志。
 
 **静态部署**　仅将 `output/unity/web/` 的内容复制到 ChatGPT Sites 静态目录 `dist/`，保留 Build 和 StreamingAssets 子目录及许可说明。无需服务端接口或密钥。请用支持 WebGL 2 的浏览器，桌面客户端仍可离线运行。
+
+### 网页版鼠标验收
+
+进入灯塔湾，鼠标不按键向左移动，视角应跟随且不消耗子弹。依次瞄准中央、左、右航标，单击开火，预期点亮三盏并进入双翼船坞。右键放大时转向应更精细，白鹭在争夺战中仍用右键治疗。按 P 暂停后应能用鼠标点继续。浏览器解除锁定或切出窗口时不能持续开火。T 切换拖动瞄准。
+运行 `node Unity/verify-web.cjs` 并检查 `output/web-qa/` 的截图和报告。
+再执行 `NO_POINTER_LOCK=1 node Unity/verify-web.cjs`，模拟浏览器拒绝锁定，即使没有鼠标锁定也应能移动瞄准并通过灯塔湾。

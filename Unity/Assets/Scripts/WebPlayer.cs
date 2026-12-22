@@ -8,12 +8,12 @@ namespace Skyport
     public sealed partial class Frontline
     {
         [DllImport("__Internal")]
-        static extern void SkyportState(int stage,int mission,int role,int music,int language,int cleared);
+        static extern void SkyportState(int stage,int mission,int role,int music,int language,int cleared,int drag);
         [DllImport("__Internal")]
         static extern int SkyportInput(out float x,out float y,out float dx,out float dy);
         bool webPause;
 
-        void ReportWebState() => SkyportState((int)stage,(int)mission,role,musicOn?1:0,english?1:0,cleared);
+        void ReportWebState() => SkyportState((int)stage,(int)mission,role,musicOn?1:0,english?1:0,cleared,dragAim?1:0);
 
         [Preserve]
         public void WebLaunch(int id)
@@ -31,11 +31,9 @@ namespace Skyport
             ReportWebState();
         }
 
-        void WebControls(ref Controls c)
+        static void WebControls(ref Controls c,int keys,float x,float y)
         {
-            int keys=SkyportInput(out float x,out float y,out float dx,out float dy);
             c.move+=new Vector2(x,y);
-            c.look+=new Vector2(dx,dy)*MouseGain;
             c.shoot|=(keys&1)!=0;
             c.dash|=(keys&2)!=0;
             c.focus|=(keys&4)!=0;
