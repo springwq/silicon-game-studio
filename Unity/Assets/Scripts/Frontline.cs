@@ -60,7 +60,7 @@ namespace Skyport
             PrepareAudio();
 #if UNITY_WEBGL && !UNITY_EDITOR
             WebGLInput.captureAllKeyboardInput=false;
-            dragAim=true;
+            dragAim=PlayerPrefs.GetInt("webDragAim",0)!=0;
 #else
             cover = Illustration("kestrel");
 #endif
@@ -155,7 +155,9 @@ namespace Skyport
 
         void OnGUI()
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
             PointerEvent(Event.current);
+#endif
             float scale = HudScale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float w = Screen.width / scale, h = Screen.height / scale;

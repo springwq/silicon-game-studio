@@ -65,7 +65,12 @@ namespace Skyport
         }
         bool qa, sight, waitForRelease;
         double lastFrame;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Browser mouse buttons are sampled together with pointer deltas in SkyportInput.
+        static bool Firing => Input.GetKey(KeyCode.Space);
+#else
         static bool Firing => Input.GetMouseButton(0) || Input.GetKey(KeyCode.Space);
+#endif
         static int Axis(KeyCode positive,KeyCode negative) =>
             (Input.GetKey(positive)?1:0)-(Input.GetKey(negative)?1:0);
         bool Exposed => elapsed<shieldUntil;
@@ -263,21 +268,29 @@ namespace Skyport
             if(skyfall && Round==3 && !counter && !Exposed && !intercept &&
                 Input.GetKeyDown(KeyCode.Return)) { Deploy(true,true); return; }
             if(!Firing) waitForRelease=false;
-            bool zoom=Input.GetMouseButton(1);
             float dt=Mathf.Min(.06f,Time.deltaTime);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            int webKeys=SkyportInput(out float x,out float y,out float dx,out float dy);
+            bool zoom=(webKeys&64)!=0;
+            bool scoped=zoom && !(ControlMatch && role==2);
+            var mouse=new Vector2(dx,dy);
+#else
+            bool zoom=Input.GetMouseButton(1);
+            bool scoped=zoom;
             var mouse=ReadAim();
+#endif
+            UpdateAimHint(mouse,dt);
             var arrows=new Vector2(Axis(KeyCode.RightArrow,KeyCode.LeftArrow),Axis(KeyCode.DownArrow,KeyCode.UpArrow));
             if(observe) mouseTravel+=mouse.magnitude;
-            UpdateAimHint(mouse,dt);
             var c=new Controls {
                 move=new Vector2(Axis(KeyCode.D,KeyCode.A),Axis(KeyCode.W,KeyCode.S)),
-                look=mouse*MouseGain*(zoom?1.1f:2.1f)+arrows*dt*(zoom?22:55),
+                look=mouse*MouseGain*(scoped?1.1f:2.1f)+arrows*dt*(scoped?22:55),
                 shoot=Firing && !waitForRelease, dash=Input.GetKeyDown(KeyCode.LeftShift),
                 focus=Input.GetKeyDown(KeyCode.Q),guard=Input.GetKeyDown(KeyCode.F),
                 rewind=Input.GetKeyDown(KeyCode.E), reload=Input.GetKeyDown(KeyCode.R), zoom=zoom
             };
 #if UNITY_WEBGL && !UNITY_EDITOR
-            WebControls(ref c);
+            WebControls(ref c,webKeys,x,y);
 #endif
             Step(c,dt);
         }

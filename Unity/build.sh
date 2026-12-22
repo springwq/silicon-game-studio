@@ -37,5 +37,5 @@ if [[ "$1" == web ]]; then
   out="$root/output/unity/web"
   built="$root/output/web-build/output/unity/web"
   rsync -a --delete "$built/"{Build,StreamingAssets} "$out/"
-  cp "$root/Unity/Web/"{index.html,style.css,game.js,mark.svg} "$root/frontline/art/kestrel.png" "$out/"
+  cp "$root/Unity/Web/"{index.html,style.css,game.js,mouse.js,mark.svg} "$root/frontline/art/kestrel.png" "$out/"
 fi

@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id)
 const canvas = $('game'), panel = $('panel')
 const state = document.body.dataset
-const pad = window.skyportPad = {x:0, y:0, dx:0, dy:0, taps:0, fire:0}
+const pad = window.skyportPad = {x:0, y:0, dx:0, dy:0, taps:0, fire:0, mouse:0}
 const labels = [...document.querySelectorAll('[data-en]')]
 for (const el of labels) el.dataset.zh = el.getAttribute('aria-label') || el.textContent
 let player, pending, failed, languageSet, musicSet, progress = 0, cleared = 0
@@ -19,8 +19,8 @@ const levels = [
 ]
 const keys = [
   ['W A S D  /  ⇧','移动 / 冲刺','Move / dash'],
-  ['鼠标','左键拖动射击，右键放大','Drag to fire, right click to zoom'],
-  ['T','切换鼠标锁定','Toggle mouse lock'],
+  ['鼠标','移动瞄准，左键射击，右键放大或治疗','Move to aim, left fire, right zoom or heal'],
+  ['T','切换自由瞄准与拖动瞄准','Toggle free look / drag aim'],
   ['Q  /  F  /  R','技能 / 爆发或反击 / 换弹','Skill / surge or counter / reload'],
   ['E','争夺战换人，战役回溯','Switch hero or rewind'],
   ['P  /  M','暂停 / 暂停后返回菜单','Pause / menu while paused'],
@@ -70,6 +70,7 @@ function showList(missions) {
   panel.showModal()
 }
 const option = n=>player?.SendMessage('SkyportClient','WebOption',n)
+const syncMouse = bindMouse(canvas,pad,()=>option(3))
 function launch(level) {
   if (panel.open) panel.close()
   if (state.stage !== 'Menu' || failed) return
@@ -84,13 +85,14 @@ function resetPad() {
   $('stick').firstChild.style.transform = ''
 }
 let savedLanguage, savedMusic
-window.skyportState = (stage,mission,role,score,lang,wins)=>{
+window.skyportState = (stage,mission,role,score,lang,wins,drag)=>{
   Object.assign(state,{stage:['Menu','Briefing','Playing','Paused','Victory','Recover','Defeat'][stage],mission,role})
   savedLanguage = !!lang
   savedMusic = !!score
   if (!languageSet) english = savedLanguage
   if (!musicSet) music = savedMusic
   cleared = wins
+  syncMouse(stage===2,!!drag)
   if (stage!==2) resetPad()
   if (stage===0) menu()
 }
@@ -171,8 +173,8 @@ for (const id of ['look','fire']) {
     y = e.clientY
     if (id==='fire') { pad.fire=1; pad.taps|=1 }
   },e=>{
-    pad.dx += (e.clientX-x)*.22
-    pad.dy += (e.clientY-y)*.22
+    pad.dx += (e.clientX-x)*.105
+    pad.dy += (e.clientY-y)*.105
     x = e.clientX
     y = e.clientY
   },()=>{ if (id==='fire') pad.fire=0 })

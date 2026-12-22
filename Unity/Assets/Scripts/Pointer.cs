@@ -67,7 +67,13 @@ namespace Skyport
                 waitForRelease=Firing;
                 ResetPointer();
             }
+#if UNITY_WEBGL && !UNITY_EDITOR
+            PlayerPrefs.SetInt("webDragAim",dragAim?1:0);
+            PlayerPrefs.Save();
+            ReportWebState();
+#else
             if(!observe) PlayerPrefs.SetInt("dragAim",dragAim?1:0);
+#endif
             Trace(dragAim?"drag-aim":"lock-aim");
         }
 
@@ -79,9 +85,11 @@ namespace Skyport
 #endif
             dragging=false;
             dragDelta=Vector2.zero;
+#if !UNITY_WEBGL || UNITY_EDITOR
             bool locked=stage==Stage.Playing && !dragAim && !qa;
             Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!locked;
+#endif
         }
 
         // Use window-space drags on touchpads and remote pointers that lack
