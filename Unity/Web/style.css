@@ -1,0 +1,84 @@
+:root { color-scheme:dark; --gold:#ffc34b; --edge:clamp(22px,6vw,128px); font:16px system-ui,"PingFang SC","Microsoft YaHei",sans-serif; color:#fff; background:#07152a }
+* { box-sizing:border-box }
+body { margin:0; overflow:hidden; user-select:none; -webkit-user-select:none; overscroll-behavior:none }
+canvas,main,#touch,#rotate { position:fixed; inset:0; width:100%; height:100%; touch-action:none }
+canvas { outline:none; display:block }
+main { background:linear-gradient(90deg,#021329aa,transparent 60%),linear-gradient(0deg,#041324aa,transparent 23%),url(kestrel.png) 64% center/cover; padding:0 var(--edge); display:flex; flex-direction:column; justify-content:space-between }
+body:not([data-stage="Menu"]) main,#touch,#rotate,[hidden] { display:none }
+header,footer,.brand,nav,.heading,button { display:flex; align-items:center }
+header,footer,.heading { justify-content:space-between }
+header { height:clamp(68px,14vh,140px) }
+.brand { font:italic 1000 clamp(17px,1.7vw,32px) Arial,sans-serif; letter-spacing:.07em; gap:.55em }
+.brand img { width:2.2em }
+button { font:inherit; font-weight:700; color:inherit; background:#081c35c9; border:1px solid #d6ecff55; cursor:pointer; gap:14px; transition:background .15s,transform .15s; touch-action:manipulation }
+button:focus-visible { outline:3px solid #8eeaff; outline-offset:3px }
+button:hover { background:#184366 }
+button:active { transform:scale(.97) }
+svg { width:1.2em; height:1.2em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+nav { gap:8px }
+nav button,#close { justify-content:center; width:46px; height:44px; border-radius:6px; font-size:17px }
+#music[aria-pressed=true] .off,#music[aria-pressed=false] .on { display:none }
+#launch { width:max-content; max-width:100%; padding-bottom:4vh }
+.port { color:var(--gold); font-size:clamp(21px,min(2.6vw,4vh),54px); font-weight:900; letter-spacing:.2em; margin-left:.14em }
+h1,.port { transform:skew(-9deg); text-shadow:0 4px 12px #06204355 }
+h1 { font-size:clamp(56px,min(7.9vw,14.5vh),160px); font-weight:1000; letter-spacing:-.055em; line-height:1.14; margin:.04em 0 .1em -.04em }
+:lang(en) h1 { font-family:Impact,"Arial Black",system-ui,sans-serif; font-size:min(6.8vw,12vh); letter-spacing:-.04em }
+.subtitle { letter-spacing:.48em; font-weight:800; margin-left:.28em; font-size:clamp(15px,min(1.7vw,3vh),32px); color:#c5efff }
+.actions { display:grid; gap:12px; margin-top:clamp(28px,7.5vh,90px); width:clamp(292px,25vw,430px) }
+.actions button { font-size:clamp(19px,1.55vw,28px); height:clamp(51px,7.5vh,82px); padding:0 1.2em; border-radius:5px; box-shadow:0 8px 24px #00143133 }
+#play { color:#101f32; background:linear-gradient(115deg,#ffcf62,#ffac28); border:1px solid #ffda84; font-weight:900 }
+#play:hover { background:#ffdc7e; transform:translateY(-2px) }
+#play small { margin-left:auto; font-size:.73em; border:1px solid #372a1877; border-radius:4px; padding:3px 7px }
+footer { min-height:9vh; font-size:14px; font-weight:600; gap:14px; color:#d5e6f8 }
+#version { margin-left:auto; letter-spacing:.14em }
+#loading { position:absolute; bottom:0; left:0; width:100%; height:4px; border:0; accent-color:var(--gold); appearance:none }
+progress::-webkit-progress-bar { background:#ffffff30 }
+progress::-webkit-progress-value { background:var(--gold); transition:width .25s }
+dialog { width:min(520px,92vw); max-height:90dvh; background:#091d35f7; border:1px solid #abcdf269; border-radius:10px; padding:clamp(16px,3vw,34px); color:white }
+dialog::backdrop { background:#02162a8a; backdrop-filter:blur(7px) }
+h2 { margin:0; font-size:24px }
+#close { font-size:28px; border:0 }
+#content { margin-top:14px; display:grid; gap:7px }
+#content button,#content div { padding:10px 14px; border-radius:4px; display:flex; gap:18px }
+#content button { background:#193753; border:1px solid #7197b14d }
+#content button:hover { background:#275677; border-color:#95d9ff }
+#content b { color:var(--gold); font-variant-numeric:tabular-nums }
+#content em { font-size:14px; margin-left:auto; color:#ace9ff; font-style:normal }
+@media (max-width:700px) {
+  header { height:74px }
+  nav { gap:4px }
+  nav button { width:36px; height:36px; font-size:15px }
+  .brand { font-size:14px }
+  .brand img { width:1.9em }
+}
+@media (orientation:portrait) {
+  main { background:linear-gradient(0deg,#02152cf7 0%,#031a32c9 32%,transparent 71%,#02152c6b),url(kestrel.png) 78% top/auto 80% no-repeat }
+  #launch { margin-top:auto; width:100%; padding:0 }
+  h1 { font-size:min(15vw,10vh) }
+  :lang(en) h1 { font-size:13vw }
+  .actions { margin-top:4vh; width:min(100%,400px) }
+  footer { min-height:8vh }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  .actions { margin-top:5vh; gap:6px; width:248px }
+  .actions button { height:41px; font-size:16px }
+  header { height:55px }
+  .port { font-size:17px }
+  #launch { padding:0 }
+  h1 { font-size:13vh }
+  .subtitle,footer { font-size:14px }
+}
+@media (pointer:coarse) {
+  body[data-stage=Playing] #touch { display:block }
+  #touch>* { position:absolute; touch-action:none }
+  #look { inset:0 }
+  #stick,#touch button { width:46px; height:46px; border:1px solid #fff9; border-radius:50%; background:#06254491; display:grid; place-items:center }
+  #stick { bottom:34%; left:5%; width:clamp(78px,24vh,112px); height:clamp(78px,24vh,112px) }
+  #stick i { width:48px; height:48px; border-radius:50%; background:#cce9ffa1 }
+  #pause { top:12%; right:3% }
+  #skills { bottom:19%; right:3%; display:flex; gap:6px }
+  #touch #fire { right:6%; bottom:37%; width:65px; height:65px; font-size:30px; color:var(--gold) }
+  @media (orientation:portrait) {
+    body:not([data-stage=Menu]) #rotate { display:grid; place-items:center; background:#041329ee; font-weight:700 }
+  }
+}

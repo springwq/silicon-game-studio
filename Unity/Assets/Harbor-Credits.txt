@@ -1,0 +1,25 @@
+Skyport Crossfire | Harbor assets
+
+Kenney (www.kenney.nl) released both collections below under Creative Commons Zero (CC0) 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Space Kit 1.0
+https://opengameart.org/content/space-kit
+Archive space-kit-1.0.zip, SHA-256 9b96df4925fffb1b460d6479766fb977b604d391a7d7f4f074beab1cc9104512
+Models/spaceCraft4.obj, spaceCraft6.obj, satelliteDishLarge.obj, stationLarge.obj.
+Converted to the skyobj subset with geometry and material groups retained. Recolored for Skyport.
+
+Sci-Fi Sounds 1.0
+https://opengameart.org/content/sci-fi-sounds
+Archive sci-fi_sounds.zip, SHA-256 119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04
+Audio/spaceEngineSmall_002.ogg, explosionCrunch_002.ogg, forceField_001.ogg.
+Used for the flight formation, destroyed craft and energy shield.
+
+Bundled file SHA-256
+be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97  explosionCrunch_002.ogg
+5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90  forceField_001.ogg
+b9ff9145f60457f15f72f0783d41df1699ac95ecd0174706ce02f355d2471eb9  satelliteDishLarge.skyobj
+9ae9aaefcadd6f5c15eb498ed15188c12dd7247e0486bdadc21980aded2283b0  spaceCraft4.skyobj
+9d4bd7d2391722094949573b1f54ca9ee737863724f66c0a26f48a6471586846  spaceCraft6.skyobj
+3d7da67ca2d24ca2abd1e257556d74ff28cf152402968c2035d6f1ea92517f25  spaceEngineSmall_002.ogg
+afd4b02a17e52d2d50c9b8ea10df0e6abe47050caad8ebf89e907ee9ef18422b  stationLarge.skyobj

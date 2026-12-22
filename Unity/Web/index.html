@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>云端港 · 交叉火力 | Skyport Crossfire</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+</head>
+<body data-stage="Menu">
+  <canvas id="game" tabindex="0" aria-label="Skyport Crossfire"></canvas>
+  <main id="home">
+    <header>
+      <div class="brand"><img src="mark.svg" alt="">SKYPORT</div>
+      <nav>
+        <button id="music" aria-label="音乐" data-en="Music">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <button id="language" data-en="中文">EN</button>
+        <button id="help" aria-label="操作说明" data-en="Controls">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.15"/></svg>
+        </button>
+        <button id="fullscreen" aria-label="全屏" data-en="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+        </button>
+      </nav>
+    </header>
+    <section id="launch">
+      <div class="port" data-en="SKYPORT">云端港</div>
+      <h1 data-en="CROSSFIRE">交叉火力</h1>
+      <div class="subtitle" data-en="LAST DEPARTURE">CROSSFIRE</div>
+      <div class="actions">
+        <button id="play">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1"/></svg>
+          <span data-en="Tide Control">潮汐争夺</span><small>3 V 3</small>
+        </button>
+        <button id="missions">
+          <svg viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16"/></svg>
+          <span data-en="Campaign & challenges">战役与挑战</span>
+        </button>
+      </div>
+    </section>
+    <footer>
+      <span id="status" role="status"></span>
+      <button id="retry" hidden data-en="Reload">重新加载</button>
+      <span id="version">V 0.9.3</span>
+    </footer>
+    <progress id="loading" max="1" value="0"></progress>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="heading"><h2 id="panelTitle"></h2><button id="close" aria-label="关闭" data-en="Close">×</button></div>
+    <div id="content"></div>
+  </dialog>
+  <div id="touch">
+    <div id="look"></div><div id="stick"><i></i></div>
+    <button id="pause" aria-label="Pause">Ⅱ</button>
+    <div id="skills">
+      <button data-tap="2">⇧</button><button data-tap="4">Q</button><button data-tap="8">E</button>
+      <button data-tap="16">F</button><button data-tap="32">R</button>
+    </div>
+    <button id="fire" aria-label="Fire">◎</button>
+  </div>
+  <div id="rotate" data-en="Rotate your screen to play">请横屏游玩</div>
+</body>
+</html>
