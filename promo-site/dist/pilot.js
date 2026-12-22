@@ -73,8 +73,8 @@ const records=[
  ['夜间迭代','e2271b3 · Unity 客户端起步。Steven 原话「我要休息了，你继续工作」。灯光、值班与任务顺序为剧情重演。',18,24],
  ['重新评估可玩性','Agent 在一次评审中给创意 8 分、重玩价值 3 分，综合 5 分。这是开发中的一次自评。',25,28],
  ['把上一轮的枪声留下','8b5769c · 回放玩家自己的射击。692d08a · 强化同步命中反馈。60877ab · 加入 3v3 争夺与换人。',29,29],
- ['交付浏览器版','36fbe4f · 网页构建和触屏操作。后续鼠标修复的发布记录来自开发对话，PR 状态单独列出。',30,30]]
-$('log').innerHTML=records.map(([name,desc,a,b],k)=>'<hr><button data-jump="'+k+'">↶ '+(k+1)+'　'+name+'</button><p>'+desc+'</p>'+logNames.slice(a-2,b-1).map((n,x)=>'<p><strong>#'+(x+a)+'</strong>　'+n+([7,8,9,10,11,12,13,25,26,27,28,30].includes(x+a)?' · 未合并':'')+'</p>').join('')).join('')
+ ['交付浏览器版','36fbe4f · 网页构建和触屏操作。7695756 · 分离网页版的瞄准与射击，已合并并上线。',30,30]]
+$('log').innerHTML=records.map(([name,desc,a,b],k)=>'<hr><button data-jump="'+k+'">↶ '+(k+1)+'　'+name+'</button><p>'+desc+'</p>'+logNames.slice(a-2,b-1).map((n,x)=>'<p><strong>#'+(x+a)+'</strong>　'+n+(x+a===6?' · 已关闭':[7,8,9,10,11,12,13,25,26,27,28].includes(x+a)?' · 未合并':'')+'</p>').join('')).join('')
 let level=0,night=false,step='',age=0,elapsed=0,last=0,lastFrame=0,branch=1,rating=0,published=false,sound=false,ac,drag=null
 team=[0,1];phase=1
 function beep(f=600,d=.1){
@@ -195,7 +195,7 @@ function shelf05(){
  evidence05()
  const latest=published?(snow?'frostline':'skyport'):shipped.at(-1)
  for(const a of $('shelf').children){
-  const key=a.getAttribute('href').slice(1),featured=key===latest
+  const key=a.dataset.key,featured=key===latest
   a.classList.toggle('featured',featured)
   a.querySelector('small').textContent=featured?'★ 最近发行':shipped.includes(key)?'✓ 已发行':'同社作品'
  }

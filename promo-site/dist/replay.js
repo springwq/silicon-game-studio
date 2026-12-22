@@ -82,7 +82,7 @@ const scoreView='<article><b>Agent 自评　5 / 10</b>'+['核心创意','美术�
 function exhibit(){
  if(i===5)return '<video aria-label="双翼船坞实机回放" muted playsinline preload="auto" poster="/sky980.jpg" src="/dock.mp4"></video>'
  if(i===6)return scoreView
- if(i===7)return '<a href="/skyport" style="display:block;padding:0"><img class="finalArt" alt="云端港官网" src="/sky-poster.png"></a>'
+ if(i===7)return '<a href="/skyport" style="display:block;padding:0"><img class="finalArt" alt="云端港官网" src="/sky-poster-600.webp"></a>'
  if(i===4)return '<article><b>'+(waiting()?'两份方案':'Unity')+'</b><p style="margin-top:10px">'+(waiting()?'沿用客户端 / 换引擎':'先验证一个战斗瞬间。')+'</p></article>'
  return '<canvas id="mini" width="240" height="135" aria-label="像素重演"></canvas>'
 }
